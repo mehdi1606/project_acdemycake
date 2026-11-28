@@ -35,7 +35,7 @@ const content = {
         icon: '📱',
         label: 'WhatsApp',
         value: '+212 664 576 477',
-        href:  'https://wa.me/212600000000',
+        href:  'https://wa.me/212664576477',
       },
       {
         icon: '📸',
@@ -92,7 +92,7 @@ const content = {
         icon: '📱',
         label: 'واتساب',
         value: '+212 664 576 477',
-        href:  'https://wa.me/212600000000',
+        href:  'https://wa.me/212664576477',
       },
       {
         icon: '📸',

@@ -4479,6 +4479,27 @@
       "fastText": "Lighter pages and quicker loading, especially on phones.",
       "adminTitle": "Challenge moderation and announcements",
       "adminText": "Admin › Cake Challenge: approve cakes, follow live scores, check voters, and send the announcement emails (preview and test first)."
+    },
+    "r22": {
+      "name": "The Connect Update",
+      "msgTitle": "Message any member",
+      "msgText": "Open someone's profile and tap Message to chat with them directly. Your conversations are in Messages, in your dashboard.",
+      "profileTitle": "Member profiles",
+      "profileText": "Tap a member's photo or name in the community, course reviews or the challenge gallery to see their badge, their progress to the next one and what they have achieved.",
+      "paypalTitle": "Pay with PayPal",
+      "paypalText": "Every checkout now lets you choose between your bank card and PayPal, for memberships, courses, masterclasses and ebooks.",
+      "couponTitle": "Coupons everywhere",
+      "couponText": "Coupon codes now work on memberships (monthly and yearly), courses, masterclasses and ebooks, by card or PayPal.",
+      "badgesTitle": "New 3D badges",
+      "badgesText": "Every badge is now a polished 3D gemstone pin, sharp on every screen.",
+      "challengeTitle": "A clearer challenge page",
+      "challengeText": "The steps sit next to your entry, the live numbers are at the top of the gallery, and the menu stays with you as you scroll.",
+      "photoTitle": "A profile photo for everyone",
+      "photoText": "Every member now has a profile photo, so the community knows who is who.",
+      "browseTitle": "Browse all courses",
+      "browseText": "Explore by category, or see every course at once.",
+      "adminTitle": "Member messages, registrations and coupon places",
+      "adminText": "Admin → Member messages shows every conversation. The Cake Challenge page has a Registered tab with everyone who joined, photos or not. New coupons let you choose where they work."
     }
   },
   "challenge": {
@@ -5068,5 +5089,10 @@
     "invalid": "This coupon is not valid.",
     "checkFailed": "We couldn't check this coupon. Please try again.",
     "fullPrice": "This coupon covers the full price. Please contact support to get access."
+  },
+  "msgAnnounce": {
+    "title": "Messaging is here",
+    "text": "You can now message any member: open their profile and tap Message. Tap a photo in the community to find them.",
+    "open": "Open my messages"
   }
 }

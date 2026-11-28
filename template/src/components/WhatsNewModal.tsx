@@ -85,13 +85,13 @@ const WhatsNewModal: React.FC = () => {
   return (
     <div className="sl-wn-overlay" onClick={close}>
       <div ref={boxRef} className="sl-wn" role="dialog" aria-modal="true" aria-labelledby="sl-wn-title" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="sl-wn__close" onClick={close} aria-label={t('common.close', 'Close')}>✕</button>
+        <button type="button" className="sl-wn__close" onClick={(e) => { e.stopPropagation(); close(); }} aria-label={t('common.close', 'Close')}>✕</button>
 
-        <header className="sl-wn__head">
+        <div className="sl-wn__head">
           <span className="sl-wn__ribbon">{t('whatsNew.patch', 'Patch')} {release.version}</span>
           <h2 id="sl-wn-title" className="sl-wn__title">{t(release.nameKey, release.name)}</h2>
           <p className="sl-wn__sub">{t('whatsNew.sub', "What's new on SARALÖWE Academy")} · {date}</p>
-        </header>
+        </div>
 
         <ol className="sl-wn__list">
           {items.map((it) => (
@@ -115,7 +115,7 @@ const WhatsNewModal: React.FC = () => {
           ))}
         </ol>
 
-        <footer className="sl-wn__foot">
+        <div className="sl-wn__foot">
           {role === 'STUDENT' && (
             <button
               type="button"
@@ -128,7 +128,7 @@ const WhatsNewModal: React.FC = () => {
           <button ref={goRef} type="button" className="sl-wn__btn" onClick={close}>
             {t('whatsNew.letsGo', "Let's go")}
           </button>
-        </footer>
+        </div>
       </div>
     </div>
   );

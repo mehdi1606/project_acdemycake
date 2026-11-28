@@ -27,6 +27,68 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-11-28-connect',
+    version: '2.2',
+    date: '2026-11-28',
+    nameKey: 'whatsNew.r22.name', name: 'The Connect Update',
+    items: [
+      {
+        tag: 'new', icon: 'isax-messages-3',
+        titleKey: 'whatsNew.r22.msgTitle', title: 'Message any member',
+        textKey: 'whatsNew.r22.msgText',
+        text: "Open someone's profile and tap Message to chat with them directly. Your conversations are in Messages, in your dashboard.",
+      },
+      {
+        tag: 'new', icon: 'isax-profile-circle',
+        titleKey: 'whatsNew.r22.profileTitle', title: 'Member profiles',
+        textKey: 'whatsNew.r22.profileText',
+        text: "Tap a member's photo or name in the community, course reviews or the challenge gallery to see their badge, their progress to the next one and what they have achieved.",
+      },
+      {
+        tag: 'new', icon: 'isax-wallet-2',
+        titleKey: 'whatsNew.r22.paypalTitle', title: 'Pay with PayPal',
+        textKey: 'whatsNew.r22.paypalText',
+        text: 'Every checkout now lets you choose between your bank card and PayPal, for memberships, courses, masterclasses and ebooks.',
+      },
+      {
+        tag: 'new', icon: 'isax-ticket-discount',
+        titleKey: 'whatsNew.r22.couponTitle', title: 'Coupons everywhere',
+        textKey: 'whatsNew.r22.couponText',
+        text: 'Coupon codes now work on memberships (monthly and yearly), courses, masterclasses and ebooks, by card or PayPal.',
+      },
+      {
+        tag: 'improved', icon: 'isax-medal-star', showBadges: true,
+        titleKey: 'whatsNew.r22.badgesTitle', title: 'New 3D badges',
+        textKey: 'whatsNew.r22.badgesText',
+        text: 'Every badge is now a polished 3D gemstone pin, sharp on every screen.',
+      },
+      {
+        tag: 'improved', icon: 'isax-cake',
+        titleKey: 'whatsNew.r22.challengeTitle', title: 'A clearer challenge page',
+        textKey: 'whatsNew.r22.challengeText',
+        text: 'The steps sit next to your entry, the live numbers are at the top of the gallery, and the menu stays with you as you scroll.',
+      },
+      {
+        tag: 'changed', icon: 'isax-camera',
+        titleKey: 'whatsNew.r22.photoTitle', title: 'A profile photo for everyone',
+        textKey: 'whatsNew.r22.photoText',
+        text: 'Every member now has a profile photo, so the community knows who is who.',
+      },
+      {
+        tag: 'improved', icon: 'isax-element-4',
+        titleKey: 'whatsNew.r22.browseTitle', title: 'Browse all courses',
+        textKey: 'whatsNew.r22.browseText',
+        text: 'Explore by category, or see every course at once.',
+      },
+      {
+        tag: 'admin', icon: 'isax-shield-tick', audience: ['ADMIN'],
+        titleKey: 'whatsNew.r22.adminTitle', title: 'Member messages, registrations and coupon places',
+        textKey: 'whatsNew.r22.adminText',
+        text: 'Admin → Member messages shows every conversation. The Cake Challenge page has a Registered tab with everyone who joined, photos or not. New coupons let you choose where they work.',
+      },
+    ],
+  },
+  {
     id: '2026-11-26-winter',
     version: '2.1',
     date: '2026-11-26',
