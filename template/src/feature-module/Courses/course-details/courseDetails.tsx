@@ -1,3 +1,4 @@
+import MemberBadgeAvatar from '../../../components/MemberBadgeAvatar';
 import MemberLink from '../../../components/MemberLink';
 import React, { useState, useEffect, useCallback } from 'react';
 import useIsPhone from '../../../hooks/useIsPhone';
@@ -852,10 +853,11 @@ const CourseDetails = () => {
                         borderBottom: idx < reviews.length - 1 ? '1px solid rgba(197,145,44,0.08)' : 'none',
                       }}>
                         <MemberLink id={revUserId(rev)} name={revName(rev)}>
-                          <BadgeAvatar
+                          <MemberBadgeAvatar
                             avatarUrl={getFileUrl(rev.user?.avatarUrl ?? (rev as any).userAvatar) ?? undefined}
                             name={revName(rev)}
-                            badge={getBadgeFromRole('STUDENT')}
+                            userId={revUserId(rev)}
+                            role="STUDENT"
                             size="sm"
                           />
                         </MemberLink>

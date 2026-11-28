@@ -1,3 +1,4 @@
+import MemberBadgeAvatar from '../../../components/MemberBadgeAvatar';
 import React, { useCallback, useEffect, useState } from 'react';
 import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
 import LxEmptyState from '../../../components/LxEmptyState';
@@ -200,10 +201,11 @@ const StudentList: React.FC = () => {
                     <td>
                       <div className="d-flex align-items-center">
                         <div className="flex-shrink-0 me-2">
-                          <BadgeAvatar
+                          <MemberBadgeAvatar
                             avatarUrl={getFileUrl(student.avatarUrl) ?? undefined}
                             name={student.fullName}
-                            badge={getBadgeFromRole('STUDENT')}
+                            userId={student.id ? String(student.id) : undefined}
+                            role="STUDENT"
                             size="sm"
                           />
                         </div>

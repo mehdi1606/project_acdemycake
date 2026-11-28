@@ -167,7 +167,8 @@
     "changeLanguage": "تغيير اللغة",
     "upgrade": "ترقية",
     "homeLogo": "سارالوف — الصفحة الرئيسية",
-    "challenge": "التحدّي"
+    "challenge": "التحدّي",
+    "members": "الأعضاء"
   },
   "common": {
     "search": "بحث",
@@ -5173,5 +5174,35 @@
     "title": "المراسلة متاحة الآن",
     "text": "يمكنكم الآن مراسلة أي عضو: افتحوا ملفه الشخصي واضغطوا «مراسلة». اضغطوا على أي صورة في المجتمع للعثور على الأعضاء.",
     "open": "فتح رسائلي"
+  },
+  "members": {
+    "kicker": "مجتمع SARALÖWE",
+    "title": "الأعضاء",
+    "lead": "اعثروا على زملائكم في فن الحلويات، وشاهدوا تقدّمهم، وراسلوهم.",
+    "search": "البحث بالاسم",
+    "boardEmpty": "لا أحد بعد. قد تكونون الأوائل.",
+    "topTitle": "أعلى الشارات",
+    "topSub": "الطلاب الأعلى في سلّم الشارات",
+    "activeTitle": "الأكثر نشاطاً في {{month}}",
+    "activeSub": "الدروس المكتملة ومنشورات المجتمع هذا الشهر",
+    "activityCount_zero": "{{count}} نشاط",
+    "activityCount_one": "نشاط واحد",
+    "activityCount_two": "نشاطان",
+    "activityCount_few": "{{count}} أنشطة",
+    "activityCount_many": "{{count}} نشاطاً",
+    "activityCount_other": "{{count}} نشاط",
+    "results": "النتائج",
+    "everyone": "الجميع",
+    "all": "الكل",
+    "students": "الطلاب",
+    "instructors": "المدرّبون",
+    "none": "لا يوجد عضو يطابق هذا البحث.",
+    "coursesDone_zero": "{{count}} دورة مكتملة",
+    "coursesDone_one": "دورة واحدة مكتملة",
+    "coursesDone_two": "دورتان مكتملتان",
+    "coursesDone_few": "{{count}} دورات مكتملة",
+    "coursesDone_many": "{{count}} دورة مكتملة",
+    "coursesDone_other": "{{count}} دورة مكتملة",
+    "more": "عرض المزيد من الأعضاء"
   }
 }

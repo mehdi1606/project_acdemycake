@@ -24,6 +24,32 @@ import java.util.UUID;
 public class MemberProfileController {
 
     private final MemberProfileService memberProfileService;
+    private final com.academy.service.member.MemberDirectoryService directory;
+
+    /** Real badges for up to 200 members at once (names in the community, reviews, chat). */
+    @GetMapping("/badges")
+    @Operation(summary = "Badges of several members: ids=comma-separated UUIDs")
+    public ResponseEntity<ApiResponse<java.util.Map<UUID, com.academy.service.member.MemberDirectoryService.Badge>>> badges(
+            @org.springframework.web.bind.annotation.RequestParam java.util.List<UUID> ids) {
+        return ResponseEntity.ok(ApiResponse.success(directory.badges(ids)));
+    }
+
+    /** Members page: search by name, highest badges first. */
+    @GetMapping
+    @Operation(summary = "Member directory")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> list(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String search,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String role,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "0") int page,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "24") int size) {
+        return ResponseEntity.ok(ApiResponse.success(directory.page(search, role, page, size)));
+    }
+
+    @GetMapping("/leaderboard")
+    @Operation(summary = "Top badges and most active members this month")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> leaderboard() {
+        return ResponseEntity.ok(ApiResponse.success(directory.leaderboard()));
+    }
 
     @GetMapping("/{id}")
     @Operation(summary = "A member's profile: badge, progress, achievements (no contact details or marks)")

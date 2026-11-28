@@ -110,6 +110,7 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
     { label: t('nav.courses'),   to: all_routes.courseList, icon: 'isax-book' },
     { label: t('nav.ebooks', 'Ebooks'), to: all_routes.ebooks, icon: 'isax-book-1' },
     { label: t('nav.community'), to: all_routes.blogGrid,   icon: 'isax-people' },
+    { label: t('nav.members', 'Members'), to: all_routes.members, icon: 'isax-profile-2user' },
   ];
 
   /* ── fetch unread count silently (poll every 60s) ── */

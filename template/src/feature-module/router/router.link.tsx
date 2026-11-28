@@ -49,6 +49,7 @@ const StudentsDetails               = lazy(() => import("../Instructor/student-d
 const StudentDashboard              = lazy(() => import("../student/dashboard/studentDashboard"));
 const StudentProfile                = lazy(() => import("../student/student-profile/studentProfile"));
 const MemberProfilePage             = lazy(() => import("../members/MemberProfilePage"));
+const MembersPage                   = lazy(() => import("../members/MembersPage"));
 const StudentCourse                 = lazy(() => import("../student/student-course/studentCourse"));
 const StudentCertificates           = lazy(() => import("../student/student-certificates/student-certificates"));
 const StudentWishlist               = lazy(() => import("../student/student-wishlist/studentWishlist"));
@@ -90,7 +91,6 @@ const AdminReports                  = lazy(() => import("../admin/reports/adminR
 const AdminCoupons                  = lazy(() => import("../admin/coupons/adminCoupons"));
 
 const BlogGrid                      = lazy(() => import("../blog/blog-layouts/blogGrid"));
-const CommunityPage                 = lazy(() => import("../community/CommunityPage"));
 const CommunityPostDetail           = lazy(() => import("../community/CommunityPostDetail"));
 const InstructorGrid                = lazy(() => import("../Pages/instructor/instructor-grid/instructorGrid"));
 const InstructorList                = lazy(() => import("../Pages/instructor/instructor-list/instructorList"));
@@ -611,8 +611,15 @@ export const publicRoutes = [
     route: Route,
   },
   {
+    // The community lives on the blog-grid page; the old /community page is gone.
     path: routes.community,
-    element: <CommunityPage />,
+    element: <Navigate to={routes.blogGrid} replace />,
+    route: Route,
+  },
+  {
+    // Member directory + leaderboard: signed-in members only
+    path: routes.members,
+    element: <ProtectedRoute><MembersPage /></ProtectedRoute>,
     route: Route,
   },
   {

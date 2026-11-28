@@ -1,3 +1,4 @@
+import MemberBadgeAvatar from '../../components/MemberBadgeAvatar';
 import React, {
   useCallback,
   useEffect,
@@ -370,10 +371,11 @@ const ChatPage: React.FC<ChatPageProps> = ({
                     >
                       <div className="d-flex align-items-center overflow-hidden">
                         <div className="flex-shrink-0 me-2 position-relative">
-                          <BadgeAvatar
+                          <MemberBadgeAvatar
                             avatarUrl={avatar(conv.participantAvatar)}
                             name={conv.participantName}
-                            badge={getBadgeFromRole((conv as any).participantRole)}
+                            userId={conv.participantId}
+                            role={(conv as any).participantRole}
                             size="sm"
                           />
                           {conv.isOnline && (
@@ -421,10 +423,11 @@ const ChatPage: React.FC<ChatPageProps> = ({
                   {/* Chat header */}
                   <div className="d-flex align-items-center px-3 py-2 border-bottom bg-light">
                     <div className="me-2">
-                      <BadgeAvatar
+                      <MemberBadgeAvatar
                         avatarUrl={avatar(activeConv.participantAvatar)}
                         name={activeConv.participantName}
-                        badge={getBadgeFromRole((activeConv as any).participantRole)}
+                        userId={activeConv.participantId}
+                        role={(activeConv as any).participantRole}
                         size="sm"
                       />
                     </div>
@@ -466,10 +469,11 @@ const ChatPage: React.FC<ChatPageProps> = ({
                           >
                             {!isMine && (
                               <div className="flex-shrink-0 me-2 align-self-end">
-                                <BadgeAvatar
+                                <MemberBadgeAvatar
                                   avatarUrl={avatar(msg.senderAvatar)}
                                   name={msg.senderName}
-                                  badge={getBadgeFromRole((msg as any).senderRole)}
+                                  userId={msg.senderId}
+                                  role={(msg as any).senderRole}
                                   size="sm"
                                 />
                               </div>

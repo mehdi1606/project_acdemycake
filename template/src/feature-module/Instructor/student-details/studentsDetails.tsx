@@ -1,3 +1,4 @@
+import MemberBadgeAvatar from '../../../components/MemberBadgeAvatar';
 import React, { useState, useEffect } from 'react'
 import { fallbackTo } from '../../../core/common/imageFallback';
 import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout'
@@ -98,10 +99,11 @@ const StudentsDetails = () => {
                   <div className="instructor-details">
                     {/* Avatar */}
                     <div className="instructor-img">
-                      <BadgeAvatar
+                      <MemberBadgeAvatar
                         avatarUrl={getFileUrl(student.avatarUrl) ?? undefined}
                         name={student.fullName}
-                        badge={getBadgeFromRole('STUDENT')}
+                        userId={student.id ? String(student.id) : undefined}
+                        role="STUDENT"
                         size="lg"
                       />
                     </div>

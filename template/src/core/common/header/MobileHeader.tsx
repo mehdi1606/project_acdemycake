@@ -78,6 +78,7 @@ const MobileHeader: React.FC = () => {
     { to: all_routes.courseList, label: t('nav.courses'), icon: 'isax-book' },
     { to: all_routes.ebooks, label: t('nav.ebooks', 'Ebooks'), icon: 'isax-book-1' },
     { to: all_routes.blogGrid, label: t('nav.community'), icon: 'isax-people' },
+    { to: all_routes.members, label: t('nav.members', 'Members'), icon: 'isax-profile-2user' },
   ];
   const isHere = (to: string) => (to === all_routes.homeone ? pathname === '/' || pathname === to : pathname.startsWith(to));
 

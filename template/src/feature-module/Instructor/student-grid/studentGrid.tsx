@@ -1,3 +1,4 @@
+import MemberBadgeAvatar from '../../../components/MemberBadgeAvatar';
 import React, { useCallback, useEffect, useState } from 'react';
 import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
 import LxEmptyState from '../../../components/LxEmptyState';
@@ -186,10 +187,11 @@ const StudentGrid: React.FC = () => {
                   <div className="card-body">
                     {/* Avatar */}
                     <div className="mb-3 d-flex justify-content-center">
-                      <BadgeAvatar
+                      <MemberBadgeAvatar
                         avatarUrl={getFileUrl(student.avatarUrl) ?? undefined}
                         name={student.fullName}
-                        badge={getBadgeFromRole('STUDENT')}
+                        userId={student.id ? String(student.id) : undefined}
+                        role="STUDENT"
                         size="md"
                       />
                     </div>

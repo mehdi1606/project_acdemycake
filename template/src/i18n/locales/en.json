@@ -167,7 +167,8 @@
     "changeLanguage": "Change language",
     "upgrade": "Upgrade",
     "homeLogo": "Saralöwe — home page",
-    "challenge": "Challenge"
+    "challenge": "Challenge",
+    "members": "Members"
   },
   "common": {
     "search": "Search",
@@ -5094,5 +5095,27 @@
     "title": "Messaging is here",
     "text": "You can now message any member: open their profile and tap Message. Tap a photo in the community to find them.",
     "open": "Open my messages"
+  },
+  "members": {
+    "kicker": "The SARALÖWE community",
+    "title": "Members",
+    "lead": "Find a fellow pastry chef, see how far they have come, and send them a message.",
+    "search": "Search by name",
+    "boardEmpty": "Nobody yet. It could be you.",
+    "topTitle": "Top badges",
+    "topSub": "The students highest on the badge ladder",
+    "activeTitle": "Most active in {{month}}",
+    "activeSub": "Lessons finished and community posts this month",
+    "activityCount_one": "{{count}} activity",
+    "activityCount_other": "{{count}} activities",
+    "results": "Results",
+    "everyone": "Everyone",
+    "all": "All",
+    "students": "Students",
+    "instructors": "Instructors",
+    "none": "No member matches this search.",
+    "coursesDone_one": "{{count}} course completed",
+    "coursesDone_other": "{{count}} courses completed",
+    "more": "Show more members"
   }
 }

@@ -358,6 +358,7 @@ const DesktopHeader = () => {
                       { label: t('nav.courses'), to: all_routes.courseList, icon: 'isax-book' },
                       { label: t('nav.ebooks', 'Ebooks'), to: all_routes.ebooks, icon: 'isax-book-1' },
                       { label: t('nav.community'), to: all_routes.blogGrid, icon: 'isax-people' },
+                      { label: t('nav.members', 'Members'), to: all_routes.members, icon: 'isax-profile-2user' },
                     ].map(item => (
                       <Link
                         key={item.label}
@@ -720,6 +721,7 @@ const DesktopHeader = () => {
             {[
               { label: t('nav.courses'),   to: all_routes.courseList, icon: 'isax-book' },
               { label: t('nav.community'), to: all_routes.blogGrid,   icon: 'isax-people' },
+              { label: t('nav.members', 'Members'), to: all_routes.members, icon: 'isax-profile-2user' },
             ].map((link) => (
               <Link
                 key={link.label}

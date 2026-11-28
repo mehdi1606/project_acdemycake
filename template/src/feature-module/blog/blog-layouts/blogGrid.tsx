@@ -1,3 +1,4 @@
+import MemberBadgeAvatar from '../../../components/MemberBadgeAvatar';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { hideOnError } from '../../../core/common/imageFallback';
 import { useTranslation } from 'react-i18next';
@@ -251,10 +252,11 @@ const PostModal: React.FC<{
             {/* Author row */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '1.25rem' }}>
               <MemberLink id={(post as any).userId} name={post.userName}>
-                <BadgeAvatar
+                <MemberBadgeAvatar
                   avatarUrl={avatar ?? undefined}
                   name={post.userName}
-                  badge={getBadgeFromRole((post as any).userRole)}
+                  userId={(post as any).userId}
+                  role={(post as any).userRole}
                   size="md"
                 />
               </MemberLink>
@@ -447,10 +449,11 @@ const PostModal: React.FC<{
                         background: '#fff', border: '1px solid rgba(197,145,44,0.1)',
                       }}>
                         <MemberLink id={(c as any).userId} name={c.userName}>
-                          <BadgeAvatar
+                          <MemberBadgeAvatar
                             avatarUrl={cAvatar ?? undefined}
                             name={c.userName}
-                            badge={getBadgeFromRole((c as any).userRole)}
+                            userId={(c as any).userId}
+                            role={(c as any).userRole}
                             size="sm"
                           />
                         </MemberLink>
@@ -716,10 +719,11 @@ const PostCard: React.FC<{
           {/* Author */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <MemberLink id={(post as any).userId} name={post.userName}>
-              <BadgeAvatar
+              <MemberBadgeAvatar
                 avatarUrl={avatar ?? undefined}
                 name={post.userName}
-                badge={getBadgeFromRole((post as any).userRole)}
+                userId={(post as any).userId}
+                role={(post as any).userRole}
                 size="sm"
               />
             </MemberLink>

@@ -1,3 +1,4 @@
+import MemberBadgeAvatar from '../../components/MemberBadgeAvatar';
 import MemberLink from '../../components/MemberLink';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { hideOnError } from '../../core/common/imageFallback';
@@ -473,10 +474,11 @@ const CommunityPostDetail: React.FC = () => {
 
             <div className="d-flex align-items-center gap-2 mb-3">
               <MemberLink id={(post as any).userId} name={post.userName}>
-                <BadgeAvatar
+                <MemberBadgeAvatar
                   avatarUrl={avatarUrl(post.userAvatar)}
                   name={post.userName}
-                  badge={getBadgeFromRole((post as any).userRole)}
+                  userId={(post as any).userId}
+                  role={(post as any).userRole}
                   size="sm"
                 />
               </MemberLink>
@@ -788,10 +790,11 @@ const CommunityPostDetail: React.FC = () => {
 
                   <div className="d-flex align-items-start gap-3">
                     <MemberLink id={(comment as any).userId} name={comment.userName}>
-                      <BadgeAvatar
+                      <MemberBadgeAvatar
                         avatarUrl={avatarUrl(comment.userAvatar)}
                         name={comment.userName}
-                        badge={getBadgeFromRole((comment as any).userRole)}
+                        userId={(comment as any).userId}
+                        role={(comment as any).userRole}
                         size="sm"
                       />
                     </MemberLink>
