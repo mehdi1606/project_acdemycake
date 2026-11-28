@@ -14,6 +14,11 @@ import { getFileUrl } from '../../../environment';
 import BadgeAvatar from '../../../components/BadgeAvatar';
 import MemberLink from '../../../components/MemberLink';
 import { getBadgeFromRole } from '../../../config/badges';
+import instagramService, { InstagramMedia } from '../../../services/api/instagram.service';
+import StoriesBar from './community/StoriesBar';
+import FeedSidebar from './community/FeedSidebar';
+import { MemberFeedPost, InstagramFeedPost } from './community/FeedPosts';
+import './community/community-feed.css';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 function timeAgo(dateStr: string, lang: string): string {
@@ -847,7 +852,17 @@ const BlogGrid = () => {
   const [editUploadedUrl,   setEditUploadedUrl]    = useState<string | null>(null);
   const editFileInputRef = useRef<HTMLInputElement>(null);
 
-  const PAGE_SIZE = 6;
+  const PAGE_SIZE = 8;
+
+  // Chef Sara's Instagram posts, woven into the feed by date (not when searching or filtering).
+  const [igPosts, setIgPosts] = useState<InstagramMedia[]>([]);
+  const [igUsername, setIgUsername] = useState<string | null>(null);
+  useEffect(() => {
+    instagramService.posts(30).then(setIgPosts).catch(() => setIgPosts([]));
+    instagramService.stories().then((r) => setIgUsername(r.username || null)).catch(() => {});
+  }, []);
+
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   const TYPE_LABELS: Record<PostType, string> = {
     DISCUSSION:   t('community.type.DISCUSSION'),
@@ -865,7 +880,11 @@ const BlogGrid = () => {
     try {
       setLoading(true);
       const result = await communityService.getPosts(currentPage, PAGE_SIZE, activeType, search || undefined);
-      setPosts(result.content ?? []);
+      setPosts((prev) => {
+        if (currentPage === 0) return result.content ?? [];
+        const seen = new Set(prev.map((x) => x.id));
+        return [...prev, ...(result.content ?? []).filter((x) => !seen.has(x.id))];
+      });
       setTotalPages(result.totalPages ?? 0);
       setTotalElements(result.totalElements ?? 0);
     } catch {} finally { setLoading(false); }
@@ -1038,7 +1057,7 @@ const BlogGrid = () => {
         await communityService.pinPost(post.id);
         message.success(t('community.pinnedSuccess', 'Post pinned'));
       }
-      fetchPosts();
+      setPosts((p) => p.map((x) => x.id === post.id ? { ...x, isPinned: !post.isPinned } : x));
     } catch (err: any) {
       message.error(err?.response?.data?.message || t('community.errorPin', 'Failed to pin/unpin'));
     }
@@ -1050,6 +1069,31 @@ const BlogGrid = () => {
     return String(post.userId) === String(user.id);
   };
 
+  type FeedItem = { kind: 'post'; post: Post; at: number } | { kind: 'ig'; item: InstagramMedia; at: number };
+  const feed: FeedItem[] = (() => {
+    const pinned = posts.filter((p) => p.isPinned).map((p) => ({ kind: 'post' as const, post: p, at: Infinity }));
+    const rest: FeedItem[] = posts.filter((p) => !p.isPinned).map((p) => ({ kind: 'post' as const, post: p, at: new Date(p.createdAt).getTime() }));
+    if (!activeType && !search) {
+      const hasMore = currentPage + 1 < totalPages;
+      const oldest = rest.length ? Math.min(...rest.map((x) => x.at)) : 0;
+      igPosts.forEach((item) => {
+        const at = new Date(item.takenAt).getTime();
+        if (!hasMore || at >= oldest) rest.push({ kind: 'ig', item, at });
+      });
+    }
+    rest.sort((a, b) => b.at - a.at);
+    return [...pinned, ...rest];
+  })();
+
+  // Load the next page when the end of the feed comes into view.
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || loading || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setCurrentPage((p) => p + 1); }, { rootMargin: '600px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [loading, posts.length]);
+
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1)
     .filter(p => p === 1 || p === totalPages || Math.abs(p - (currentPage + 1)) <= 1)
     .reduce<(number | '…')[]>((acc, p, idx, arr) => {
@@ -1059,192 +1103,94 @@ const BlogGrid = () => {
 
   return (
     <>
-      {/* ── Luxury hero strip ── */}
-      <div className="sl-cl-hero">
-        <div className="sl-cl-hero__toile" aria-hidden="true" />
-        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 1 }}>
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="sl-particle" style={{ left: `${18 + i * 16}%`, bottom: '18%', animationDelay: `${i * 0.9}s` }} />
-          ))}
-        </div>
-        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="sl-cl-hero__inner">
-            <div className="sl-ornament justify-content-center" data-aos="fade-up" data-aos-duration="600">
-              <span className="sl-script" style={{ fontSize: '1.7rem' }}>{t('community.heroScript')}</span>
-            </div>
-            <h1 className="sl-cl-hero__title" data-aos="fade-up" data-aos-delay="80" data-aos-duration="700">
-              {t('community.title')}
-            </h1>
-            <p className="sl-cl-hero__sub" data-aos="fade-up" data-aos-delay="160" data-aos-duration="700">
-              {t('community.heroSub')}
-            </p>
-
-            {/* Search + New Post */}
-            <div
-              className="sl-cl-hero__search"
-              style={{ display: 'flex', gap: 0 }}
-              data-aos="fade-up" data-aos-delay="240" data-aos-duration="700"
-            >
-              <i className="isax isax-search-normal-1" style={{ pointerEvents: 'none' }} />
-              <input
-                type="text"
-                placeholder={t('community.heroSearchPlaceholder')}
-                value={searchInput}
-                onChange={e => setSearchInput(e.target.value)}
-              />
-              {isAuthenticated && (
-                <button
-                  type="button"
-                  className="sl-cl-hero__search-btn"
-                  onClick={() => canPost ? setShowCreate(true) : setShowUpgradePrompt(true)}
-                  style={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 }}
-                >
-                  <i className="isax isax-add-circle" />
-                  {t('community.newPost')}
-                </button>
-              )}
+      <section className="cf-page">
+        <div className="cf-shell">
+          <div className="cf-main">
+            {/* ── Header ── */}
+            <div className="cf-top">
+              <div>
+                <h1 className="cf-title">{t('community.title')}</h1>
+                <p className="cf-sub">{t('communityFeed.sub', 'Share what you bake, ask the chefs, and see what everyone is making')}</p>
+              </div>
+              <label className="cf-search">
+                <i className="isax isax-search-normal-1" aria-hidden="true" />
+                <input type="text" placeholder={t('community.heroSearchPlaceholder')} value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
+              </label>
             </div>
 
-            <nav className="sl-cl-hero__breadcrumb" data-aos="fade-up" data-aos-delay="300" data-aos-duration="700">
-              <Link to={route.homeone}>{t('nav.home')}</Link>
-              <span>✦</span>
-              <span>{t('community.title')}</span>
-            </nav>
-          </div>
-        </div>
-        <div className="sl-cinematic-divider" style={{ position: 'absolute', bottom: 0, left: 0, right: 0 }} />
-      </div>
+            {/* ── Stories (Chef Sara's Instagram) ── */}
+            <StoriesBar avatarUrl={`${window.location.origin}/assets/img/brand-icon/icon-192.png`} name={t('communityFeed.chefSara', 'Chef Sara')} />
 
-      {/* ── Main content ── */}
-      <section className="sl-cl-page">
-        <div className="container">
+            {/* ── Composer ── */}
+            {isAuthenticated && (
+              <button type="button" className="cf-composer" onClick={() => canPost ? setShowCreate(true) : setShowUpgradePrompt(true)}>
+                <MemberBadgeAvatar avatarUrl={getFileUrl(user?.avatarUrl) ?? undefined} name={user?.fullName} userId={user?.id ? String(user.id) : undefined} role={user?.role} size="sm" />
+                <span className="cf-composer__ph">{t('communityFeed.composer', 'What are you baking today?')}</span>
+                <span className="cf-composer__photo"><i className="isax isax-gallery-add" aria-hidden="true" /> {t('communityFeed.photo', 'Photo')}</span>
+              </button>
+            )}
 
-          {/* Type filter tabs */}
-          <div
-            className="sl-cl-toolbar"
-            data-aos="fade-down" data-aos-duration="600"
-            style={{ marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.5rem' }}
-          >
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <button
-                onClick={() => { setActiveType(undefined); setCurrentPage(0); }}
-                style={{
-                  padding: '6px 18px',
-                  fontFamily: 'var(--sl-font-body)', fontSize: '0.68rem',
-                  fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase',
-                  border: !activeType ? '1px solid var(--sl-gold)' : '1px solid rgba(101,28,50,0.15)',
-                  background: !activeType ? 'var(--sl-burgundy)' : 'transparent',
-                  color: !activeType ? 'var(--sl-gold)' : 'rgba(101,28,50,0.6)',
-                  cursor: 'pointer', transition: 'all 0.2s',
-                }}
-              >
+            {/* ── Filters ── */}
+            <div className="cf-chips" role="tablist">
+              <button type="button" role="tab" aria-selected={!activeType} className={!activeType ? 'is-on' : ''} onClick={() => { setActiveType(undefined); setCurrentPage(0); }}>
                 {t('community.all')}
               </button>
-              {ALL_TYPES.map(btype => (
-                <button
-                  key={btype}
-                  onClick={() => { setActiveType(btype); setCurrentPage(0); }}
-                  style={{
-                    padding: '6px 18px',
-                    fontFamily: 'var(--sl-font-body)', fontSize: '0.68rem',
-                    fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase',
-                    border: activeType === btype ? '1px solid var(--sl-gold)' : '1px solid rgba(101,28,50,0.15)',
-                    background: activeType === btype ? 'var(--sl-burgundy)' : 'transparent',
-                    color: activeType === btype ? 'var(--sl-gold)' : 'rgba(101,28,50,0.6)',
-                    cursor: 'pointer', transition: 'all 0.2s',
-                  }}
-                >
+              {ALL_TYPES.map((btype) => (
+                <button key={btype} type="button" role="tab" aria-selected={activeType === btype} className={activeType === btype ? 'is-on' : ''}
+                  onClick={() => { setActiveType(btype); setCurrentPage(0); }}>
                   {TYPE_LABELS[btype]}
                 </button>
               ))}
             </div>
-            {!loading && (
-              <p className="sl-cl-toolbar__results" style={{ margin: 0 }}>
-                <strong>{totalElements}</strong> {totalElements !== 1 ? t('community.posts') : t('community.post')}
-                {activeType && ` · ${TYPE_LABELS[activeType]}`}
-                {search && ` · "${search}"`}
-              </p>
-            )}
-          </div>
 
-          {/* Posts */}
-          {loading ? (
-            <div className="row g-4">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="col-lg-6"><SkeletonPost /></div>
-              ))}
-            </div>
-          ) : posts.length === 0 ? (
-            <div className="sl-cl-empty" data-aos="fade-up">
-              <div className="sl-ornament">
-                <span className="sl-script" style={{ fontSize: '2rem' }}>{t('community.beFirstScript')}</span>
+            {/* ── Feed ── */}
+            {loading && posts.length === 0 ? (
+              <div className="cf-feed">{[0, 1].map((i) => <div key={i} className="cf-post cf-post--skel"><span /><span /><span /></div>)}</div>
+            ) : feed.length === 0 ? (
+              <div className="cf-empty">
+                <i className="isax isax-message-text" aria-hidden="true" />
+                <h4>{t('community.noPost')}</h4>
+                <p>{t('community.noPostDesc')}</p>
+                {isAuthenticated && (
+                  <button type="button" className="cf-btn" onClick={() => canPost ? setShowCreate(true) : setShowUpgradePrompt(true)}>
+                    {t('community.createPost')}
+                  </button>
+                )}
               </div>
-              <i className="isax isax-message-text sl-cl-empty__icon" />
-              <h4 className="sl-cl-empty__title">{t('community.noPost')}</h4>
-              <p className="sl-cl-empty__text">{t('community.noPostDesc')}</p>
-              {isAuthenticated && (
-                <button
-                  className="sl-btn-gold sl-btn-magnetic"
-                  onClick={() => canPost ? setShowCreate(true) : setShowUpgradePrompt(true)}
-                >
-                  {t('community.createPost')} <i className="isax isax-add-circle" />
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="row g-4">
-              {posts.map((post, i) => (
-                <div key={post.id} className="col-lg-6" style={{ display: 'flex', cursor: 'pointer' }}
-                  onClick={() => setSelectedPostId(post.id)}>
-                  <PostCard
-                    post={post}
-                    liking={liking.has(post.id)}
+            ) : (
+              <div className="cf-feed">
+                {feed.map((it) => it.kind === 'ig' ? (
+                  <InstagramFeedPost key={`ig-${it.item.id}`} item={it.item} name={t('communityFeed.chefSara', 'Chef Sara')} username={igUsername} />
+                ) : (
+                  <MemberFeedPost
+                    key={it.post.id}
+                    post={it.post}
+                    typeLabel={TYPE_LABELS[it.post.postType] ?? ''}
+                    liking={liking.has(it.post.id)}
                     onLike={handleLike}
+                    onOpen={(p) => setSelectedPostId(p.id)}
                     onEdit={openEditModal}
                     onDelete={showDeleteConfirm}
                     onTogglePin={handleTogglePin}
-                    canManage={canManagePost(post)}
-                    isAdminOrInstructor={isInstructor}
-                    index={i}
+                    canManage={canManagePost(it.post)}
+                    isStaff={isInstructor}
                   />
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+                {currentPage + 1 < totalPages && (
+                  <div ref={sentinelRef} className="cf-more">
+                    {loading ? <Spin size="small" /> : (
+                      <button type="button" className="cf-link" onClick={() => setCurrentPage((p) => p + 1)}>{t('communityFeed.loadMore', 'Load more')}</button>
+                    )}
+                  </div>
+                )}
+                {currentPage + 1 >= totalPages && posts.length > 0 && (
+                  <p className="cf-end">{t('communityFeed.allCaughtUp', "You're all caught up")}</p>
+                )}
+              </div>
+            )}
+          </div>
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="sl-cl-pagination" data-aos="fade-up" data-aos-duration="600">
-              <button
-                className="sl-cl-pagination__arrow"
-                onClick={() => setCurrentPage(p => Math.max(0, p - 1))}
-                disabled={currentPage === 0}
-              >
-                <i className="fa-solid fa-chevron-left" />
-              </button>
-              {pageNumbers.map((p, i) =>
-                p === '…' ? (
-                  <span key={`el-${i}`} className="sl-cl-pagination__ellipsis">…</span>
-                ) : (
-                  <button
-                    key={p}
-                    className={`sl-cl-pagination__page${currentPage + 1 === p ? ' is-active' : ''}`}
-                    onClick={() => setCurrentPage((p as number) - 1)}
-                  >
-                    {p}
-                  </button>
-                )
-              )}
-              <button
-                className="sl-cl-pagination__arrow"
-                onClick={() => setCurrentPage(p => Math.min(totalPages - 1, p + 1))}
-                disabled={currentPage === totalPages - 1}
-              >
-                <i className="fa-solid fa-chevron-right" />
-              </button>
-            </div>
-          )}
-
+          <FeedSidebar />
         </div>
       </section>
 
