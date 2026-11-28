@@ -16,6 +16,7 @@ import MemberLink from '../../../components/MemberLink';
 import { getBadgeFromRole } from '../../../config/badges';
 import instagramService, { InstagramMedia } from '../../../services/api/instagram.service';
 import StoriesBar from './community/StoriesBar';
+import AcademyUpdatesCard from './community/AcademyUpdatesCard';
 import FeedSidebar from './community/FeedSidebar';
 import { MemberFeedPost, InstagramFeedPost } from './community/FeedPosts';
 import './community/community-feed.css';
@@ -1120,6 +1121,9 @@ const BlogGrid = () => {
 
             {/* ── Stories (Chef Sara's Instagram) ── */}
             <StoriesBar avatarUrl={`${window.location.origin}/assets/img/brand-icon/icon-192.png`} name={t('communityFeed.chefSara', 'Chef Sara')} />
+
+            {/* ── Official Academy updates (pinned, everyone) ── */}
+            <AcademyUpdatesCard />
 
             {/* ── Composer ── */}
             {isAuthenticated && (

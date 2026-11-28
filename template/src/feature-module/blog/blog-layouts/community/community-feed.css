@@ -157,3 +157,26 @@
   .cf-title { font-size: 1.7rem; }
 }
 @media (prefers-reduced-motion: reduce) { .cf-media__heart, .cf-post--skel span { animation: none; } }
+
+/* official Academy updates post */
+.cf-upd { margin-bottom: 18px; border-color: rgba(197, 145, 44, .45); box-shadow: 0 14px 30px -26px rgba(43, 15, 30, .5); }
+.cf-upd__avatar { width: 40px; height: 40px; border-radius: 50%; padding: 2px; background: linear-gradient(135deg, #F3D58E, #C5912C); flex: 0 0 auto; }
+.cf-upd__avatar img { width: 100%; height: 100%; border-radius: 50%; border: 2px solid #fff; object-fit: cover; display: block; background: #3A0114; }
+.cf-upd__official { margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #651C32; color: #F3D58E; vertical-align: 1px; }
+.cf-upd__latest { padding: 2px 16px 6px; }
+.cf-upd__latest h3 { margin: 0 0 6px; font-family: 'Playfair Display', Georgia, serif; font-size: 1.25rem; font-weight: 700; color: var(--cf-ink); }
+.cf-upd__body p { margin: 0; font-size: 14px; line-height: 1.6; color: #4a3640; white-space: pre-line; }
+.cf-upd__cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: #651C32; color: #fff !important; font-size: 13px; font-weight: 700; text-decoration: none; }
+.cf-upd__cta:hover { background: #4E1420; }
+.cf-upd__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cf-upd__items li { display: flex; gap: 10px; align-items: flex-start; }
+.cf-upd__items i { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: #FBF4EA; color: #C5912C; font-size: 16px; }
+.cf-upd__items div { display: grid; gap: 1px; font-size: 13.5px; line-height: 1.5; color: #4a3640; }
+.cf-upd__items strong { color: var(--cf-ink); font-size: 14px; }
+.cf-upd__older { padding: 4px 16px 6px; }
+.cf-upd__older ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.cf-upd__older li { border-top: 1px solid var(--cf-line); padding: 8px 0 4px; }
+.cf-upd__older li .cf-upd__body, .cf-upd__older li .cf-upd__items { padding: 6px 0 6px; }
+.cf-upd__row { width: 100%; display: flex; justify-content: space-between; gap: 12px; border: 0; background: none; padding: 0; cursor: pointer; text-align: start; font-size: 13.5px; font-weight: 600; color: var(--cf-ink); }
+.cf-upd__row time { flex: 0 0 auto; font-weight: 400; font-size: 12px; color: var(--cf-muted); }
+.cf-upd__push { padding: 8px 12px 12px; }

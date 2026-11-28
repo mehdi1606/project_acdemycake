@@ -344,7 +344,8 @@
     "challenge": "New Year Challenge",
     "challengeAdmin": "Cake Challenge",
     "memberMessages": "Member messages",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "updates": "Updates & notifications"
   },
   "auth": {
     "comingSoon": {
@@ -5177,5 +5178,52 @@
     "how2": "In the app, add the product \"Instagram\" and open \"API setup with Instagram login\".",
     "how3": "Under \"Generate access tokens\", click Add account and log in with Chef Sara's Instagram account, then click Generate token.",
     "how4": "Copy the token and paste it above, then click Connect. The site keeps it fresh by itself afterwards."
+  },
+  "push": {
+    "bannerTitle": "Never miss a new course",
+    "bannerText": "Turn on notifications and your phone will tell you about new courses, lives and news from the Academy.",
+    "iosHelp": "On iPhone: tap Share, then \"Add to Home Screen\", open SARALÖWE from your home screen and turn notifications on there.",
+    "turnOn": "Turn on notifications",
+    "turnOnShort": "Turn on",
+    "turnOff": "Turn off",
+    "onText": "Notifications are on for this device",
+    "offText": "Get a notification on your phone for every new update",
+    "deniedText": "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.",
+    "error": "That did not work. Please try again."
+  },
+  "academyUpdates": {
+    "title": "Academy updates",
+    "official": "Official",
+    "open": "Open",
+    "seeEarlier": "See earlier updates ({{count}})",
+    "hideEarlier": "Hide earlier updates",
+    "allChanges": "See all {{count}} changes"
+  },
+  "adminUpdates": {
+    "title": "Updates & notifications",
+    "sub": "Write an update: it is pinned at the top of the community for everyone, and sent as a notification to every phone and computer that turned notifications on.",
+    "devices": "Devices with notifications on",
+    "members": "Members among them",
+    "test": "Send a sample to my devices",
+    "testOk": "Sample sent to {{count}} of your devices.",
+    "testNone": "None of your devices has notifications on. Turn them on above, then try again.",
+    "new": "New update",
+    "fTitle": "Title (English)",
+    "fTitlePh": "New course: Wedding cake essentials",
+    "fBody": "Text (English)",
+    "fTitleAr": "Title (Arabic, optional)",
+    "fBodyAr": "Text (Arabic, optional)",
+    "arHelp": "Members who use the site in Arabic get the Arabic version; if it is empty, they get the English one.",
+    "fLink": "Link (optional)",
+    "fNotify": "Also send it as a notification",
+    "publish": "Publish",
+    "confirm": "Publish this update and send it to {{count}} device(s) now?",
+    "published": "Published in the community.",
+    "publishedSent": "Published. Notifications are being sent now.",
+    "deleteConfirm": "Remove this update from the community? Notifications already sent stay on phones.",
+    "past": "Published updates",
+    "none": "Nothing published yet. The site patch notes are already shown in the community.",
+    "sentCount": "{{sent}} delivered, {{failed}} failed",
+    "seeCommunity": "See it in the community"
   }
 }

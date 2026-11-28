@@ -96,6 +96,7 @@ export const all_routes = {
     adminTickets: '/admin/tickets',
     adminMessages: '/admin/messages',
     adminInstagram: '/admin/instagram',
+    adminUpdates: '/admin/updates',
     adminSubscriptions: '/admin/subscriptions',
     adminAnalytics: '/admin/analytics',
     adminReports: '/admin/reports',
