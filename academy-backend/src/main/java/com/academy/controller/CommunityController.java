@@ -164,6 +164,16 @@ public class CommunityController {
         return ResponseEntity.ok(ApiResponse.success("Comment added", response));
     }
 
+    @PutMapping("/comments/{id}")
+    @Operation(summary = "Edit your own comment")
+    public ResponseEntity<ApiResponse<CommentResponse>> updateComment(
+            @PathVariable UUID id,
+            @Valid @RequestBody CreateCommentRequest request) {
+
+        CommentResponse response = communityService.updateComment(id, request.getContent(), request.getMentionIds());
+        return ResponseEntity.ok(ApiResponse.success("Comment updated", response));
+    }
+
     @DeleteMapping("/comments/{id}")
     @Operation(summary = "Delete a comment")
     public ResponseEntity<ApiResponse<Void>> deleteComment(@PathVariable UUID id) {

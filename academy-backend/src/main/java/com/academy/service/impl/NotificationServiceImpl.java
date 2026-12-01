@@ -15,6 +15,9 @@ import com.academy.repository.UserRepository;
 import com.academy.security.UserPrincipal;
 import com.academy.service.NotificationService;
 import com.academy.service.UserService;
+import com.academy.service.push.PushSender;
+import com.academy.service.push.WebPushService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -27,7 +30,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -40,6 +44,8 @@ public class NotificationServiceImpl implements NotificationService {
     private final UserRepository userRepository;
     private final UserService userService;
     private final SimpMessagingTemplate messagingTemplate;
+    private final PushSender pushSender;
+    private final ObjectMapper objectMapper;
 
     @Override
     public PageResponse<NotificationResponse> getNotifications(int page, int size, NotificationType type) {
@@ -103,12 +109,34 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void createNotification(User user, String title, String message, NotificationType type, String linkUrl) {
+        notify(user, title, message, null, null, type, linkUrl, null, true);
+    }
+
+    @Override
+    @Transactional
+    public void notify(User user, String title, String message, String titleAr, String messageAr,
+                       NotificationType type, String linkUrl, String dedupeKey, boolean push) {
+        if (user == null || Boolean.TRUE.equals(user.getIsDeleted())) return;
+        if (dedupeKey != null && notificationRepository.existsByUserAndMetadataContainingAndCreatedAtAfter(
+                user, "\"k\":\"" + dedupeKey + "\"", LocalDateTime.now().minusHours(24))) {
+            return;
+        }
+        Map<String, String> meta = new LinkedHashMap<>();
+        if (dedupeKey != null) meta.put("k", dedupeKey);
+        if (titleAr != null) meta.put("titleAr", titleAr);
+        if (messageAr != null) meta.put("messageAr", messageAr);
+        String metadata = null;
+        if (!meta.isEmpty()) {
+            try { metadata = objectMapper.writeValueAsString(meta); } catch (Exception ignored) { }
+        }
+
         Notification notification = Notification.builder()
                 .user(user)
-                .title(title)
+                .title(cut(title, 255))
                 .message(message)
                 .type(type)
                 .linkUrl(linkUrl)
+                .metadata(metadata)
                 .build();
 
         notification = notificationRepository.save(notification);
@@ -116,6 +144,15 @@ public class NotificationServiceImpl implements NotificationService {
 
         // Send real-time notification via WebSocket
         sendWebSocketNotification(user, NotificationResponse.fromEntity(notification));
+
+        if (push) {
+            pushSender.toUser(user.getId(), new WebPushService.Message(title, message, titleAr, messageAr,
+                    linkUrl, "n-" + notification.getId()));
+        }
+    }
+
+    private static String cut(String s, int max) {
+        return s == null || s.length() <= max ? s : s.substring(0, max - 1) + "…";
     }
 
     @Override
@@ -166,23 +203,6 @@ public class NotificationServiceImpl implements NotificationService {
                 NotificationType.MESSAGE,
                 "/messages?userId=" + senderId
         );
-    }
-
-    @Override
-    @Async
-    @Transactional
-    public void sendNewPostNotification(User author, UUID postId, String postTitle) {
-        List<User> users = userRepository.findByIsDeletedFalse();
-        String title = "New Post from " + author.getFullName();
-        String message = postTitle != null ? postTitle : "A new post has been published in the community";
-
-        for (User user : users) {
-            if (!user.getId().equals(author.getId())) {
-                createNotification(user, title, message, NotificationType.COMMUNITY, "/community/posts/" + postId);
-            }
-        }
-
-        log.info("Sent new-post notification to {} users for post {}", users.size() - 1, postId);
     }
 
     @Override

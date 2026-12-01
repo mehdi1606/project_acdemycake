@@ -122,6 +122,35 @@ class CommunityService {
     return this.addComment(postId, content, achievementText, achievementIcon, achievementFileUrl);
   }
 
+  /** A comment or a reply, with the members tagged in it. */
+  async postComment(
+    postId: string,
+    content: string,
+    opts: { parentCommentId?: string | null; mentionIds?: string[]; achievementText?: string; achievementIcon?: string; achievementFileUrl?: string } = {}
+  ): Promise<CommunityComment> {
+    const body: Record<string, unknown> = { content, mentionIds: opts.mentionIds ?? [] };
+    if (opts.parentCommentId) body.parentCommentId = opts.parentCommentId;
+    if ((opts.achievementText && opts.achievementText.trim()) || opts.achievementFileUrl) {
+      body.achievementText = opts.achievementText?.trim() || null;
+      body.achievementIcon = opts.achievementIcon ?? null;
+      body.achievementFileUrl = opts.achievementFileUrl ?? null;
+    }
+    const response = await api.post<CommunityComment>(`${this.base}/posts/${postId}/comments`, body);
+    return response.data;
+  }
+
+  /** Edits your own comment. */
+  async updateComment(id: string, content: string, mentionIds: string[] = []): Promise<CommunityComment> {
+    const response = await api.put<CommunityComment>(`${this.base}/comments/${id}`, { content, mentionIds });
+    return response.data;
+  }
+
+  /** Members whose name matches, for @ tagging. */
+  async searchMembers(search: string, size = 6): Promise<{ id: string; fullName: string; avatarUrl?: string | null; role?: string }[]> {
+    const response = await api.get<{ content: { id: string; fullName: string; avatarUrl?: string | null; role?: string }[] }>('/members', { params: { search, size } });
+    return response.data?.content ?? [];
+  }
+
   async deleteComment(id: string): Promise<void> {
     await api.delete(`${this.base}/comments/${id}`);
   }

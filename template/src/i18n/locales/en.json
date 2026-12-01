@@ -5225,5 +5225,41 @@
     "none": "Nothing published yet. The site patch notes are already shown in the community.",
     "sentCount": "{{sent}} delivered, {{failed}} failed",
     "seeCommunity": "See it in the community"
+  },
+  "comments": {
+    "title": "Comments",
+    "placeholder": "Write a comment… type @ to tag someone",
+    "postComment": "Post comment",
+    "reply": "Reply",
+    "send": "Reply",
+    "replyPlaceholder": "Reply to {{name}}…",
+    "more": "More",
+    "edit": "Edit",
+    "save": "Save",
+    "delete": "Delete",
+    "remove": "Remove",
+    "edited": "Edited",
+    "like": "Like",
+    "unlike": "Unlike",
+    "likes_one": "{{count}} like",
+    "likes_other": "{{count}} likes",
+    "now": "now",
+    "min": "{{count}} min",
+    "hour": "{{count}} h",
+    "day": "{{count}} d",
+    "deleteTitle": "Delete this comment?",
+    "deleteWithReplies": "Its replies will be removed too.",
+    "removeTitle": "Remove this comment?",
+    "removeHelp": "The author will be told that a moderator removed it because it does not follow the community rules.",
+    "deleteError": "The comment could not be deleted. Please try again.",
+    "sendError": "Your comment could not be sent. Please try again.",
+    "editError": "The change could not be saved. Please try again.",
+    "viewPdf": "View the PDF",
+    "role": {
+      "ADMIN": "Admin",
+      "INSTRUCTOR": "Chef"
+    },
+    "count_one": "{{count}} comment",
+    "count_other": "{{count}} comments"
   }
 }

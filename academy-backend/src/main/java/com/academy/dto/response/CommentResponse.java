@@ -33,12 +33,39 @@ public class CommentResponse {
     private String achievementText;
     private String achievementIcon;
     private String achievementFileUrl;
+    /** People tagged in the comment. */
+    private List<Mention> mentions;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Mention {
+        private UUID id;
+        private String name;
+    }
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+
+    public static List<Mention> parseMentions(String json) {
+        if (json == null || json.isBlank()) return List.of();
+        try {
+            return List.of(JSON.readValue(json, Mention[].class));
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
 
     public static CommentResponse fromEntity(CommunityComment comment) {
         return fromEntity(comment, false, false);
     }
 
     public static CommentResponse fromEntity(CommunityComment comment, boolean isLikedByCurrentUser, boolean includeReplies) {
+        return fromEntity(comment, isLikedByCurrentUser, includeReplies, java.util.Set.of());
+    }
+
+    /** {@code likedReplyIds}: replies the current member has liked, so their hearts show filled. */
+    public static CommentResponse fromEntity(CommunityComment comment, boolean isLikedByCurrentUser, boolean includeReplies,
+                                             java.util.Set<UUID> likedReplyIds) {
         CommentResponseBuilder builder = CommentResponse.builder()
                 .id(comment.getId())
                 .postId(comment.getPost().getId())
@@ -55,12 +82,13 @@ public class CommentResponse {
                 .updatedAt(comment.getUpdatedAt())
                 .achievementText(comment.getAchievementText())
                 .achievementIcon(comment.getAchievementIcon())
-                .achievementFileUrl(comment.getAchievementFileUrl());
+                .achievementFileUrl(comment.getAchievementFileUrl())
+                .mentions(parseMentions(comment.getMentionsJson()));
 
         if (includeReplies && comment.getReplies() != null && !comment.getReplies().isEmpty()) {
             builder.replies(comment.getReplies().stream()
                     .filter(r -> !r.getIsDeleted())
-                    .map(r -> CommentResponse.fromEntity(r, false, false))
+                    .map(r -> CommentResponse.fromEntity(r, likedReplyIds.contains(r.getId()), false))
                     .collect(Collectors.toList()));
         }
 

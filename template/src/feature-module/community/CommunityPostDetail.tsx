@@ -13,6 +13,9 @@ import { all_routes } from '../router/all_routes';
 import BadgeAvatar from '../../components/BadgeAvatar';
 import { getBadgeFromRole } from '../../config/badges';
 import { useAppSelector } from '../../core/redux/hooks';
+import CommentList from '../../components/community/CommentList';
+import MentionInput, { mentionIdsIn } from '../../components/community/MentionInput';
+import { CommentMention } from '../../services/api/types';
 
 // ─── achievement icons available for challenge responses ──────────────────────
 
@@ -77,6 +80,7 @@ const CommunityPostDetail: React.FC = () => {
   const [commentsTotalPages, setCommentsTotalPages] = useState(0);
 
   const [newComment,        setNewComment]        = useState('');
+  const [newMentions,       setNewMentions]       = useState<CommentMention[]>([]);
   const [submittingComment, setSubmittingComment] = useState(false);
   const [commentError,      setCommentError]      = useState('');
 
@@ -171,30 +175,6 @@ const CommunityPostDetail: React.FC = () => {
     }
   };
 
-  // ── like comment ──────────────────────────────────────────────────────────
-  const toggleCommentLike = async (comment: CommunityComment) => {
-    const wasLiked = comment.isLikedByCurrentUser;
-    setComments((prev) =>
-      prev.map((c) =>
-        c.id === comment.id
-          ? { ...c, isLikedByCurrentUser: !wasLiked, likesCount: c.likesCount + (wasLiked ? -1 : 1) }
-          : c
-      )
-    );
-    try {
-      if (wasLiked) await communityService.unlikeComment(comment.id);
-      else          await communityService.likeComment(comment.id);
-    } catch {
-      setComments((prev) =>
-        prev.map((c) =>
-          c.id === comment.id
-            ? { ...c, isLikedByCurrentUser: wasLiked, likesCount: c.likesCount + (wasLiked ? 1 : -1) }
-            : c
-        )
-      );
-    }
-  };
-
   // ── achievement file upload ────────────────────────────────────────────────
   const handleAchievementFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -231,16 +211,16 @@ const CommunityPostDetail: React.FC = () => {
       const finalAchievementIcon    = canAttach ? selectedAchievementIcon : undefined;
       const finalAchievementFileUrl = canAttach && achievementFileUrl ? achievementFileUrl : undefined;
 
-      const created = await communityService.addComment(
-        id,
-        newComment.trim(),
-        finalAchievementText,
-        finalAchievementIcon,
-        finalAchievementFileUrl
-      );
+      const created = await communityService.postComment(id, newComment.trim(), {
+        mentionIds: mentionIdsIn(newComment, newMentions),
+        achievementText: finalAchievementText,
+        achievementIcon: finalAchievementIcon,
+        achievementFileUrl: finalAchievementFileUrl,
+      });
       setComments((prev) => [created, ...prev]);
       setPost((p) => (p ? { ...p, commentsCount: p.commentsCount + 1 } : p));
       setNewComment('');
+      setNewMentions([]);
       setAchievementText('');
       setAchievementFile(null);
       setAchievementFileUrl('');
@@ -248,7 +228,7 @@ const CommunityPostDetail: React.FC = () => {
       setShowAchievementPicker(false);
       commentInputRef.current?.focus();
     } catch {
-      setCommentError('Failed to post comment. Please try again.');
+      setCommentError(t('comments.sendError', 'Your comment could not be sent. Please try again.'));
     } finally {
       setSubmittingComment(false);
     }
@@ -511,7 +491,7 @@ const CommunityPostDetail: React.FC = () => {
               </button>
               <span className="d-flex align-items-center gap-2 text-muted fs-14">
                 <i className="isax isax-message-text fs-16" />
-                {post.commentsCount} {post.commentsCount === 1 ? 'Comment' : 'Comments'}
+                {t('comments.count', { count: post.commentsCount, defaultValue: '{{count}} comments' })}
               </span>
               <span className="d-flex align-items-center gap-2 text-muted fs-14">
                 <i className="isax isax-eye fs-16" /> {post.viewsCount} Views
@@ -542,20 +522,23 @@ const CommunityPostDetail: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <h6 className="fw-bold mb-3">Add a Comment</h6>
+              <h6 className="fw-bold mb-3">{t('community.addComment', 'Add a comment')}</h6>
             )}
 
             {commentError && <div className="alert alert-danger py-2 mb-3">{commentError}</div>}
 
-            <textarea
-              ref={commentInputRef}
-              className="form-control mb-3"
-              rows={3}
-              placeholder="Share your thoughts…"
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitComment(); } }}
-            />
+            <div className="mb-3">
+              <MentionInput
+                inputRef={commentInputRef}
+                className="form-control"
+                rows={3}
+                value={newComment}
+                onChange={setNewComment}
+                mentions={newMentions}
+                onMentionsChange={setNewMentions}
+                onSubmit={submitComment}
+              />
+            </div>
 
             {/* hidden file input for achievement */}
             <input
@@ -728,118 +711,32 @@ const CommunityPostDetail: React.FC = () => {
               disabled={submittingComment || !newComment.trim()}
             >
               {submittingComment ? <Spin size="small" /> : <i className="isax isax-send-2 fs-16" />}
-              Post Comment
+              {t('comments.postComment', 'Post comment')}
             </button>
           </div>
         </div>
 
         {/* ── Comments ───────────────────────────────────────────────────────── */}
         <div className="mb-2 d-flex align-items-center gap-2">
-          <h6 className="fw-bold mb-0">Comments</h6>
+          <h6 className="fw-bold mb-0">{t('comments.title', 'Comments')}</h6>
           <span className="badge bg-secondary rounded-pill">{post.commentsCount}</span>
         </div>
 
         {commentsLoading && commentsPage === 0 ? (
           <div className="d-flex justify-content-center py-4"><Spin /></div>
         ) : comments.length === 0 ? (
-          <p className="text-muted fs-14">No comments yet. Be the first to comment!</p>
+          <p className="text-muted fs-14">{t('community.noCommentsYet', 'No comments yet. Be the first to comment.')}</p>
         ) : (
           <div className="d-flex flex-column gap-3">
-            {comments.map((comment) => (
-              <div key={comment.id} className="card border-0 shadow-sm">
-                <div className="card-body p-3">
-                  {/* Achievement badge strip — shown if comment has achievement */}
-                  {(comment.achievementText || comment.achievementFileUrl) && (
-                    <div style={{
-                      marginBottom: 10,
-                      padding: '10px 14px', borderRadius: 10,
-                      background: 'linear-gradient(90deg, rgba(197,145,44,0.12) 0%, rgba(197,145,44,0.06) 100%)',
-                      border: '1px solid rgba(197,145,44,0.3)',
-                    }}>
-                      {/* icon + text row */}
-                      {comment.achievementText && (
-                        <div className="d-flex align-items-center gap-2 mb-1">
-                          <span style={{ fontSize: 20 }}>{comment.achievementIcon || '🏆'}</span>
-                          <span style={{ fontWeight: 600, fontSize: 13, color: '#855A0E' }}>
-                            {comment.achievementText}
-                          </span>
-                        </div>
-                      )}
-                      {/* attached file */}
-                      {comment.achievementFileUrl && (() => {
-                        const url = getFileUrl(comment.achievementFileUrl) ?? comment.achievementFileUrl;
-                        const isPdf = comment.achievementFileUrl.toLowerCase().includes('.pdf');
-                        return isPdf ? (
-                          <a href={url} target="_blank" rel="noopener noreferrer"
-                            className="d-flex align-items-center gap-2 text-decoration-none"
-                            style={{ fontSize: 13, color: '#C5912C', fontWeight: 600 }}>
-                            <i className="isax isax-document-text fs-18" />
-                            View PDF attachment
-                          </a>
-                        ) : (
-                          <img
-                            src={url}
-                            onError={hideOnError}
-                            alt="achievement"
-                            style={{ maxWidth: '100%', maxHeight: 240, borderRadius: 8, objectFit: 'contain', display: 'block', marginTop: comment.achievementText ? 8 : 0 }}
-                          />
-                        );
-                      })()}
-                    </div>
-                  )}
-
-                  <div className="d-flex align-items-start gap-3">
-                    <MemberLink id={(comment as any).userId} name={comment.userName}>
-                      <MemberBadgeAvatar
-                        avatarUrl={avatarUrl(comment.userAvatar)}
-                        name={comment.userName}
-                        userId={(comment as any).userId}
-                        role={(comment as any).userRole}
-                        size="sm"
-                      />
-                    </MemberLink>
-                    <div className="flex-grow-1">
-                      <div className="d-flex align-items-center gap-2 mb-1">
-                        <span className="fw-semibold fs-14"><MemberLink id={(comment as any).userId} name={comment.userName}>{comment.userName}</MemberLink></span>
-                        <span className="text-muted fs-12">{formatDate(comment.createdAt)}</span>
-                        {comment.isEdited && (
-                          <span className="text-muted fs-11">(edited)</span>
-                        )}
-                      </div>
-                      <p className="mb-2 fs-14" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                        {comment.content}
-                      </p>
-                      <div className="d-flex align-items-center gap-2">
-                        <button
-                          type="button"
-                          className={`btn btn-sm py-0 d-flex align-items-center gap-1 ${comment.isLikedByCurrentUser ? 'btn-danger' : 'btn-outline-secondary'}`}
-                          onClick={() => toggleCommentLike(comment)}
-                        >
-                          <i className={`isax ${comment.isLikedByCurrentUser ? 'isax-heart5' : 'isax-heart'} fs-12`} />
-                          <span className="fs-12">{comment.likesCount}</span>
-                        </button>
-                        {(comment.userId === user?.id || effectiveRole === 'ADMIN') && (
-                          <button
-                            type="button"
-                            className="btn btn-sm py-0 btn-outline-danger d-flex align-items-center gap-1"
-                            onClick={async () => {
-                              if (!window.confirm(t('community.confirmDeleteComment', 'Delete this comment?'))) return;
-                              try {
-                                await communityService.deleteComment(comment.id);
-                                setComments((prev) => prev.filter((c) => c.id !== comment.id));
-                                setPost((p) => p ? { ...p, commentsCount: Math.max(0, p.commentsCount - 1) } : p);
-                              } catch { /* silent */ }
-                            }}
-                          >
-                            <i className="isax isax-trash fs-12" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
+            <div className="card border-0 shadow-sm"><div className="card-body p-3">
+              <CommentList
+                postId={post.id}
+                comments={comments}
+                setComments={setComments}
+                isAuthenticated={!!user}
+                onCountChange={(d) => setPost((p) => (p ? { ...p, commentsCount: Math.max(0, p.commentsCount + d) } : p))}
+              />
+            </div></div>
 
             {commentsPage < commentsTotalPages - 1 && (
               <div className="text-center pt-2">
@@ -848,7 +745,7 @@ const CommunityPostDetail: React.FC = () => {
                   onClick={loadMoreComments}
                   disabled={commentsLoading}
                 >
-                  {commentsLoading ? <Spin size="small" /> : 'Load more comments'}
+                  {commentsLoading ? <Spin size="small" /> : t('community.loadMore', 'Load more')}
                 </button>
               </div>
             )}

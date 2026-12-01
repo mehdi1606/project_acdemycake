@@ -27,4 +27,7 @@ public class CreateCommentRequest {
 
     /** URL of an uploaded image or PDF file attached to the achievement. */
     private String achievementFileUrl;
+
+    /** Members tagged with @ in the text (only those whose name really appears in it are kept). */
+    private java.util.List<UUID> mentionIds;
 }

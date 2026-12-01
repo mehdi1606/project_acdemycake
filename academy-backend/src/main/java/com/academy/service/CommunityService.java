@@ -35,7 +35,7 @@ public interface CommunityService {
 
     CommentResponse createComment(UUID postId, CreateCommentRequest request);
 
-    CommentResponse updateComment(UUID commentId, String content);
+    CommentResponse updateComment(UUID commentId, String content, java.util.List<UUID> mentionIds);
 
     void deleteComment(UUID commentId);
 

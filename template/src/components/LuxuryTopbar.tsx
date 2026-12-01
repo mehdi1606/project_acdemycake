@@ -686,7 +686,7 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
                             color: '#1a1a2e',
                             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                           }}>
-                            {notif.title}
+                            {(i18n.language.startsWith('ar') && notif.titleAr) || notif.title}
                           </p>
                           <p style={{
                             margin: '0 0 4px', fontSize: 12,
@@ -694,7 +694,7 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
                             display: '-webkit-box', WebkitLineClamp: 2,
                             WebkitBoxOrient: 'vertical', overflow: 'hidden',
                           }}>
-                            {notif.message}
+                            {(i18n.language.startsWith('ar') && notif.messageAr) || notif.message}
                           </p>
                           <span style={{ fontSize: 11, color: '#9ca3af', fontWeight: 500 }}>
                             {timeAgo(notif.createdAt, i18n.language)}

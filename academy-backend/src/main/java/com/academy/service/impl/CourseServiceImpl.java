@@ -66,6 +66,7 @@ public class CourseServiceImpl implements CourseService {
     private final SettingsService settingsService;
     private final com.academy.service.MasterclassBookingService masterclassBookingService;
     private final com.academy.service.NotificationService notificationService;
+    private final com.academy.service.notify.CourseAnnouncer courseAnnouncer;
     private final com.academy.repository.CoursePurchaseRepository coursePurchaseRepository;
     private final com.academy.repository.CertificateRepository certificateRepository;
     private final Slugify slugify = Slugify.builder().build();
@@ -539,6 +540,8 @@ public class CourseServiceImpl implements CourseService {
         courseRepository.save(course);
         log.info("Course approved and published: {}", course.getTitle());
         notifyInstructor(course, true, null);
+        courseAnnouncer.newCourse(course.getTitle(), course.getSlug(),
+                course.getInstructor() != null ? course.getInstructor().getId() : null);
     }
 
     @Override

@@ -25,6 +25,8 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
 
     long countByUserAndIsReadFalse(User user);
 
+    boolean existsByUserAndMetadataContainingAndCreatedAtAfter(User user, String metadataPart, LocalDateTime after);
+
     @Modifying
     @Query("UPDATE Notification n SET n.isRead = true, n.readAt = CURRENT_TIMESTAMP WHERE n.user = :user AND n.isRead = false")
     void markAllAsReadByUser(@Param("user") User user);

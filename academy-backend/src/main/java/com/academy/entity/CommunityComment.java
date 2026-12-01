@@ -58,6 +58,10 @@ public class CommunityComment extends BaseEntity {
     @Column(name = "achievement_file_url", columnDefinition = "TEXT")
     private String achievementFileUrl;
 
+    /** People tagged in the comment, as JSON: [{"id":"…","name":"…"}]. */
+    @Column(name = "mentions_json", columnDefinition = "TEXT")
+    private String mentionsJson;
+
     @OneToMany(mappedBy = "parentComment", cascade = CascadeType.ALL)
     @OrderBy("createdAt ASC")
     @Builder.Default

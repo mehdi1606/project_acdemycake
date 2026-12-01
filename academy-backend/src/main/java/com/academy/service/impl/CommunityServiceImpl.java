@@ -15,8 +15,9 @@ import com.academy.exception.ResourceNotFoundException;
 import com.academy.repository.*;
 import com.academy.security.UserPrincipal;
 import com.academy.service.CommunityService;
-import com.academy.service.NotificationService;
 import com.academy.service.UserService;
+import com.academy.service.notify.CommunityNotifier;
+import com.academy.dto.response.CommentResponse.Mention;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -42,7 +48,8 @@ public class CommunityServiceImpl implements CommunityService {
     private final CommentLikeRepository commentLikeRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final UserService userService;
-    private final NotificationService notificationService;
+    private final CommunityNotifier notifier;
+    private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -117,7 +124,7 @@ public class CommunityServiceImpl implements CommunityService {
         post = postRepository.save(post);
         log.info("Post created: {} by user: {}", post.getId(), currentUser.getEmail());
 
-        notificationService.sendNewPostNotification(currentUser, post.getId(), post.getTitle());
+        notifier.newPost(currentUser, post);
 
         return PostResponse.fromEntity(post, false);
     }
@@ -192,16 +199,7 @@ public class CommunityServiceImpl implements CommunityService {
 
         postRepository.addLikes(post.getId(), 1);
 
-        // Notify post owner
-        if (!post.getUser().getId().equals(currentUser.getId())) {
-            notificationService.createNotification(
-                    post.getUser(),
-                    "New Like",
-                    currentUser.getFullName() + " liked your post",
-                    com.academy.entity.enums.NotificationType.COMMUNITY,
-                    "/community/posts/" + postId
-            );
-        }
+        notifier.postLiked(currentUser, post);
     }
 
     @Override
@@ -266,7 +264,13 @@ public class CommunityServiceImpl implements CommunityService {
 
         return PageResponse.from(commentsPage, comment -> {
             boolean isLiked = commentLikeRepository.existsByUserAndComment(currentUser, comment);
-            return CommentResponse.fromEntity(comment, isLiked, true);
+            Set<UUID> likedReplies = new HashSet<>();
+            for (CommunityComment reply : comment.getReplies()) {
+                if (!reply.getIsDeleted() && commentLikeRepository.existsByUserAndComment(currentUser, reply)) {
+                    likedReplies.add(reply.getId());
+                }
+            }
+            return CommentResponse.fromEntity(comment, isLiked, true, likedReplies);
         });
     }
 
@@ -283,6 +287,10 @@ public class CommunityServiceImpl implements CommunityService {
             parentComment = findCommentById(request.getParentCommentId());
             if (!parentComment.getPost().getId().equals(postId)) {
                 throw new BadRequestException("Parent comment does not belong to this post");
+            }
+            // Threads are one level deep, like Instagram: answering a reply answers its thread.
+            while (parentComment.getParentComment() != null) {
+                parentComment = parentComment.getParentComment();
             }
         }
 
@@ -313,42 +321,44 @@ public class CommunityServiceImpl implements CommunityService {
                 .achievementIcon(hasAchievement ? achievementIcon : null)
                 .achievementFileUrl(hasAchievement && achievementFileUrl != null && !achievementFileUrl.isBlank() ? achievementFileUrl : null)
                 .build();
+        List<Mention> mentions = resolveMentions(request.getContent(), request.getMentionIds(), currentUser);
+        comment.setMentionsJson(mentionsJson(mentions));
 
         comment = commentRepository.save(comment);
         postRepository.addComments(post.getId(), 1);
 
         log.info("Comment created: {} on post: {} by user: {}", comment.getId(), postId, currentUser.getEmail());
 
-        // Notify post owner or parent comment owner
-        User notifyUser = parentComment != null ? parentComment.getUser() : post.getUser();
-        if (!notifyUser.getId().equals(currentUser.getId())) {
-            String message = parentComment != null
-                    ? currentUser.getFullName() + " replied to your comment"
-                    : currentUser.getFullName() + " commented on your post";
-            notificationService.createNotification(
-                    notifyUser,
-                    "New Comment",
-                    message,
-                    com.academy.entity.enums.NotificationType.COMMUNITY,
-                    "/community/posts/" + postId
-            );
-        }
+        notifier.newComment(currentUser, post, parentComment, comment, mentions);
 
         return CommentResponse.fromEntity(comment, false, false);
     }
 
     @Override
     @Transactional
-    public CommentResponse updateComment(UUID commentId, String content) {
+    public CommentResponse updateComment(UUID commentId, String content, List<UUID> mentionIds) {
         User currentUser = getCurrentUser();
         CommunityComment comment = findCommentById(commentId);
-        verifyOwnerOrAdmin(comment.getUser(), currentUser);
+        // Only the author edits their words; moderators remove a comment instead.
+        if (!comment.getUser().getId().equals(currentUser.getId())) {
+            throw new ForbiddenException("You can only edit your own comments");
+        }
+        if (content == null || content.isBlank()) {
+            throw new BadRequestException("Content is required");
+        }
 
-        comment.setContent(content);
+        Set<UUID> before = new HashSet<>();
+        CommentResponse.parseMentions(comment.getMentionsJson()).forEach(m -> before.add(m.getId()));
+        List<Mention> mentions = resolveMentions(content, mentionIds, currentUser);
+
+        comment.setContent(content.trim());
+        comment.setMentionsJson(mentionsJson(mentions));
         comment.setIsEdited(true);
         comment = commentRepository.save(comment);
 
         log.info("Comment updated: {}", commentId);
+        notifier.mentionedOnEdit(currentUser, comment.getPost(), comment,
+                mentions.stream().filter(m -> !before.contains(m.getId())).toList());
 
         boolean isLiked = commentLikeRepository.existsByUserAndComment(currentUser, comment);
         return CommentResponse.fromEntity(comment, isLiked, false);
@@ -368,7 +378,8 @@ public class CommunityServiceImpl implements CommunityService {
         int hiddenReplies = commentRepository.findByParentCommentAndIsDeletedFalse(comment).size();
         postRepository.addComments(comment.getPost().getId(), -(1 + hiddenReplies));
 
-        log.info("Comment deleted: {}", commentId);
+        log.info("Comment deleted: {} by {}", commentId, currentUser.getEmail());
+        notifier.commentRemovedByModerator(currentUser, comment);
     }
 
     @Override
@@ -390,6 +401,7 @@ public class CommunityServiceImpl implements CommunityService {
         commentLikeRepository.save(like);
 
         commentRepository.addLikes(comment.getId(), 1);
+        notifier.commentLiked(currentUser, comment);
     }
 
     @Override
@@ -438,6 +450,31 @@ public class CommunityServiceImpl implements CommunityService {
         postRepository.save(post);
 
         log.info("Flag cleared for post: {} by admin: {}", postId, currentUser.getEmail());
+    }
+
+    /**
+     * Keeps the tagged members whose "@Full Name" really appears in the text (at most 10,
+     * never the author), so a tag cannot be hidden in a request to notify someone silently.
+     */
+    private List<Mention> resolveMentions(String content, List<UUID> ids, User author) {
+        if (content == null || ids == null || ids.isEmpty()) return List.of();
+        Set<UUID> wanted = new LinkedHashSet<>(ids);
+        wanted.remove(author.getId());
+        List<Mention> out = new ArrayList<>();
+        for (User u : userRepository.findAllById(wanted.stream().limit(10).toList())) {
+            if (Boolean.TRUE.equals(u.getIsDeleted()) || u.getFullName() == null) continue;
+            if (content.contains("@" + u.getFullName())) out.add(new Mention(u.getId(), u.getFullName()));
+        }
+        return out;
+    }
+
+    private String mentionsJson(List<Mention> mentions) {
+        if (mentions.isEmpty()) return null;
+        try {
+            return objectMapper.writeValueAsString(mentions);
+        } catch (JsonProcessingException e) {
+            return null;
+        }
     }
 
     private CommunityPost findPostById(UUID id) {

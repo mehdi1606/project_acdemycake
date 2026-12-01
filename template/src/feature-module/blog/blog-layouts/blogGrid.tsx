@@ -20,6 +20,9 @@ import AcademyUpdatesCard from './community/AcademyUpdatesCard';
 import FeedSidebar from './community/FeedSidebar';
 import { MemberFeedPost, InstagramFeedPost } from './community/FeedPosts';
 import './community/community-feed.css';
+import CommentList from '../../../components/community/CommentList';
+import MentionInput, { mentionIdsIn } from '../../../components/community/MentionInput';
+import { CommentMention } from '../../../services/api/types';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 function timeAgo(dateStr: string, lang: string): string {
@@ -60,6 +63,7 @@ const PostModal: React.FC<{
   const [cmtPage,       setCmtPage]       = useState(0);
   const [cmtTotalPages, setCmtTotalPages] = useState(0);
   const [newComment,    setNewComment]    = useState('');
+  const [newMentions,   setNewMentions]   = useState<CommentMention[]>([]);
   const [submitting,    setSubmitting]    = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
@@ -120,26 +124,15 @@ const PostModal: React.FC<{
     }
   };
 
-  const toggleCommentLike = async (c: CommunityComment) => {
-    if (!isAuthenticated) return;
-    const was = c.isLikedByCurrentUser;
-    setComments(prev => prev.map(x => x.id === c.id ? { ...x, isLikedByCurrentUser: !was, likesCount: x.likesCount + (was ? -1 : 1) } : x));
-    try {
-      if (was) await communityService.unlikeComment(c.id);
-      else     await communityService.likeComment(c.id);
-    } catch {
-      setComments(prev => prev.map(x => x.id === c.id ? { ...x, isLikedByCurrentUser: was, likesCount: x.likesCount + (was ? 1 : -1) } : x));
-    }
-  };
-
   const submitComment = async () => {
     if (!newComment.trim() || !postId || submitting) return;
     setSubmitting(true);
     try {
-      const created = await communityService.addComment(postId, newComment.trim());
+      const created = await communityService.postComment(postId, newComment.trim(), { mentionIds: mentionIdsIn(newComment, newMentions) });
       setComments(prev => [created, ...prev]);
       setPost(p => p ? { ...p, commentsCount: p.commentsCount + 1 } : p);
       setNewComment('');
+      setNewMentions([]);
       textRef.current?.focus();
     } catch {} finally { setSubmitting(false); }
   };
@@ -403,13 +396,14 @@ const PostModal: React.FC<{
                     size="sm"
                   />
                   <div style={{ flex: 1 }}>
-                    <textarea
-                      ref={textRef}
+                    <MentionInput
+                      inputRef={textRef}
                       rows={2}
-                      placeholder={t('community.commentPlaceholder')}
                       value={newComment}
-                      onChange={e => setNewComment(e.target.value)}
-                      onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitComment(); } }}
+                      onChange={setNewComment}
+                      mentions={newMentions}
+                      onMentionsChange={setNewMentions}
+                      onSubmit={submitComment}
                       style={{
                         width: '100%', padding: '10px 14px', resize: 'none',
                         border: '1px solid rgba(101,28,50,0.18)',
@@ -445,55 +439,13 @@ const PostModal: React.FC<{
                   {t('community.noCommentsYet')}
                 </p>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {comments.map(c => {
-                    const cAvatar = getFileUrl(c.userAvatar);
-                    return (
-                      <div key={c.id} style={{
-                        display: 'flex', gap: 10,
-                        padding: '1rem',
-                        background: '#fff', border: '1px solid rgba(197,145,44,0.1)',
-                      }}>
-                        <MemberLink id={(c as any).userId} name={c.userName}>
-                          <MemberBadgeAvatar
-                            avatarUrl={cAvatar ?? undefined}
-                            name={c.userName}
-                            userId={(c as any).userId}
-                            role={(c as any).userRole}
-                            size="sm"
-                          />
-                        </MemberLink>
-                        <div style={{ flex: 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                            <span style={{ fontFamily: 'var(--sl-font-body)', fontSize: '0.78rem', fontWeight: 600, color: 'var(--sl-burgundy)' }}>
-                              <MemberLink id={(c as any).userId} name={c.userName}>{c.userName}</MemberLink>
-                            </span>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                              <span style={{ fontFamily: 'var(--sl-font-body)', fontSize: '0.65rem', color: 'rgba(101,28,50,0.4)' }}>
-                                {timeAgo(c.createdAt, i18n.language)}
-                              </span>
-                              <button
-                                onClick={() => toggleCommentLike(c)}
-                                style={{
-                                  background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-                                  display: 'flex', alignItems: 'center', gap: 4,
-                                  fontFamily: 'var(--sl-font-body)', fontSize: '0.7rem',
-                                  color: c.isLikedByCurrentUser ? '#B41E32' : 'rgba(101,28,50,0.45)',
-                                }}
-                              >
-                                <i className={c.isLikedByCurrentUser ? 'fa-solid fa-heart' : 'fa-regular fa-heart'} />
-                                {c.likesCount > 0 && c.likesCount}
-                              </button>
-                            </div>
-                          </div>
-                          <p style={{ margin: 0, fontFamily: 'var(--sl-font-body)', fontSize: '0.84rem', color: 'rgba(58,30,32,0.8)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-                            {c.content}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                <CommentList
+                  postId={post.id}
+                  comments={comments}
+                  setComments={setComments}
+                  isAuthenticated={isAuthenticated}
+                  onCountChange={d => setPost(p => p ? { ...p, commentsCount: Math.max(0, p.commentsCount + d) } : p)}
+                />
               )}
 
               {/* Load more */}

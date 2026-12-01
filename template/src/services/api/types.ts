@@ -438,6 +438,15 @@ export interface CommunityComment {
   achievementText?: string;
   achievementIcon?: string;
   achievementFileUrl?: string;
+  userRole?: string;
+  parentCommentId?: string | null;
+  /** People tagged with @ in the comment. */
+  mentions?: CommentMention[];
+}
+
+export interface CommentMention {
+  id: string;
+  name: string;
 }
 
 export interface CreatePostRequest {
@@ -496,6 +505,9 @@ export interface Notification {
   type: NotificationType;
   title: string;
   message: string;
+  /** Arabic version, when the notification was written in both languages. */
+  titleAr?: string | null;
+  messageAr?: string | null;
   isRead: boolean;
   linkUrl?: string;
   imageUrl?: string;
