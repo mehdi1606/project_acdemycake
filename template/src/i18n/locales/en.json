@@ -5189,7 +5189,10 @@
     "onText": "Notifications are on for this device",
     "offText": "Get a notification on your phone for every new update",
     "deniedText": "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.",
-    "error": "That did not work. Please try again."
+    "error": "That did not work. Please try again.",
+    "sheetTitle": "Turn on notifications",
+    "sheetText": "Like Instagram or WhatsApp: your phone tells you when someone replies to you, tags you or likes your post, and when a new course or live is out.",
+    "later": "Later"
   },
   "academyUpdates": {
     "title": "Academy updates",

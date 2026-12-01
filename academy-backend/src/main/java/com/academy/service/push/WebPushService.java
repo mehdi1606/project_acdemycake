@@ -135,7 +135,11 @@ public class WebPushService {
     // ── sending ──────────────────────────────────────────────────────────────
 
     /** One notification; English and Arabic text, each device gets its own language. */
-    public record Message(String title, String body, String titleAr, String bodyAr, String url, String tag) {}
+    public record Message(String title, String body, String titleAr, String bodyAr, String url, String tag, Integer unread) {
+        public Message(String title, String body, String titleAr, String bodyAr, String url, String tag) {
+            this(title, body, titleAr, bodyAr, url, tag, null);
+        }
+    }
 
     public record Result(int sent, int failed) {}
 
@@ -172,6 +176,7 @@ public class WebPushService {
             payload.put("url", msg.url() == null ? "/" : msg.url());
             payload.put("tag", msg.tag());
             payload.put("lang", ar ? "ar" : "en");
+            if (msg.unread() != null) payload.put("unread", msg.unread()); // number shown on the app icon
             byte[] plain = mapper.writeValueAsBytes(payload);
             byte[] enc = WebPushCrypto.encrypt(plain, WebPushCrypto.unb64((String) s.get("p256dh")), WebPushCrypto.unb64((String) s.get("auth")));
             long exp = Instant.now().plusSeconds(12 * 3600).getEpochSecond();

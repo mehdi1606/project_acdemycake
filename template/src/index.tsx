@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { i18nReady } from './i18n/i18n'; // ← must be imported before any component
 import "../src/style/css/iconsax.css";
+import PhoneNotifications from './components/PhoneNotifications';
 import ALLRoutes from './feature-module/router/router';
 import ErrorBoundary from './components/ErrorBoundary';
 import { BrowserRouter } from 'react-router-dom';
@@ -50,6 +51,7 @@ const renderApp = () => root.render(
         <AntdApp>
           <ErrorBoundary>
             <PremiumPromoPopup />
+            <PhoneNotifications />
             <ALLRoutes />
           </ErrorBoundary>
         </AntdApp>

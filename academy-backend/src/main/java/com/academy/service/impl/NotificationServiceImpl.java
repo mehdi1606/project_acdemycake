@@ -146,8 +146,9 @@ public class NotificationServiceImpl implements NotificationService {
         sendWebSocketNotification(user, NotificationResponse.fromEntity(notification));
 
         if (push) {
+            int unread = (int) Math.min(999, notificationRepository.countByUserAndIsReadFalse(user));
             pushSender.toUser(user.getId(), new WebPushService.Message(title, message, titleAr, messageAr,
-                    linkUrl, "n-" + notification.getId()));
+                    linkUrl, "n-" + notification.getId(), unread));
         }
     }
 
