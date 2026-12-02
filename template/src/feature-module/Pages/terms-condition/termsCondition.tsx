@@ -38,7 +38,7 @@ const CaptureRule: React.FC = () => {
   const { t } = useTranslation();
   return (
     <p style={{ fontSize: 13, color: BURG_D, margin: '10px 0 0', lineHeight: 1.6 }}>
-      {t('privacyTerms.captureRule', 'Screenshot attempts on protected pages are recorded, and the content carries your name and email. Each capture can earn a yellow card (warning by notification and email); after 3 yellow cards the account can be banned.')}
+      {t('privacyTerms.captureRule', 'Screenshot attempts on protected pages are recorded. Each capture can earn a yellow card (warning by notification and email); after 3 yellow cards the account can be banned.')}
     </p>
   );
 };

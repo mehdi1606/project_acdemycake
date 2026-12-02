@@ -132,7 +132,7 @@ const AdminCaptures: React.FC = () => {
           <div>
             <h1>{t('adminCaptures.title', 'Screenshot attempts')}</h1>
             <p style={{ maxWidth: 760 }}>
-              {t('adminCaptures.sub', 'Members who pressed a screenshot shortcut on a lesson or an ebook. Only computer shortcuts can be seen: phones never tell a website about screenshots or recordings, so for those the watermark (name and email on every page) shows who leaked, and you can give a card by hand.')}
+              {t('adminCaptures.sub', 'Members who pressed a screenshot shortcut on a lesson or an ebook. Only computer shortcuts can be seen: phones never tell a website about screenshots or recordings. You can also give a card by hand for a leak you found.')}
             </p>
           </div>
           <button type="button" className="cha-btn cha-btn--line" onClick={load}>{t('challengeAdmin.refresh', 'Refresh')}</button>
@@ -288,7 +288,7 @@ const AdminCaptures: React.FC = () => {
   );
 };
 
-/** A card for a capture found elsewhere (Instagram, WhatsApp…): the watermark names the member. */
+/** A card for a capture found elsewhere (Instagram, WhatsApp…). */
 const LeakCard: React.FC<{ onDone: (msg: string) => void }> = ({ onDone }) => {
   const { t } = useTranslation();
   const [q, setQ] = useState('');
@@ -327,7 +327,7 @@ const LeakCard: React.FC<{ onDone: (msg: string) => void }> = ({ onDone }) => {
     <div className="cmp">
       <div className="cmp__head">
         <h2>{t('adminCaptures.leakTitle', 'Card for a capture found elsewhere')}</h2>
-        <p>{t('adminCaptures.leakSub', 'Found a screenshot or video of a course on Instagram, WhatsApp or elsewhere? The watermark on it shows the member’s name and email. Find them here and give the card.')}</p>
+        <p>{t('adminCaptures.leakSub', 'Found a screenshot or video of a course on Instagram, WhatsApp or elsewhere, and you know who shared it? Find the member here and give the card.')}</p>
       </div>
       {who ? (
         <p style={{ margin: '0 0 10px' }}>
@@ -337,7 +337,7 @@ const LeakCard: React.FC<{ onDone: (msg: string) => void }> = ({ onDone }) => {
       ) : (
         <div style={{ position: 'relative', maxWidth: 420, marginBottom: 10 }}>
           <input type="search" className="form-control" style={{ borderRadius: 999 }} value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder={t('adminCaptures.leakSearch', 'Name or email from the watermark')} />
+            placeholder={t('adminCaptures.leakSearch', "Member's name or email")} />
           {found.length > 0 && (
             <ul className="lx-card" style={{ position: 'absolute', insetInline: 0, top: '110%', zIndex: 5, listStyle: 'none', margin: 0, padding: 6 }}>
               {found.map((u) => (

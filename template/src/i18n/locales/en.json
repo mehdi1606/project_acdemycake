@@ -3391,7 +3391,7 @@
       "limitation": "Limitation of Liability",
       "governing": "Governing Law"
     },
-    "captureRule": "Screenshot attempts on protected pages are recorded, and the content carries your name and email. Each capture can earn a yellow card (warning by notification and email); after 3 yellow cards the account can be banned."
+    "captureRule": "Screenshot attempts on protected pages are recorded. Each capture can earn a yellow card (warning by notification and email); after 3 yellow cards the account can be banned."
   },
   "paymentCallback": {
     "msgWaitingPlace2": "We're still waiting for confirmation from the payment provider. Your place will be confirmed automatically once the payment is verified.",
@@ -5342,11 +5342,11 @@
     "retry": "Try again",
     "checking": "Checking…",
     "backTitle": "You're back online",
-    "backText": "The lions are back together. Carry on where you left off."
+    "backText": "Carry on where you left off."
   },
   "adminCaptures": {
     "title": "Screenshot attempts",
-    "sub": "Members who pressed a screenshot shortcut on a lesson or an ebook. Only computer shortcuts can be seen: phones never tell a website about screenshots or recordings, so for those the watermark (name and email on every page) shows who leaked, and you can give a card by hand.",
+    "sub": "Members who pressed a screenshot shortcut on a lesson or an ebook. Only computer shortcuts can be seen: phones never tell a website about screenshots or recordings. You can also give a card by hand for a leak you found.",
     "tabNew": "To review",
     "tabAll": "All attempts",
     "tabMembers": "Members with cards",
@@ -5381,9 +5381,9 @@
     "banYes": "Yes, ban",
     "ban": "Ban this account",
     "leakTitle": "Card for a capture found elsewhere",
-    "leakSub": "Found a screenshot or video of a course on Instagram, WhatsApp or elsewhere? The watermark on it shows the member’s name and email. Find them here and give the card.",
+    "leakSub": "Found a screenshot or video of a course on Instagram, WhatsApp or elsewhere, and you know who shared it? Find the member here and give the card.",
     "change": "Change",
-    "leakSearch": "Name or email from the watermark",
+    "leakSearch": "Member's name or email",
     "leakReason": "What was found and where (shown to the member in the email)"
   }
 }

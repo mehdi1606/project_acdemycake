@@ -5,12 +5,11 @@
  * Video.js v8 with `fill: true` so the CSS container controls all sizing.
  * No `fluid` / `responsive` — those fight with CSS aspect-ratio.
  */
-import React, { useContext, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import videojs from 'video.js';
 import 'video.js/dist/video-js.css';
 import './player/sl-player.css';
 import { isChristmasSeason } from '../config/season';
-import { PlayerWatermarkContext } from './ContentShield';
 
 interface VideoPlayerProps {
   src: string | null;
@@ -69,8 +68,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const onEndedRef = useRef(onEnded);
   const onErrorRef = useRef(onError);
   const [xmas] = React.useState(isChristmasSeason);
-  const playerMark = useContext(PlayerWatermarkContext);
-  const markRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => { onTimeUpdateRef.current = onTimeUpdate; }, [onTimeUpdate]);
   useEffect(() => { onEndedRef.current = onEnded; }, [onEnded]);
@@ -100,10 +97,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         fill:          true,   // fills whatever size the container div is
         preload:       'auto',
         playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],
-        playsinline:   true,
-        // iPhone has no page full screen: fill the window instead of the phone's own player,
-        // so the member's watermark stays on the video.
-        preferFullWindow: true,
         controlBar: {
           pictureInPictureToggle: false,
           fullscreenToggle:       true,
@@ -124,34 +117,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
       playerRef.current = player;
       hardenNativeVideoElement(containerRef.current);
-
-      // The member's watermark inside the player, shown when it goes full screen.
-      const host = player.el?.() as HTMLElement | undefined;
-      if (host) {
-        const markEl = document.createElement('div');
-        markEl.className = 'sl-player-mark';
-        markEl.setAttribute('aria-hidden', 'true');
-        markEl.style.backgroundImage = playerMark || 'none';
-        host.appendChild(markEl);
-        markRef.current = markEl;
-      }
-
-      // Some phones (Chrome on Android when the phone is turned) put the bare <video> full screen,
-      // which leaves the watermark out: switch to the player's own full screen instead.
-      const onFullscreen = () => {
-        const fsEl = document.fullscreenElement || (document as any).webkitFullscreenElement;
-        if (!fsEl || fsEl.tagName !== 'VIDEO' || !host || !host.contains(fsEl)) return;
-        const exit = document.exitFullscreen ? document.exitFullscreen() : Promise.resolve();
-        Promise.resolve(exit)
-          .then(() => player.requestFullscreen())
-          .catch(() => { /* the browser wants a tap first: the member taps full screen again */ });
-      };
-      document.addEventListener('fullscreenchange', onFullscreen);
-      document.addEventListener('webkitfullscreenchange', onFullscreen);
-      player.on('dispose', () => {
-        document.removeEventListener('fullscreenchange', onFullscreen);
-        document.removeEventListener('webkitfullscreenchange', onFullscreen);
-      });
 
       player.ready(() => {
         hardenNativeVideoElement(containerRef.current);
@@ -218,11 +183,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
-
-  // ── Keep the watermark text current (it carries the member's name) ──
-  useEffect(() => {
-    if (markRef.current) markRef.current.style.backgroundImage = playerMark || 'none';
-  }, [playerMark, src]);
 
   // ── Dispose on unmount ─────────────────────────────────────────────────
   useEffect(() => {

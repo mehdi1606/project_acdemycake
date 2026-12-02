@@ -5,9 +5,9 @@ import './network-status.css';
 /**
  * "No connection" screen, like a phone app.
  *
- * Our two lions are tied together by the SARALÖWE bow. When the connection drops
- * the bow comes undone and the lions drift apart, a little sad. When it comes
- * back they meet again, the bow is tied and they roar, then the screen goes away.
+ * The SARALÖWE lions, quiet and pale while the connection is gone, under a "no signal"
+ * badge. When it comes back the crest turns gold, the badge becomes a tick and the
+ * screen goes away.
  *
  * Offline is detected from the browser (offline/online events) and from API calls
  * that get no answer at all: then a tiny same-site file is fetched to tell
@@ -99,16 +99,18 @@ const NetworkStatus: React.FC = () => {
     <div className={`sl-net${back ? ' is-back' : ''}`} role="alertdialog" aria-live="assertive" aria-labelledby="sl-net-title">
       <div className="sl-net__card">
         <div className="sl-net__stage" aria-hidden="true">
-          <span className="sl-net__roar sl-net__roar--l"><i /><i /><i /></span>
-          <span className="sl-net__lion sl-net__lion--l"><img src={LIONS} alt="" /></span>
-          <span className="sl-net__lion sl-net__lion--r"><img src={LIONS} alt="" /></span>
-          <img className="sl-net__whole" src={LIONS} alt="" />
-          <span className="sl-net__roar sl-net__roar--r"><i /><i /><i /></span>
+          <img className="sl-net__crest" src={LIONS} alt="" width={202} height={80} />
           <span className="sl-net__signal">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M2 8.8a15 15 0 0 1 20 0" /><path d="M5 12.6a10 10 0 0 1 14 0" /><path d="M8.5 16.3a5 5 0 0 1 7 0" /><path d="M12 20h.01" />
-              <path className="sl-net__slash" d="M3 3l18 18" />
-            </svg>
+            {back ? (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 8.8a15 15 0 0 1 20 0" /><path d="M5 12.6a10 10 0 0 1 14 0" /><path d="M8.5 16.3a5 5 0 0 1 7 0" /><path d="M12 20h.01" />
+                <path className="sl-net__slash" d="M3 3l18 18" />
+              </svg>
+            )}
           </span>
         </div>
 
@@ -117,7 +119,7 @@ const NetworkStatus: React.FC = () => {
         </h2>
         <p className="sl-net__text">
           {back
-            ? t('network.backText', 'The lions are back together. Carry on where you left off.')
+            ? t('network.backText', 'Carry on where you left off.')
             : t('network.text', "Check your Wi-Fi or mobile data. We'll reconnect by ourselves as soon as it's back.")}
         </p>
         {!back && (

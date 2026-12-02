@@ -1,83 +1,62 @@
-/* "No connection" screen — see NetworkStatus.tsx */
+/* "No connection" screen — see NetworkStatus.tsx.
+   Fully opaque and self-contained: page styles (lesson pages, RTL) must not move anything. */
 html.sl-net-lock, html.sl-net-lock body { overflow: hidden !important; }
 
 .sl-net {
-  --w: min(320px, 82vw);
   position: fixed; inset: 0; z-index: 2147482000;
   display: flex; align-items: center; justify-content: center;
-  padding: calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
-  background: radial-gradient(120% 80% at 50% 0%, rgba(106, 14, 44, 0.96) 0%, rgba(42, 6, 20, 0.97) 62%);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  color: #FFF8F4; text-align: center;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  background: #2A0614 radial-gradient(120% 70% at 50% 0%, #6A0E2C 0%, #3A0A1C 55%, #2A0614 100%);
+  color: #FFF8F4; text-align: center; direction: inherit;
   font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
-  animation: sl-net-in .35s ease both;
+  animation: sl-net-in .3s ease both;
 }
 html[dir='rtl'] .sl-net { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
 .sl-net.is-back { animation: sl-net-out .5s ease 1.7s both; }
 @keyframes sl-net-in { from { opacity: 0; } }
 @keyframes sl-net-out { to { opacity: 0; visibility: hidden; } }
 
-.sl-net__card { width: min(420px, 100%); display: flex; flex-direction: column; align-items: center; }
-
-/* ── the lions ─────────────────────────────────────────────────────────── */
-.sl-net__stage {
-  position: relative; width: var(--w); height: calc(var(--w) * 80 / 202);
-  margin: 34px 0 30px; direction: ltr;
-}
-.sl-net__lion {
-  position: absolute; top: 0; bottom: 0; width: calc(var(--w) * 0.47); overflow: hidden;
-  transition: transform .7s cubic-bezier(.2, .8, .2, 1), filter .7s ease, opacity .4s ease .7s;
-  filter: brightness(0) invert(.93) sepia(.25) opacity(.62) drop-shadow(0 10px 18px rgba(0, 0, 0, .35));
-}
-.sl-net__lion img { display: block; width: var(--w); height: 100%; max-width: none; }
-.sl-net__lion--l { left: 0; transform: translateX(-22px) rotate(-3deg); transform-origin: 70% 100%; animation: sl-net-sad-l 3.2s ease-in-out infinite; }
-.sl-net__lion--r { right: 0; transform: translateX(22px) rotate(3deg); transform-origin: 30% 100%; animation: sl-net-sad-r 3.2s ease-in-out infinite; }
-.sl-net__lion--r img { margin-left: calc(var(--w) * -0.53); }
-@keyframes sl-net-sad-l { 50% { transform: translateX(-24px) translateY(3px) rotate(-4.5deg); } }
-@keyframes sl-net-sad-r { 50% { transform: translateX(24px) translateY(3px) rotate(4.5deg); } }
-
-/* the whole crest (with its bow) takes over once they meet again */
-.sl-net__whole {
-  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
-  filter: brightness(0) invert(73%) sepia(62%) saturate(380%) hue-rotate(3deg) brightness(98%) drop-shadow(0 0 22px rgba(244, 217, 160, .35));
+.sl-net__card {
+  width: 100%; max-width: 380px; margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center;
 }
 
-/* the missing signal, where the bow used to be */
-.sl-net__signal {
-  position: absolute; left: 50%; top: -6px; width: 46px; height: 46px; margin-left: -23px;
+/* ── the crest ─────────────────────────────────────────────────────────── */
+.sl-net .sl-net__stage {
+  position: relative; display: block; width: 220px; max-width: 70vw; margin: 0 auto 28px; padding-top: 34px;
+}
+.sl-net .sl-net__crest {
+  display: block !important; position: static !important; float: none !important;
+  width: 100% !important; max-width: 100% !important; height: auto !important; margin: 0 auto !important;
+  aspect-ratio: 202 / 80;
+  filter: brightness(0) invert(.93) sepia(.2) opacity(.5);
+  transition: filter .6s ease;
+  animation: sl-net-breathe 3.2s ease-in-out infinite;
+}
+@keyframes sl-net-breathe { 50% { opacity: .75; transform: translateY(2px); } }
+
+.sl-net .sl-net__signal {
+  position: absolute; left: 50%; top: 0; width: 48px; height: 48px; margin-left: -24px;
   display: grid; place-items: center; border-radius: 50%;
-  color: #F4D9A0; background: rgba(255, 255, 255, .06); border: 1px solid rgba(244, 217, 160, .35);
-  animation: sl-net-blink 2s ease-in-out infinite;
+  color: #F4D9A0; background: #3A0A1C; border: 1px solid rgba(244, 217, 160, .4);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
 }
-.sl-net__signal svg { width: 24px; height: 24px; }
+.sl-net .sl-net__signal svg { width: 24px; height: 24px; display: block; }
 .sl-net__slash { stroke: #ff8f8f; }
-@keyframes sl-net-blink { 50% { opacity: .45; transform: scale(.94); } }
 
-/* roar: three arcs from each lion's mouth */
-.sl-net__roar { position: absolute; top: 4%; width: 40px; height: 46px; opacity: 0; pointer-events: none; }
-.sl-net__roar--l { left: -34px; }
-.sl-net__roar--r { right: -34px; transform: scaleX(-1); }
-.sl-net__roar i {
-  position: absolute; top: 50%; right: 0; width: 18px; height: 18px; margin-top: -9px;
-  border: 2.5px solid #F4D9A0; border-color: transparent transparent transparent #F4D9A0; border-radius: 50%;
+/* back online: the crest turns gold, the badge becomes a tick */
+.is-back .sl-net__crest {
+  animation: sl-net-pop .6s cubic-bezier(.3, 1.6, .5, 1) both;
+  filter: brightness(0) invert(73%) sepia(62%) saturate(380%) hue-rotate(3deg) brightness(98%) drop-shadow(0 0 18px rgba(244, 217, 160, .35));
 }
-
-/* ── back online ───────────────────────────────────────────────────────── */
-.is-back .sl-net__lion { animation: none; transform: none; opacity: 0; }
-.is-back .sl-net__whole { opacity: 1; transition: opacity .35s ease .65s; animation: sl-net-roar .7s cubic-bezier(.3, 1.6, .5, 1) .95s both; }
-.is-back .sl-net__signal { opacity: 0; transform: scale(.6); transition: all .3s ease; animation: none; }
-.is-back .sl-net__roar { opacity: 1; transition: opacity .1s linear 1s; }
-.is-back .sl-net__roar i { animation: sl-net-wave .9s ease-out 1s 2 both; }
-.is-back .sl-net__roar i:nth-child(2) { animation-delay: 1.12s; }
-.is-back .sl-net__roar i:nth-child(3) { animation-delay: 1.24s; }
-@keyframes sl-net-roar { 0% { transform: scale(1); } 40% { transform: scale(1.08) translateY(-3px); } 100% { transform: scale(1); } }
-@keyframes sl-net-wave { from { transform: translateX(10px) scale(.4); opacity: 1; } to { transform: translateX(-26px) scale(1.9); opacity: 0; } }
+.is-back .sl-net__signal { color: #3A0114; background: #F4D9A0; border-color: #F4D9A0; }
+@keyframes sl-net-pop { 40% { transform: scale(1.06); } }
 
 /* ── words and button ──────────────────────────────────────────────────── */
-.sl-net__title { margin: 0 0 10px; font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-size: 25px; line-height: 1.25; color: #fff; }
-html[dir='rtl'] .sl-net__title { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; font-weight: 800; }
-.sl-net__text { margin: 0 0 26px; max-width: 330px; font-size: 14.5px; line-height: 1.65; color: rgba(255, 248, 244, .78); }
-.sl-net__btn {
+.sl-net .sl-net__title { margin: 0 0 10px; font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-size: 26px; line-height: 1.25; color: #fff; }
+html[dir='rtl'] .sl-net .sl-net__title { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; font-weight: 800; }
+.sl-net .sl-net__text { margin: 0 0 28px; max-width: 320px; font-size: 15px; line-height: 1.65; color: rgba(255, 248, 244, .78); }
+.sl-net .sl-net__btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-width: 190px; min-height: 50px; padding: 0 26px; border: 0; border-radius: 999px; cursor: pointer;
   font: inherit; font-size: 15px; font-weight: 800; color: #3A0114;
@@ -85,12 +64,12 @@ html[dir='rtl'] .sl-net__title { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-
   box-shadow: 0 12px 28px rgba(0, 0, 0, .3);
   transition: transform .15s ease;
 }
-.sl-net__btn:active { transform: scale(.96); }
-.sl-net__btn:disabled { opacity: .85; cursor: default; }
-.sl-net__btn i { font-size: 18px; }
+.sl-net .sl-net__btn:active { transform: scale(.96); }
+.sl-net .sl-net__btn:disabled { opacity: .85; cursor: default; }
+.sl-net .sl-net__btn i { font-size: 18px; }
 .sl-net__spin { width: 17px; height: 17px; border-radius: 50%; border: 2.5px solid rgba(58, 1, 20, .25); border-top-color: #3A0114; animation: sl-net-spin .8s linear infinite; }
 @keyframes sl-net-spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sl-net__lion, .sl-net__signal, .is-back .sl-net__whole, .is-back .sl-net__roar i { animation: none !important; }
+  .sl-net__crest, .is-back .sl-net__crest { animation: none !important; }
 }

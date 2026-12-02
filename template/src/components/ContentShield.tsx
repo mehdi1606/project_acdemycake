@@ -1,6 +1,5 @@
-import React, { createContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAppSelector } from '../core/redux/hooks';
 import { captureService, CaptureKind } from '../services/api/capture.service';
 
 /**
@@ -8,34 +7,14 @@ import { captureService, CaptureKind } from '../services/api/capture.service';
  *
  * A website cannot switch screenshots off (only a native app can, and only on Android),
  * so this does everything a browser allows:
- *  1. A faint watermark with the member's name and email over the whole page, so any
- *     screenshot or screen recording that leaks says who made it.
- *  2. A cover that hides the page while a screenshot shortcut is being pressed
+ *  1. A cover that hides the page while a screenshot shortcut is being pressed
  *     (Print Screen, Windows + Shift + S, Cmd + Shift + 3/4/5), when the window loses
  *     focus (snipping tools, other apps) and when the tab is hidden (app switcher).
- *  3. Each screenshot shortcut is recorded for the admin (who can give a yellow card), and the
- *     member is told so. Phones never tell a website about screenshots: there the watermark works.
- *  4. No printing (also hidden in print preview), no "save page", no right-click,
+ *  2. Each screenshot shortcut is recorded for the admin (who can give a yellow card), and the
+ *     member is told so. Phones never tell a website about screenshots or recordings.
+ *  3. No printing (also hidden in print preview), no "save page", no right-click,
  *     no text selection, no copying, no dragging images out.
  */
-
-/**
- * The member's watermark drawn light, for inside the video player: when a phone or browser shows
- * the player full screen, only the player is on screen and the page watermark is left behind.
- */
-export const PlayerWatermarkContext = createContext<string | undefined>(undefined);
-
-const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-
-const watermark = (who: string, color: string, nameOpacity: number, dayOpacity: number) => {
-  const day = new Date().toLocaleDateString('en-GB');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" viewBox="0 0 420 240">
-    <g transform="rotate(-24 210 120)" font-family="Montserrat, Arial, sans-serif" font-weight="700" text-anchor="middle">
-      <text x="210" y="112" font-size="15" fill="${color}" fill-opacity="${nameOpacity}">${esc(who)}</text>
-      <text x="210" y="134" font-size="11" fill="${color}" fill-opacity="${dayOpacity}">SARALÖWE · ${esc(day)}</text>
-    </g></svg>`;
-  return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
-};
 
 interface ShieldProps {
   children: React.ReactNode;
@@ -46,16 +25,12 @@ interface ShieldProps {
 
 const ContentShield: React.FC<ShieldProps> = ({ children, lessonId, ebookId }) => {
   const { t } = useTranslation();
-  const { user } = useAppSelector(s => s.auth);
   const [covered, setCovered] = useState(false);
   const [recorded, setRecorded] = useState(false);
   const releaseTimer = useRef<number | undefined>(undefined);
   const where = useRef<{ lessonId?: string; ebookId?: string }>({});
   where.current = { lessonId, ebookId };
 
-  const who = [user?.fullName, user?.email].filter(Boolean).join(' · ') || 'SARALÖWE Academy';
-  const mark = useMemo(() => watermark(who, '#7a5563', 0.32, 0.26), [who]);
-  const playerMark = useMemo(() => watermark(who, '#ffffff', 0.2, 0.16), [who]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -158,14 +133,7 @@ const ContentShield: React.FC<ShieldProps> = ({ children, lessonId, ebookId }) =
           html.sl-shielded body::before { content: "${t('shield.print', 'This content is protected and cannot be printed.')}"; display: block; padding: 40px; font: 600 18px Montserrat, Arial, sans-serif; color: #3A0114; text-align: center; }
         }
       `}</style>
-      <PlayerWatermarkContext.Provider value={playerMark}>{children}</PlayerWatermarkContext.Provider>
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'fixed', inset: 0, zIndex: 2147483000, pointerEvents: 'none',
-          backgroundImage: mark, backgroundRepeat: 'repeat', backgroundSize: '420px 240px',
-        }}
-      />
+      {children}
       {covered && (
         <div
           role="status"
