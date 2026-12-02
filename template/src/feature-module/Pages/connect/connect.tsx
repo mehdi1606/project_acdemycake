@@ -7,7 +7,7 @@ import "./connect.css";
    scoped under .sl-connect so they don't leak into the rest of the app. */
 
 const LOGO = "/assets/img/connect/sara-lowe-logo.png";
-const PATTERN = "/assets/img/connect/pattern-illustrations.png";
+const PATTERN = "/assets/img/connect/pattern-illustrations.webp";
 
 const SOCIALS = [
   {

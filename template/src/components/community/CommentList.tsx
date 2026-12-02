@@ -9,7 +9,7 @@ import { App } from 'antd';
 import { communityService } from '../../services/api/community.service';
 import { CommentMention, CommunityComment } from '../../services/api/types';
 import { useAppSelector } from '../../core/redux/hooks';
-import { getFileUrl } from '../../environment';
+import { getFileUrl, getImageUrl } from '../../environment';
 import { hideOnError } from '../../core/common/imageFallback';
 import MemberLink from '../MemberLink';
 import MemberBadgeAvatar from '../MemberBadgeAvatar';
@@ -162,7 +162,7 @@ const CommentList: React.FC<Props> = ({ postId, comments, setComments, isAuthent
     return (
       <div className={`cm-item${isTop ? '' : ' cm-item--reply'}`} key={c.id} id={`comment-${c.id}`}>
         <MemberLink id={c.userId} name={c.userName}>
-          <MemberBadgeAvatar avatarUrl={getFileUrl(c.userAvatar) ?? undefined} name={c.userName} userId={c.userId} role={c.userRole as any} size="sm" />
+          <MemberBadgeAvatar avatarUrl={getImageUrl(c.userAvatar, 256) ?? undefined} name={c.userName} userId={c.userId} role={c.userRole as any} size="sm" />
         </MemberLink>
         <div className="cm-body">
           {(c.achievementText || c.achievementFileUrl) && (

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { all_routes } from '../../router/all_routes';
 import { useAppDispatch, useAppSelector } from '../../../core/redux/hooks';
 import { logout } from '../../../core/redux/authSlice';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import { useTranslation } from 'react-i18next';
 import AvatarImage from '../../../components/AvatarImage';
 
@@ -61,7 +61,7 @@ const AdminSidebar = () => {
                 }}
               >
                 <AvatarImage
-                  src={user?.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null}
+                  src={user?.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null}
                   name={user?.fullName || 'Admin'}
                   bg="transparent"
                 />

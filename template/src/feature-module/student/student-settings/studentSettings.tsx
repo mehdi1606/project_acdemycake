@@ -11,7 +11,7 @@ import { setUser } from "../../../core/redux/authSlice"
 import profileService from "../../../services/api/profile.service"
 import { extractApiError, extractApiErrorCode } from "../../../services/api/error.utils"
 import { AvatarPrepareError, avatarErrorKeyFromCode, prepareAvatar } from "../../../components/avatar/avatarImage"
-import { getFileUrl } from "../../../environment"
+import { getFileUrl, getImageUrl } from "../../../environment"
 import { App } from "antd"
 import AvatarImage from "../../../components/AvatarImage";
 
@@ -163,7 +163,7 @@ const StudentSettings = ({ links }: { links?: React.ReactNode } = {}) => {
                   <div style={{ width: 24, height: 24, borderRadius: '50%', border: '3px solid var(--lx-primary)', borderTopColor: 'transparent', animation: 'spin 1s linear infinite' }} />
                 ) : (
                   <AvatarImage
-                    src={user?.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null}
+                    src={user?.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null}
                     name={user?.fullName}
                   />
                 )}

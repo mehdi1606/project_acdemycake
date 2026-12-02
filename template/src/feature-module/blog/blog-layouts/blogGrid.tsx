@@ -10,7 +10,7 @@ import { App, Spin } from 'antd';
 import { communityService } from '../../../services/api/community.service';
 import { CommunityPost as Post, CommunityComment, PostType } from '../../../services/api/types';
 import { useAppSelector } from '../../../core/redux/hooks';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import BadgeAvatar from '../../../components/BadgeAvatar';
 import MemberLink from '../../../components/MemberLink';
 import { getBadgeFromRole } from '../../../config/badges';
@@ -147,7 +147,7 @@ const PostModal: React.FC<{
   if (!postId) return null;
 
   const images = post?.images?.filter(Boolean) ?? [];
-  const avatar = getFileUrl(post?.userAvatar);
+  const avatar = getImageUrl(post?.userAvatar, 256);
   const typeColor = post ? TYPE_COLORS[post.postType] : TYPE_COLORS.DISCUSSION;
 
   const formatDate = (iso: string) =>
@@ -390,7 +390,7 @@ const PostModal: React.FC<{
                 </p>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <BadgeAvatar
-                    avatarUrl={getFileUrl(user?.avatarUrl) ?? undefined}
+                    avatarUrl={getImageUrl(user?.avatarUrl, 256) ?? undefined}
                     name={user?.fullName}
                     badge={getBadgeFromRole(user?.role)}
                     size="sm"
@@ -492,7 +492,7 @@ const PostCard: React.FC<{
   const { t, i18n } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const avatar = getFileUrl(post.userAvatar);
+  const avatar = getImageUrl(post.userAvatar, 256);
   const { bg, text: textColor } = TYPE_COLORS[post.postType] ?? TYPE_COLORS.DISCUSSION;
   const images = post.images?.filter(Boolean) ?? [];
 
@@ -830,6 +830,8 @@ const BlogGrid = () => {
   }, []);
 
   const fetchPosts = useCallback(async () => {
+    // members' posts are for members: visitors see the join card (and Chef Sara's Instagram)
+    if (!isAuthenticated) { setPosts([]); setTotalPages(0); setTotalElements(0); setLoading(false); return; }
     try {
       setLoading(true);
       const result = await communityService.getPosts(currentPage, PAGE_SIZE, activeType, search || undefined);
@@ -841,7 +843,7 @@ const BlogGrid = () => {
       setTotalPages(result.totalPages ?? 0);
       setTotalElements(result.totalElements ?? 0);
     } catch {} finally { setLoading(false); }
-  }, [currentPage, activeType, search]);
+  }, [currentPage, activeType, search, isAuthenticated]);
 
   useEffect(() => { fetchPosts(); }, [fetchPosts]);
 
@@ -1080,7 +1082,7 @@ const BlogGrid = () => {
             {/* ── Composer ── */}
             {isAuthenticated && (
               <button type="button" className="cf-composer" onClick={() => canPost ? setShowCreate(true) : setShowUpgradePrompt(true)}>
-                <MemberBadgeAvatar avatarUrl={getFileUrl(user?.avatarUrl) ?? undefined} name={user?.fullName} userId={user?.id ? String(user.id) : undefined} role={user?.role} size="sm" />
+                <MemberBadgeAvatar avatarUrl={getImageUrl(user?.avatarUrl, 256) ?? undefined} name={user?.fullName} userId={user?.id ? String(user.id) : undefined} role={user?.role} size="sm" />
                 <span className="cf-composer__ph">{t('communityFeed.composer', 'What are you baking today?')}</span>
                 <span className="cf-composer__photo"><i className="isax isax-gallery-add" aria-hidden="true" /> {t('communityFeed.photo', 'Photo')}</span>
               </button>
@@ -1099,10 +1101,23 @@ const BlogGrid = () => {
               ))}
             </div>
 
+            {/* ── Visitors: the members' posts need an account ── */}
+            {!isAuthenticated && (
+              <div className="cf-empty" style={{ marginBottom: 16 }}>
+                <i className="isax isax-people" aria-hidden="true" />
+                <h4>{t('community.guestTitle', 'The community is for members')}</h4>
+                <p>{t('community.guestDesc', "Sign in to see the members' cakes, questions and tips, and to share your own.")}</p>
+                <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                  <Link to={all_routes.login} className="cf-btn">{t('community.guestLogin', 'Sign in')}</Link>
+                  <Link to={all_routes.register} className="cf-btn" style={{ background: 'transparent', color: 'inherit', border: '1px solid currentColor' }}>{t('community.guestRegister', 'Create an account')}</Link>
+                </div>
+              </div>
+            )}
+
             {/* ── Feed ── */}
             {loading && posts.length === 0 ? (
               <div className="cf-feed">{[0, 1].map((i) => <div key={i} className="cf-post cf-post--skel"><span /><span /><span /></div>)}</div>
-            ) : feed.length === 0 ? (
+            ) : feed.length === 0 ? (!isAuthenticated ? null :
               <div className="cf-empty">
                 <i className="isax isax-message-text" aria-hidden="true" />
                 <h4>{t('community.noPost')}</h4>

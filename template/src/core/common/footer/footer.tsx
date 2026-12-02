@@ -28,7 +28,7 @@ const Footer = () => {
           <div className="col-lg-4">
             <div className="footer-about">
               <div className="footer-logo">
-                <ImageWithBasePath src="assets/img/logo.svg" alt="" />
+                <ImageWithBasePath src="assets/img/Logos/Logo Saralowe Academy-12.svg" alt="" />
               </div>
               <p>
                 Platform designed to help organizations, educators, and learners

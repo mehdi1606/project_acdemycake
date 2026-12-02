@@ -19,7 +19,7 @@ import { all_routes } from '../../router/all_routes';
 import { useAppSelector, useAppDispatch } from '../../../core/redux/hooks';
 import { removeFromCart } from '../../../core/redux/cartSlice';
 import { App } from 'antd';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import PaymentBadges from '../../common/PaymentBadges';
 import { paymentService } from '../../../services/api/payment.service';
 import PaymentMethodPicker, { usePayMethod } from '../../../components/PaymentMethodPicker';
@@ -231,7 +231,7 @@ const CourseCheckout = () => {
 
                   <div style={{ padding: '16px 28px', display: 'flex', flexDirection: 'column', gap: 0 }}>
                     {items.map((item) => {
-                      const thumb = getFileUrl(item.thumbnailUrl) ?? item.thumbnailUrl;
+                      const thumb = getImageUrl(item.thumbnailUrl, 960) ?? item.thumbnailUrl;
                       return (
                         <div key={item.id} style={{
                           display: 'flex', alignItems: 'center', gap: 14,

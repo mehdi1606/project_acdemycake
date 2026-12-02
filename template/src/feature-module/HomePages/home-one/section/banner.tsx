@@ -110,7 +110,7 @@ const ClassicBanner: React.FC<{ assemble?: boolean }> = ({ assemble = false }) =
                 // Variant 6 draws the wallpaper as a living 3D garden (Garden3D below).
                 ...(assemble
                     ? { backgroundImage: 'none', backgroundAttachment: 'scroll' }
-                    : { backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/Landscape.jpeg)` }),
+                    : { backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/Landscape.webp)` }),
             }}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
@@ -337,7 +337,7 @@ const ClassicBanner: React.FC<{ assemble?: boolean }> = ({ assemble = false }) =
 
                             {/* Hero mockup image — big couture cake */}
                             <img
-                                src={`/assets/img/Mockups/006.jpg`}
+                                src={`/assets/img/Mockups/006.webp`}
                                 alt="SARALÖWE — Couture Cake Design"
                                 style={{
                                     width: '100%', display: 'block',

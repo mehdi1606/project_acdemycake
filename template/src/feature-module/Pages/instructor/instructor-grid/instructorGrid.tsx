@@ -6,7 +6,7 @@ import { Spin } from "antd";
 import { all_routes } from "../../../router/all_routes";
 import { courseService } from "../../../../services/api/course.service";
 import { FeaturedInstructor } from "../../../../services/api/types";
-import { getFileUrl } from "../../../../environment";
+import { getFileUrl, getImageUrl } from "../../../../environment";
 
 const AVATAR_FALLBACK = `${process.env.PUBLIC_URL}/assets/img/user/user-61.jpg`;
 
@@ -52,7 +52,7 @@ const InstructorGrid = () => {
                       <Link to={`${route.instructorDetails}/${ins.id}`}>
                         <img
                           className="img-fluid"
-                          src={getFileUrl(ins.avatarUrl) ?? AVATAR_FALLBACK}
+                          src={getImageUrl(ins.avatarUrl, 256) ?? AVATAR_FALLBACK}
                           alt={ins.fullName}
                           onError={(e) => { (e.currentTarget as HTMLImageElement).src = AVATAR_FALLBACK; }}
                         />

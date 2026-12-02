@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { communityService } from '../../services/api/community.service';
 import { CommentMention } from '../../services/api/types';
-import { getFileUrl } from '../../environment';
+import { getFileUrl, getImageUrl } from '../../environment';
 import './comments.css';
 
 type Member = { id: string; fullName: string; avatarUrl?: string | null; role?: string };
@@ -114,7 +114,7 @@ const MentionInput: React.FC<Props> = ({ value, onChange, mentions, onMentionsCh
               <button type="button" className={i === active ? 'is-active' : ''} onMouseDown={(e) => { e.preventDefault(); pick(u); }}>
                 <span className="cm-suggest__ph">
                   {u.fullName.charAt(0)}
-                  {u.avatarUrl && <img src={getFileUrl(u.avatarUrl) ?? u.avatarUrl} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+                  {u.avatarUrl && <img src={getImageUrl(u.avatarUrl, 256) ?? u.avatarUrl} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                 </span>
                 <span>{u.fullName}</span>
                 {u.role && u.role !== 'STUDENT' && <small>{t(`comments.role.${u.role}`, u.role === 'ADMIN' ? 'Admin' : 'Chef')}</small>}

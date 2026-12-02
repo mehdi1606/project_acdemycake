@@ -8,7 +8,7 @@ import { message, Pagination } from 'antd';
 import { all_routes } from '../../router/all_routes';
 import { useAppDispatch, useAppSelector } from '../../../core/redux/hooks';
 import { fetchPendingCourses, approveCourse, rejectCourse } from '../../../core/redux/adminSlice';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import AvatarImage from '../../../components/AvatarImage';
 import { TFunction } from 'i18next';
 
@@ -170,7 +170,7 @@ const AdminPendingCourses = () => {
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <img
-                            src={course.thumbnailUrl ? (getFileUrl(course.thumbnailUrl) ?? course.thumbnailUrl) : COURSE_PLACEHOLDER}
+                            src={course.thumbnailUrl ? (getImageUrl(course.thumbnailUrl, 960) ?? course.thumbnailUrl) : COURSE_PLACEHOLDER}
                             onError={fallbackTo()}
                             alt=""
                             style={{ width: 56, height: 42, objectFit: 'cover', borderRadius: 'var(--lx-radius-sm)' }}
@@ -186,7 +186,7 @@ const AdminPendingCourses = () => {
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <AvatarImage
-                            src={course.instructor?.avatarUrl ? (getFileUrl(course.instructor.avatarUrl) ?? course.instructor.avatarUrl) : null}
+                            src={course.instructor?.avatarUrl ? (getImageUrl(course.instructor.avatarUrl, 256) ?? course.instructor.avatarUrl) : null}
                             name={course.instructor?.fullName}
                             size={28}
                           />

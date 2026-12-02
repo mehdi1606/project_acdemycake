@@ -227,11 +227,11 @@ const Howitworks = () => {
                                 opacity: 0.6, zIndex: 2,
                             }} />
                             <img
-                                src={`${process.env.PUBLIC_URL}/assets/img/cake/11.png`}
+                                src={`${process.env.PUBLIC_URL}/assets/img/cake/11.webp`}
                                 alt={isRtl ? 'أكاديمية SARALÖWE — فن الباتيسري' : 'SARALÖWE Academy — Couture Pastry'}
                                 style={{ width: '100%', display: 'block', filter: 'brightness(0.96) contrast(1.04)' }}
                                 onError={(e) => {
-                                    (e.target as HTMLImageElement).src = `${process.env.PUBLIC_URL}/assets/img/cake/12.png`
+                                    (e.target as HTMLImageElement).src = `${process.env.PUBLIC_URL}/assets/img/cake/12.webp`
                                 }}
                             />
                         </div>

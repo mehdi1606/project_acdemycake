@@ -424,7 +424,7 @@ const Garden3D: React.FC = () => {
     return (
         <div ref={hostRef} aria-hidden="true" style={{
             position: 'absolute', inset: 0, overflow: 'hidden', zIndex: 0, background: '#FAD6F3',
-            ...(failed ? { backgroundImage: `url(${asset('/assets/img/Landscape.jpeg')})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}),
+            ...(failed ? { backgroundImage: `url(${asset('/assets/img/Landscape.webp')})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}),
         }} />
     )
 }

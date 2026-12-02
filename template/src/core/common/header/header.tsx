@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { all_routes } from "../../../feature-module/router/all_routes";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { logout } from "../../redux/authSlice";
-import { getFileUrl } from "../../../environment";
+import { getFileUrl, getImageUrl } from "../../../environment";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../../../i18n/LanguageSwitcher";
 import AvatarImage from "../../../components/AvatarImage";
@@ -467,7 +467,7 @@ const DesktopHeader = () => {
                         border: '2px solid rgba(255,255,255,0.15)',
                       }}>
                         <AvatarImage
-                          src={user.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null}
+                          src={user.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null}
                           name={user.fullName}
                           bg="transparent"
                         />
@@ -513,7 +513,7 @@ const DesktopHeader = () => {
                             border: '2px solid rgba(255,255,255,0.15)',
                           }}>
                             <AvatarImage
-                              src={user.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null}
+                              src={user.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null}
                               name={user.fullName}
                               bg="transparent"
                             />
@@ -752,7 +752,7 @@ const DesktopHeader = () => {
                     display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700,
                   }}>
                     <AvatarImage
-                      src={user.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null}
+                      src={user.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null}
                       name={user.fullName}
                       bg="transparent"
                     />

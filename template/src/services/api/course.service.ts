@@ -210,9 +210,11 @@ class CourseService {
   }
 
   // Update lesson progress
-  async updateLessonProgress(lessonId: string, watchedSeconds: number): Promise<LessonProgress> {
+  async updateLessonProgress(lessonId: string, positionSeconds: number, durationSeconds: number): Promise<LessonProgress> {
+    const whole = (n: number) => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
     const response = await api.post<LessonProgress>(`/lessons/${lessonId}/progress`, {
-      watchedSeconds,
+      positionSeconds: whole(positionSeconds),
+      durationSeconds: whole(durationSeconds),
     });
     return response.data;
   }

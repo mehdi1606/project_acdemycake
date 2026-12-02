@@ -329,7 +329,7 @@ const StudentOrder: React.FC = () => {
                   <div className="row justify-content-between align-items-center">
                     <div className="col-md-6">
                       <div style={{ marginBottom: 8 }}>
-                        <img src="assets/img/logo.svg" className="img-fluid" alt="logo" style={{ maxHeight: 36 }} />
+                        <img src="assets/img/Logos/Logo Saralowe Academy-12.svg" className="img-fluid" alt="logo" style={{ maxHeight: 36 }} />
                       </div>
                     </div>
                     <div className="col-md-6 text-md-end">

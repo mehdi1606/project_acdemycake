@@ -8,7 +8,7 @@ import type { UploadProps } from 'antd';
 
 import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
 import adminService from '../../../services/api/admin.service';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import { CourseCategory } from '../../../services/api/types';
 
 const { TextArea } = Input;
@@ -251,7 +251,7 @@ const AdminCategories = () => {
                 >
                   {category.imageUrl ? (
                     <img
-                      src={getFileUrl(category.imageUrl) ?? category.imageUrl}
+                      src={getImageUrl(category.imageUrl, 640) ?? category.imageUrl}
                       onError={hideOnError}
                       alt={category.name}
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}

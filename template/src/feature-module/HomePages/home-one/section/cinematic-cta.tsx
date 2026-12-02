@@ -82,7 +82,7 @@ const CinematicCTA: React.FC = () => {
             <div
                 className="sl-cinematic-cta__bg"
                 style={{
-                    backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/Mockups/001.jpg)`,
+                    backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/Mockups/001.webp)`,
                     transform: `translateY(${getParallaxOffset()}px) scale(1.12)`,
                 }}
             />

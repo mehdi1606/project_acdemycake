@@ -186,7 +186,7 @@ const Register: React.FC = () => {
       <div className="sl-auth__panel sl-auth__panel--left d-none d-lg-flex">
         <div
           className="sl-auth__panel-bg"
-          style={{ backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/Mockups/012.jpg)` }}
+          style={{ backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/Mockups/012-wide.webp)` }}
         />
         <div className="sl-auth__panel-overlay" />
         {particles.map((p, i) => (

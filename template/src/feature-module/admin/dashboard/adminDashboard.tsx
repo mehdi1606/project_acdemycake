@@ -9,7 +9,7 @@ import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
 import { all_routes } from '../../router/all_routes';
 import { useAppDispatch, useAppSelector } from '../../../core/redux/hooks';
 import { fetchAdminDashboard } from '../../../core/redux/adminSlice';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import AvatarImage from '../../../components/AvatarImage';
 import adminService from '../../../services/api/admin.service';
 import ticketService from '../../../services/api/ticket.service';
@@ -352,7 +352,7 @@ const AdminDashboard = () => {
                             <td>
                               <div className="d-flex align-items-center gap-2">
                                 <AvatarImage
-                                  src={item.user?.avatarUrl ? (getFileUrl(item.user.avatarUrl) ?? item.user.avatarUrl) : null}
+                                  src={item.user?.avatarUrl ? (getImageUrl(item.user.avatarUrl, 256) ?? item.user.avatarUrl) : null}
                                   name={item.user?.fullName}
                                   size={38}
                                 />

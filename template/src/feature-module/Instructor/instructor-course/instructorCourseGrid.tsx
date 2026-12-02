@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { instructorService } from '../../../services/api/instructor.service';
 import { Course } from '../../../services/api/types';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import { message } from 'antd';
 
 /* ── Types & Data ──────────────────────────────────────── */
@@ -90,7 +90,7 @@ const InstructorCourseGrid = () => {
   };
 
   const getThumbnailUrl = (course: Course) =>
-    getFileUrl(course.thumbnailUrl) ?? `${process.env.PUBLIC_URL}/assets/img/course/course-01.jpg`;
+    getImageUrl(course.thumbnailUrl, 960) ?? `${process.env.PUBLIC_URL}/assets/img/course/course-01.jpg`;
 
   const formatDuration = (minutes: number) => {
     const h = Math.floor((minutes || 0) / 60);

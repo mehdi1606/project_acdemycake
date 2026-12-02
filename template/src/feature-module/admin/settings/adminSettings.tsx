@@ -6,7 +6,7 @@ import ExperienceSettingsCard from '../../../experience/ExperienceSettingsCard';
 import { Link } from 'react-router-dom';
 import { all_routes } from '../../router/all_routes';
 import { useAppSelector } from '../../../core/redux/hooks';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import adminService from '../../../services/api/admin.service';
 import AvatarImage from '../../../components/AvatarImage';
 
@@ -100,7 +100,7 @@ const AdminSettings = () => {
               border: '3px solid rgba(101, 28, 50, 0.1)',
             }}>
               <AvatarImage
-                src={user?.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null}
+                src={user?.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null}
                 name={user?.fullName || t('common.admin', 'Admin')}
               />
             </div>

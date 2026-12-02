@@ -28,6 +28,7 @@ FROM nginx:1.27-alpine
 
 
 COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx/security-headers.inc /etc/nginx/snippets/security-headers.inc
 
 
 COPY --from=build /app/build /usr/share/nginx/html

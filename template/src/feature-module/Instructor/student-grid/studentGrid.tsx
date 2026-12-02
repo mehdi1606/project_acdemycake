@@ -5,7 +5,7 @@ import LxEmptyState from '../../../components/LxEmptyState';
 import { Link } from 'react-router-dom';
 import { all_routes } from '../../router/all_routes';
 import { instructorService, InstructorStudentInfo } from '../../../services/api/instructor.service';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import BadgeAvatar from '../../../components/BadgeAvatar';
 import { getBadgeFromRole } from '../../../config/badges';
 import { useTranslation } from 'react-i18next';
@@ -188,7 +188,7 @@ const StudentGrid: React.FC = () => {
                     {/* Avatar */}
                     <div className="mb-3 d-flex justify-content-center">
                       <MemberBadgeAvatar
-                        avatarUrl={getFileUrl(student.avatarUrl) ?? undefined}
+                        avatarUrl={getImageUrl(student.avatarUrl, 256) ?? undefined}
                         name={student.fullName}
                         userId={student.id ? String(student.id) : undefined}
                         role="STUDENT"

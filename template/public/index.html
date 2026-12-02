@@ -32,6 +32,11 @@
 		      mode = d.getAttribute('data-exp-rec');
 		      if (mode === 'mobile') { try { localStorage.setItem('sl_experience', 'mobile'); } catch (e) {} }
 		    }
+		    // A shared link (any page but the home page) and search-engine robots open the page
+		    // itself, in the experience that suits this device; the question waits for the home page.
+		    if (!mode && (location.pathname !== '/' || /bot|crawl|spider|slurp|facebookexternalhit|lighthouse/i.test(navigator.userAgent))) {
+		      mode = d.getAttribute('data-exp-rec');
+		    }
 		    if (!mode) { d.className += ' exp-choose'; return; }
 		    d.className += ' exp-' + mode + (embedded ? ' exp-embedded' : '');
 		    if (mode === 'desktop' && touch && shortSide < 1024) {

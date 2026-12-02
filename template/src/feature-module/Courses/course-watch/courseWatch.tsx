@@ -536,7 +536,7 @@ const CourseWatch: React.FC = () => {
 
   // ── Video progress tracking ───────────────────────────────────────────────
   // Throttled to one backend call per 30 s via the lastProgressRef timestamp.
-  const handleVideoTimeUpdate = useCallback((currentTime: number, _duration: number) => {
+  const handleVideoTimeUpdate = useCallback((currentTime: number, duration: number) => {
     if (currentTime > 0) {
       videoPositionRef.current = currentTime;
     }
@@ -544,7 +544,7 @@ const CourseWatch: React.FC = () => {
     const now = Date.now();
     if (now - lastProgressRef.current >= 30_000) {
       lastProgressRef.current = now;
-      courseService.updateLessonProgress(lessonDetail.id, Math.floor(currentTime)).catch(() => {});
+      courseService.updateLessonProgress(lessonDetail.id, currentTime, duration).catch(() => {});
     }
   }, [lessonDetail?.id]);
 

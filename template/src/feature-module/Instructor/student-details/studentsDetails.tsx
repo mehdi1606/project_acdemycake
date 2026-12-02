@@ -11,7 +11,7 @@ import {
   InstructorStudentDetail,
   StudentCourseEnrollment,
 } from '../../../services/api/instructor.service'
-import { getFileUrl } from '../../../environment'
+import { getFileUrl, getImageUrl } from '../../../environment'
 import BadgeAvatar from '../../../components/BadgeAvatar'
 import { getBadgeFromRole } from '../../../config/badges'
 
@@ -100,7 +100,7 @@ const StudentsDetails = () => {
                     {/* Avatar */}
                     <div className="instructor-img">
                       <MemberBadgeAvatar
-                        avatarUrl={getFileUrl(student.avatarUrl) ?? undefined}
+                        avatarUrl={getImageUrl(student.avatarUrl, 256) ?? undefined}
                         name={student.fullName}
                         userId={student.id ? String(student.id) : undefined}
                         role="STUDENT"
@@ -166,7 +166,7 @@ const StudentsDetails = () => {
                             <div className="card border h-100">
                               {course.courseThumbnail && (
                                 <img
-                                  src={getFileUrl(course.courseThumbnail) ?? course.courseThumbnail}
+                                  src={getImageUrl(course.courseThumbnail, 960) ?? course.courseThumbnail}
                                   onError={fallbackTo()}
                                   alt={course.courseTitle}
                                   className="card-img-top"

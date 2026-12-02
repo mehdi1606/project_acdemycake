@@ -6,7 +6,7 @@ import { Course } from '../services/api/types';
 import { all_routes } from '../feature-module/router/all_routes';
 import { useAppDispatch, useAppSelector } from '../core/redux/hooks';
 import { addToWishlist, removeFromWishlist } from '../core/redux/courseSlice';
-import { getFileUrl } from '../environment';
+import { getFileUrl, getImageUrl } from '../environment';
 import BadgeAvatar from './BadgeAvatar';
 import { getBadgeFromRole } from '../config/badges';
 import { useLocalizedCourse } from '../hooks/useLocalizedCourse';
@@ -118,8 +118,8 @@ const CourseCard: React.FC<CourseCardProps> = ({
   const isIncluded = kind === 'PLAN' && !course.requiresPurchase;
   const isWishlisted = inWishlist ?? !!course.isWishlisted;
 
-  const thumb = getFileUrl(course.thumbnailUrl) ?? FALLBACK_THUMB;
-  const avatar = getFileUrl(course.instructor?.avatarUrl) ?? null;
+  const thumb = getImageUrl(course.thumbnailUrl, 960) ?? FALLBACK_THUMB;
+  const avatar = getImageUrl(course.instructor?.avatarUrl, 256) ?? null;
 
   // ── Interactions ───────────────────────────────────────────────────────────
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

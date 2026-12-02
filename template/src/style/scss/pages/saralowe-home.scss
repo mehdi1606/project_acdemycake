@@ -2574,7 +2574,7 @@
 
 // ── Loading state ──────────────────────────────────────────────────────────────
 .sl-pricing-loading {
-  min-height: 60vh;
+  min-height: 100vh; /* keeps the footer out of sight until the plans arrive (no jump) */
   display: flex;
   flex-direction: column;
   align-items: center;

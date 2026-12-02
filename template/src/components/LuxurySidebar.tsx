@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../core/redux/hooks';
 import { logout } from '../core/redux/authSlice';
 import { all_routes } from '../feature-module/router/all_routes';
-import { getFileUrl } from '../environment';
+import { getFileUrl, getImageUrl } from '../environment';
 import BadgeAvatar from './BadgeAvatar';
 import { getBadgeForUser, progressOf } from '../config/badges';
 import { openBadgeGuide } from './BadgeGuide';
@@ -216,7 +216,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       {/* ── User profile area ── */}
       <div className="sidebar-profile">
         <BadgeAvatar
-          avatarUrl={user?.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null}
+          avatarUrl={user?.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null}
           name={user?.fullName}
           badge={userBadge}
           size="lg"

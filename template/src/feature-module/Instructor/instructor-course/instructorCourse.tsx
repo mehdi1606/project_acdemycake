@@ -8,7 +8,7 @@ import { instructorManageHref } from '../../router/courseLinks';
 import Table from '../../../core/common/dataTable/index';
 import { instructorService } from '../../../services/api/instructor.service';
 import { Course } from '../../../services/api/types';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import { message } from 'antd';
 
 /* ── Types ─────────────────────────────────────────────── */
@@ -95,7 +95,7 @@ const InstructorCourse = () => {
   };
 
   const getThumbnailUrl = (course: Course) =>
-    getFileUrl(course.thumbnailUrl) ?? `${process.env.PUBLIC_URL}/assets/img/course/course-01.jpg`;
+    getImageUrl(course.thumbnailUrl, 960) ?? `${process.env.PUBLIC_URL}/assets/img/course/course-01.jpg`;
 
   const getStatusBadge = (status: string) => {
     const map: Record<string, { cls: string; label: string }> = {

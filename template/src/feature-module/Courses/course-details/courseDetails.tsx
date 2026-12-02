@@ -10,7 +10,7 @@ import {
   Course, CourseModule, CourseReview,
   PublicInstructorProfile, CreateReviewRequest,
 } from '../../../services/api/types';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import { sanitizeHtml } from '../../../core/common/sanitizeHtml';
 import BadgeAvatar from '../../../components/BadgeAvatar';
 import { getBadgeFromRole } from '../../../config/badges';
@@ -292,8 +292,8 @@ const CourseDetails = () => {
   // in-progress card payments). Null when the instructor set no limit.
   const { capacity: seatCap, remaining: seatsLeft } = liveSeatInfo(c);
 
-  const thumb        = getFileUrl(c.thumbnailUrl) ?? `${process.env.PUBLIC_URL}/assets/img/course/course-01.jpg`;
-  const instrAvatar  = getFileUrl(c.instructor?.avatarUrl ?? instructor?.avatarUrl) ?? `${process.env.PUBLIC_URL}/assets/img/user/user-01.jpg`;
+  const thumb        = getImageUrl(c.thumbnailUrl, 960) ?? `${process.env.PUBLIC_URL}/assets/img/course/course-01.jpg`;
+  const instrAvatar  = getImageUrl(c.instructor?.avatarUrl ?? instructor?.avatarUrl, 256) ?? `${process.env.PUBLIC_URL}/assets/img/user/user-01.jpg`;
   const totalLessons = curriculum.reduce((s, m) => s + (m.lessons?.length ?? 0), 0);
   const quizLessons  = curriculum.reduce((s, m) => s + (m.lessons?.filter((l) => l.contentType === 'QUIZ').length ?? 0), 0);
   const totalDurSec  = curriculum.reduce((s, m) => s + (m.totalDurationSeconds ?? 0), 0);

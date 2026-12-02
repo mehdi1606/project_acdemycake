@@ -89,7 +89,7 @@ export const HeroShell: React.FC<{
     <section
         ref={sectionRef}
         className={`sl-banner ${className}`}
-        style={{ cursor: 'default', ...(background ? { backgroundImage: `url(${PUB}/assets/img/Landscape.jpeg)` } : {}), ...style }}
+        style={{ cursor: 'default', ...(background ? { backgroundImage: `url(${PUB}/assets/img/Landscape.webp)` } : {}), ...style }}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
     >

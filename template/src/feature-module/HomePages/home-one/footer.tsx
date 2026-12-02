@@ -17,7 +17,7 @@ const Footer = () => {
             <div
                 style={{
                     position: 'absolute', inset: 0,
-                    backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/cover/A5 cover.jpg)`,
+                    backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/cover/A5 cover.webp)`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center top',
                     opacity: 0.03,

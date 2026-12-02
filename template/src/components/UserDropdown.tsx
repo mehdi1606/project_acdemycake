@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../core/redux/hooks';
 import { logout } from '../core/redux/authSlice';
 import { all_routes } from '../feature-module/router/all_routes';
-import { getFileUrl } from '../environment';
+import { getFileUrl, getImageUrl } from '../environment';
 import { message } from 'antd';
 
 const UserDropdown: React.FC = () => {
@@ -42,7 +42,7 @@ const UserDropdown: React.FC = () => {
     );
   }
 
-  const avatarUrl = getFileUrl(user.avatarUrl) ?? `${process.env.PUBLIC_URL}/assets/img/user/user-01.jpg`;
+  const avatarUrl = getImageUrl(user.avatarUrl, 256) ?? `${process.env.PUBLIC_URL}/assets/img/user/user-01.jpg`;
 
   const isInstructor = user.role === 'INSTRUCTOR';
   const isAdmin = user.role === 'ADMIN';

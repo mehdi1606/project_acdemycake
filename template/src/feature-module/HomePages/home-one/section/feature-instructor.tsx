@@ -21,7 +21,7 @@ const Featureinstructor = () => {
         .sl-instr-section {
           /* Custom couture pattern image layered over the unified burgundy gradient. */
           background-color: #5A1A2E;
-          background-image: url("${process.env.PUBLIC_URL}/assets/img/cover/back%20pattern.png"),
+          background-image: url("${process.env.PUBLIC_URL}/assets/img/cover/back%20pattern.webp"),
             radial-gradient(120% 85% at 50% 50%, #6E1E36 0%, #5A1A2E 55%, #4A1425 100%);
           background-repeat: no-repeat, no-repeat;
           background-size: cover, cover;

@@ -77,7 +77,9 @@ export class Renderer {
   private pickInk(): string {
     const gl = this.gl;
     const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-    const small = Math.max(window.screen.width, window.screen.height) * Math.min(window.devicePixelRatio || 1, 2) < 1500
+    const phone = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) && Math.min(window.screen.width, window.screen.height) < 820;
+    const small = phone // phones: the 2k texture is sharp enough and 3 MB lighter
+      || Math.max(window.screen.width, window.screen.height) * Math.min(window.devicePixelRatio || 1, 2) < 1500
       || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096
       || (mem !== undefined && mem <= 4);
     return this.dir + (small ? 'ink-2k.webp' : 'ink-4k.webp');

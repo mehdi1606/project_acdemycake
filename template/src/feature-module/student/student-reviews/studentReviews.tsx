@@ -8,7 +8,7 @@ import LxEmptyState from '../../../components/LxEmptyState';
 import { message } from 'antd';
 import { reviewService, MyReview } from '../../../services/api/review.service';
 import { extractApiError } from '../../../services/api/error.utils';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import AvatarImage from '../../../components/AvatarImage';
 
 const PAGE_SIZE = 10;
@@ -180,7 +180,7 @@ const StudentReviews = () => {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <AvatarImage
-                    src={getFileUrl(review.userAvatar) ?? null}
+                    src={getImageUrl(review.userAvatar, 256) ?? null}
                     name={review.userName}
                     size={36}
                   />

@@ -2661,6 +2661,10 @@
     "offline": "Offline"
   },
   "community": {
+    "guestTitle": "The community is for members",
+    "guestDesc": "Sign in to see the members' cakes, questions and tips, and to share your own.",
+    "guestLogin": "Sign in",
+    "guestRegister": "Create an account",
     "title": "Community",
     "subtitle": "Connect with fellow students and instructors",
     "description": "Share knowledge, ask questions, and connect with fellow learners.",

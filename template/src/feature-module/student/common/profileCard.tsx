@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { all_routes } from '../../router/all_routes';
 import ImageWithBasePath from '../../../core/common/imageWithBasePath';
 import { useAppSelector } from '../../../core/redux/hooks';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import BadgeAvatar from '../../../components/BadgeAvatar';
 import { getBadgeForUser, progressOf } from '../../../config/badges';
 
@@ -28,7 +28,7 @@ const ProfileCard = () => {
           <div className="d-flex align-items-center">
             <div className="me-3">
               <BadgeAvatar
-                avatarUrl={user?.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : undefined}
+                avatarUrl={user?.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : undefined}
                 name={user?.fullName || 'S'}
                 badge={userBadge}
                 size="lg"

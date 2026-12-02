@@ -14,7 +14,7 @@ import { useAppDispatch, useAppSelector } from '../../../core/redux/hooks';
 import { fetchUsers, banUser, unbanUser, deleteUser } from '../../../core/redux/adminSlice';
 import adminService, { UserRoleFilter, UserStats } from '../../../services/api/admin.service';
 import { extractApiError } from '../../../services/api/error.utils';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import BadgeAvatar from '../../../components/BadgeAvatar';
 import { getBadgeForUser, progressOf, memberDays, studentLevel } from '../../../config/badges';
 
@@ -343,7 +343,7 @@ const AdminUsers: React.FC = () => {
                       <td>
                         <div className="d-flex align-items-center gap-2">
                           <BadgeAvatar
-                            avatarUrl={user.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : undefined}
+                            avatarUrl={user.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : undefined}
                             name={user.fullName}
                             badge={getBadgeForUser(user.role, progressOf(null, user))}
                             size="sm"

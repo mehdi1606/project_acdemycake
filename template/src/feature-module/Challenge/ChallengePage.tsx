@@ -1,3 +1,4 @@
+import { sizedImage } from '../../environment';
 /**
  * The New Year Cake Challenge 2027: story, dates, how to enter, the student's
  * own entry, the gallery with live ranking and voting, and the official rules.
@@ -160,6 +161,18 @@ const ChallengePage: React.FC = () => {
       {loadError && <div className="ch-wrap"><p className="ch-alert">{loadError}</p></div>}
 
       {/* ── dates ────────────────────────────────────────────────────────── */}
+      {!ch && !loadError && (
+        // same size as the dates below, so nothing jumps when they arrive
+        <section className="ch-wrap ch-timeline" aria-hidden="true" style={{ visibility: 'hidden' }}>
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="ch-step ch-step--next">
+              <span className="ch-step__n">{n}</span>
+              <div><h3>&nbsp;</h3><p className="ch-step__date">&nbsp;</p><p className="ch-step__note">&nbsp;</p></div>
+            </div>
+          ))}
+          <p className="ch-tz">&nbsp;</p>
+        </section>
+      )}
       {ch && (
         <section className="ch-wrap ch-timeline" aria-label={t('challenge.datesTitle', 'Key dates')}>
           {[
@@ -206,7 +219,7 @@ const ChallengePage: React.FC = () => {
           </div>
           {filmOk && (
             <div className="ch-film">
-              <video className="ch-film__video" controls playsInline preload="metadata" poster={`${A}film-poster.jpg`} src={filmSrc} />
+              <video className="ch-film__video" controls playsInline preload="none" poster={`${A}film-poster.jpg`} src={filmSrc} />
             </div>
           )}
           <ol className="ch-steps">
@@ -286,7 +299,7 @@ const ChallengePage: React.FC = () => {
               {podium.map((c) => (
                 <button key={c.id} type="button" className={`ch-podium__item ch-podium__item--${c.rank}`} onClick={() => setOpen(c)}>
                   <span className="ch-podium__medal">{c.rank}</span>
-                  <img src={c.photos[0]} alt={c.title} loading="lazy" />
+                  <img src={sizedImage(c.photos[0], 640)} alt={c.title} loading="lazy" />
                   <span className="ch-podium__name">{c.title}</span>
                   <span className="ch-podium__pts">{t('challenge.points', { count: c.points, defaultValue: '{{count}} pts' })}</span>
                 </button>
@@ -305,7 +318,7 @@ const ChallengePage: React.FC = () => {
               {shown.map((c) => (
                 <article key={c.id} className="ch-entry">
                   <button type="button" className="ch-entry__photo" onClick={() => setOpen(c)} aria-label={t('challenge.openCake', { title: c.title, defaultValue: 'Open {{title}}' })}>
-                    <img src={c.photos[0]} alt={c.title} loading="lazy" />
+                    <img src={sizedImage(c.photos[0], 640)} alt={c.title} loading="lazy" />
                     {(phase === 'VOTING' || phase === 'TALLYING' || phase === 'RESULTS') && <span className="ch-entry__rank">#{c.rank}</span>}
                   </button>
                   <div className="ch-entry__body">
@@ -513,7 +526,7 @@ const TakePart: React.FC<{
       {me.entry && <EntryStatus status={me.entry.status} note={me.entry.adminNote} />}
       {myCard && (
         <div className="ch-mine">
-          <img src={myCard.photos[0]} alt="" />
+          <img src={sizedImage(myCard.photos[0], 640)} alt="" />
           <div className="ch-mine__body">
             <p className="ch-mine__kicker">{t('challenge.mine.kicker', 'Your cake is in the gallery')}</p>
             <h3>{myCard.title}</h3>

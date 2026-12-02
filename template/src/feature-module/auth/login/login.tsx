@@ -184,7 +184,7 @@ const Login = () => {
         <div
           className="sl-auth__panel-bg"
           style={{
-            backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/Mockups/012.jpg)`,
+            backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/Mockups/012-wide.webp)`,
           }}
         />
         {/* Dark overlay */}

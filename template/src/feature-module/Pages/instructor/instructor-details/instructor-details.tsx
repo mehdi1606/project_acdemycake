@@ -5,7 +5,7 @@ import { all_routes } from '../../../router/all_routes';
 import { courseService } from '../../../../services/api/course.service';
 import { PublicInstructorProfile, Course } from '../../../../services/api/types';
 import { Rate } from 'antd';
-import { getFileUrl } from '../../../../environment';
+import { getFileUrl, getImageUrl } from '../../../../environment';
 import CourseCard from '../../../../components/CourseCard';
 import BadgeAvatar from '../../../../components/BadgeAvatar';
 import { getBadgeFromRole } from '../../../../config/badges';
@@ -116,7 +116,7 @@ const InstructorDetails = () => {
     );
   }
 
-  const avatarUrl = getFileUrl(instructor.avatarUrl) ?? `${process.env.PUBLIC_URL}/assets/img/user/user-61.jpg`;
+  const avatarUrl = getImageUrl(instructor.avatarUrl, 256) ?? `${process.env.PUBLIC_URL}/assets/img/user/user-61.jpg`;
   const social = parseSocial(instructor.socialLinks);
   const links = SOCIALS.map(s => ({ ...s, url: safeUrl(social[s.key]) })).filter(s => s.url);
   const bioText = instructor.bio ?? '';

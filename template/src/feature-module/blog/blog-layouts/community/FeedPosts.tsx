@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CommunityPost as Post, PostType } from '../../../../services/api/types';
 import { InstagramMedia } from '../../../../services/api/instagram.service';
-import { getFileUrl } from '../../../../environment';
+import { getFileUrl, getImageUrl } from '../../../../environment';
 import MemberLink from '../../../../components/MemberLink';
 import MemberBadgeAvatar from '../../../../components/MemberBadgeAvatar';
 
@@ -119,7 +119,7 @@ export const MemberFeedPost: React.FC<MemberPostProps> = ({ post, typeLabel, lik
     <article className="cf-post">
       <div className="cf-post__head">
         <MemberLink id={uid} name={post.userName}>
-          <MemberBadgeAvatar avatarUrl={getFileUrl(post.userAvatar) ?? undefined} name={post.userName} userId={uid} role={role} size="sm" />
+          <MemberBadgeAvatar avatarUrl={getImageUrl(post.userAvatar, 256) ?? undefined} name={post.userName} userId={uid} role={role} size="sm" />
         </MemberLink>
         <div className="cf-post__who">
           <MemberLink id={uid} name={post.userName} className="cf-post__name">{post.userName}</MemberLink>

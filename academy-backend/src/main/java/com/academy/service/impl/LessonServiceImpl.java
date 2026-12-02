@@ -328,8 +328,10 @@ public class LessonServiceImpl implements LessonService {
                         .lesson(lesson)
                         .build());
 
+        boolean firstTime = progress.getId() == null;
         progress.updateProgress(request.getPositionSeconds(), request.getDurationSeconds());
-        progress.setWatchCount(progress.getWatchCount() + 1);
+        // the player saves every 30 s: count a watch once, not on every save
+        if (firstTime) progress.setWatchCount(progress.getWatchCount() + 1);
 
         if (Boolean.TRUE.equals(request.getMarkComplete())) {
             requireNotQuizGated(lesson);

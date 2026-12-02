@@ -55,6 +55,11 @@ services:
       dockerfile: Dockerfile
     container_name: academy-backend
     restart: unless-stopped
+    logging:                # keep logs from filling the disk: 5 files of 20 MB, oldest dropped
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
     depends_on:
       db:
         condition: service_healthy
@@ -171,6 +176,11 @@ services:
         REACT_APP_MUX_ENV_KEY: ${REACT_APP_MUX_ENV_KEY}
     container_name: academy-frontend
     restart: unless-stopped
+    logging:                # keep logs from filling the disk: 5 files of 20 MB, oldest dropped
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
     depends_on:
       - backend
     ports:

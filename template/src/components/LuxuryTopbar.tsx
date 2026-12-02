@@ -7,7 +7,7 @@ import { useAppDispatch, useAppSelector } from '../core/redux/hooks';
 import { logout } from '../core/redux/authSlice';
 import { all_routes } from '../feature-module/router/all_routes';
 
-import { getFileUrl } from '../environment';
+import { getFileUrl, getImageUrl } from '../environment';
 import { notificationService } from '../services/api/notification.service';
 import { Notification } from '../services/api/types';
 import BadgeAvatar from './BadgeAvatar';
@@ -843,7 +843,7 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
           >
             {/* Avatar with badge ring */}
             <BadgeAvatar
-              avatarUrl={user?.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null}
+              avatarUrl={user?.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null}
               name={user?.fullName}
               badge={userBadge}
               size="sm"
@@ -868,7 +868,7 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
               {/* Header */}
               <div className="dropdown-header">
                 <BadgeAvatar
-                  avatarUrl={user?.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null}
+                  avatarUrl={user?.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null}
                   name={user?.fullName}
                   badge={userBadge}
                   size="md"

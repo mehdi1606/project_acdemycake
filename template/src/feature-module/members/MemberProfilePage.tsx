@@ -12,7 +12,7 @@ import memberService, { MemberBadgeCheck, MemberProfile } from '../../services/a
 import { BADGES, BadgeCheck, badgeSrcSet } from '../../config/badges';
 import { useCheckLabel } from '../../components/BadgeRequirementList';
 import AvatarImage from '../../components/AvatarImage';
-import { getFileUrl } from '../../environment';
+import { getFileUrl, getImageUrl } from '../../environment';
 import { all_routes } from '../router/all_routes';
 import { useAppSelector } from '../../core/redux/hooks';
 import './member-profile.css';
@@ -98,7 +98,7 @@ const MemberProfilePage: React.FC = () => {
       <section className="mp-hero">
         <div className="mp-wrap mp-hero__in">
           <div className="mp-avatar">
-            <AvatarImage src={p.avatarUrl ? getFileUrl(p.avatarUrl) : null} name={p.fullName} alt={p.fullName} />
+            <AvatarImage src={p.avatarUrl ? getImageUrl(p.avatarUrl, 256) : null} name={p.fullName} alt={p.fullName} />
             <img className="mp-avatar__badge" src={badge.image} srcSet={badgeSrcSet(badge.image)} sizes="72px" alt={t(badge.nameKey)} />
           </div>
           <div className="mp-hero__copy">

@@ -90,7 +90,7 @@ const Benefits = () => {
                             }} />
 
                             <img
-                                src={`${process.env.PUBLIC_URL}/assets/img/Mockups/002.jpg`}
+                                src={`${process.env.PUBLIC_URL}/assets/img/Mockups/002.webp`}
                                 alt={t('home.benefits.certificateAlt', 'SARALÖWE Academy Certificate')}
                                 style={{
                                     width: '100%',

@@ -5,7 +5,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getFileUrl } from '../../../../environment';
+import { getFileUrl, getImageUrl } from '../../../../environment';
 import instagramService, { InstagramMedia } from '../../../../services/api/instagram.service';
 
 const IMAGE_MS = 5500;
@@ -46,7 +46,7 @@ const StoriesBar: React.FC<Props> = ({ avatarUrl, name }) => {
       <div className="cf-stories" role="list" aria-label={t('communityFeed.stories', 'Stories')}>
         <button type="button" role="listitem" className="cf-story" onClick={openViewer}>
           <span className={`cf-story__ring${unseen ? ' is-new' : ''}`}>
-            <img src={avatarUrl ? getFileUrl(avatarUrl) ?? avatarUrl : getFileUrl(stories[0].thumbPath || stories[0].mediaPath) ?? ''} alt="" />
+            <img src={avatarUrl ? getImageUrl(avatarUrl, 256) ?? avatarUrl : getFileUrl(stories[0].thumbPath || stories[0].mediaPath) ?? ''} alt="" />
           </span>
           <span className="cf-story__name">{name}</span>
         </button>
@@ -117,7 +117,7 @@ const StoryViewer: React.FC<{
           ))}
         </div>
         <div className="cf-viewer__head">
-          {avatarUrl && <img src={getFileUrl(avatarUrl) ?? avatarUrl} alt="" />}
+          {avatarUrl && <img src={getImageUrl(avatarUrl, 256) ?? avatarUrl} alt="" />}
           <strong>{name}</strong>
           <span>{ago}</span>
           <button type="button" className="cf-viewer__close" onClick={onClose} aria-label={t('common.close', 'Close')}>

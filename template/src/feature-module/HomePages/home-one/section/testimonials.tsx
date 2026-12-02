@@ -117,7 +117,7 @@ const Testimonials = () => {
             <div
                 style={{
                     position: 'absolute', inset: 0,
-                    backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/Mockups/009.jpg)`,
+                    backgroundImage: `url(${process.env.PUBLIC_URL}/assets/img/Mockups/009.webp)`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
                     opacity: 0.06,

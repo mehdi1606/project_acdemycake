@@ -40,3 +40,18 @@ export const getFileUrl = (path?: string | null): string | undefined => {
   const encoded = filePath.split('/').map(seg => encodeURIComponent(seg)).join('/');
   return `${API_BASE_URL}/files/${encoded}${query}`;
 };
+
+/**
+ * A lighter copy of an uploaded photo for where it is shown small (cards, avatars).
+ * The backend makes it once at that width and keeps it; other files are left as they are.
+ */
+export const sizedImage = (url: string | undefined | null, width: number): string | undefined => {
+  if (!url) return url ?? undefined;
+  if (!url.includes('/files/') || url.includes('?') || !/\.(jpe?g|png)$/i.test(url)) return url;
+  return `${url}?w=${width}`;
+};
+
+/** getFileUrl, then a lighter copy at this width (see sizedImage). */
+export const getImageUrl = (path: string | undefined | null, width: number): string | undefined =>
+  sizedImage(getFileUrl(path), width);
+

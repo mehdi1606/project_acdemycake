@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../../services/api/axios.config';
 import { BADGES } from '../../config/badges';
 import BadgeAvatar from '../../components/BadgeAvatar';
-import { getFileUrl } from '../../environment';
+import { getFileUrl, getImageUrl } from '../../environment';
 import { memberProfilePath } from '../../components/MemberLink';
 import './members-page.css';
 
@@ -102,7 +102,7 @@ const MembersPage: React.FC = () => {
               <li key={m.id}>
                 <Link to={memberProfilePath(m.id)} className="mbr-board__row">
                   <span className={`mbr-rank${i < 3 ? ` mbr-rank--${i + 1}` : ''}`}>{i + 1}</span>
-                  <BadgeAvatar avatarUrl={getFileUrl(m.avatarUrl) ?? undefined} name={m.fullName} badge={b} size="sm" />
+                  <BadgeAvatar avatarUrl={getImageUrl(m.avatarUrl, 256) ?? undefined} name={m.fullName} badge={b} size="sm" />
                   <span className="mbr-board__name" dir="auto">{m.fullName}</span>
                   <span className="mbr-board__metric">{metric(m)}</span>
                 </Link>
@@ -163,7 +163,7 @@ const MembersPage: React.FC = () => {
               const b = badgeOf(m);
               return (
                 <Link key={m.id} to={memberProfilePath(m.id)} className="mbr-card">
-                  <BadgeAvatar avatarUrl={getFileUrl(m.avatarUrl) ?? undefined} name={m.fullName} badge={b} size="lg" />
+                  <BadgeAvatar avatarUrl={getImageUrl(m.avatarUrl, 256) ?? undefined} name={m.fullName} badge={b} size="lg" />
                   <span className="mbr-card__name" dir="auto">{m.fullName}</span>
                   <span className="mbr-card__badge" style={{ color: b.color }}>{t(b.nameKey)}{!m.badgeEarned ? ` · ${t('member.inProgress', 'in progress')}` : ''}</span>
                   <span className="mbr-card__meta">

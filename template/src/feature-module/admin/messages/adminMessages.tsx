@@ -8,7 +8,7 @@ import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
 import LxEmptyState from '../../../components/LxEmptyState';
 import AvatarImage from '../../../components/AvatarImage';
 import MemberLink from '../../../components/MemberLink';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import { extractApiError } from '../../../services/api/error.utils';
 import adminMessageService, { AdminConversation, AdminMessage, AdminPerson } from '../../../services/api/adminMessage.service';
 import './adminMessages.css';
@@ -17,7 +17,7 @@ const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString(undefin
 
 const Person: React.FC<{ p: AdminPerson; size?: number }> = ({ p, size = 34 }) => (
   <MemberLink id={p.id} name={p.name} className="amx-person">
-    <AvatarImage src={p.avatarUrl ? getFileUrl(p.avatarUrl) ?? null : null} name={p.name} size={size} />
+    <AvatarImage src={p.avatarUrl ? getImageUrl(p.avatarUrl, 256) ?? null : null} name={p.name} size={size} />
     <span>{p.name}</span>
   </MemberLink>
 );

@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { all_routes } from '../../router/all_routes';
 import { instructorService, InstructorStudentInfo } from '../../../services/api/instructor.service';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import BadgeAvatar from '../../../components/BadgeAvatar';
 import { getBadgeFromRole } from '../../../config/badges';
 
@@ -202,7 +202,7 @@ const StudentList: React.FC = () => {
                       <div className="d-flex align-items-center">
                         <div className="flex-shrink-0 me-2">
                           <MemberBadgeAvatar
-                            avatarUrl={getFileUrl(student.avatarUrl) ?? undefined}
+                            avatarUrl={getImageUrl(student.avatarUrl, 256) ?? undefined}
                             name={student.fullName}
                             userId={student.id ? String(student.id) : undefined}
                             role="STUDENT"

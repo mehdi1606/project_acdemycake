@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.academy.security.FileUrlSigner;
+import com.academy.service.ImageResizer;
 
 import java.net.MalformedURLException;
 import java.net.URLDecoder;
@@ -50,9 +51,11 @@ public class FileController {
     );
 
     private final FileUrlSigner fileUrlSigner;
+    private final ImageResizer imageResizer;
 
-    public FileController(FileUrlSigner fileUrlSigner) {
+    public FileController(FileUrlSigner fileUrlSigner, ImageResizer imageResizer) {
         this.fileUrlSigner = fileUrlSigner;
+        this.imageResizer = imageResizer;
     }
 
     @GetMapping("/**")
@@ -92,6 +95,22 @@ public class FileController {
             Resource resource = new UrlResource(filePath.toUri());
             if (!resource.exists() || !resource.isReadable()) {
                 return ResponseEntity.notFound().build();
+            }
+
+            // ?w=640 on a public photo: a lighter copy at that width, made once and kept.
+            String w = request.getParameter("w");
+            if (w != null && !isProtected) {
+                Path small = imageResizer.sized(uploadPath, filePath, w);
+                if (small != null) {
+                    String type = small.toString().endsWith(".png") ? "image/png" : "image/jpeg";
+                    return ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(type))
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
+                        // uploads get a new name when they change, so the copy can be kept a month
+                        .header(HttpHeaders.CACHE_CONTROL, "public, max-age=2592000")
+                        .header("X-Content-Type-Options", "nosniff")
+                        .body(new UrlResource(small.toUri()));
+                }
             }
 
             // Determine content type from extension

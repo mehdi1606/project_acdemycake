@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { all_routes } from '../../../feature-module/router/all_routes';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { logout } from '../../redux/authSlice';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import AvatarImage from '../../../components/AvatarImage';
 import ChristmasLights from '../../../components/season/ChristmasLights';
 import { SantaHat } from '../../../components/season/ChristmasDecor';
@@ -110,7 +110,7 @@ const MobileHeader: React.FC = () => {
           </Link>
           {isAuthenticated && user ? (
             <Link to={dashboard} className="smh__btn smh__btn--me" aria-label={t('nav.dashboard')}>
-              <AvatarImage src={user.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null} name={user.fullName} bg="transparent" />
+              <AvatarImage src={user.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null} name={user.fullName} bg="transparent" />
             </Link>
           ) : (
             <Link to={all_routes.login} className="smh__btn" aria-label={t('nav.signIn')}>
@@ -134,7 +134,7 @@ const MobileHeader: React.FC = () => {
           {isAuthenticated && user ? (
             <Link to={dashboard} className="smd__me" tabIndex={open ? 0 : -1}>
               <span className="smd__avatar">
-                <AvatarImage src={user.avatarUrl ? (getFileUrl(user.avatarUrl) ?? user.avatarUrl) : null} name={user.fullName} bg="transparent" />
+                <AvatarImage src={user.avatarUrl ? (getImageUrl(user.avatarUrl, 256) ?? user.avatarUrl) : null} name={user.fullName} bg="transparent" />
               </span>
               <span>
                 <b>{user.fullName || t('common.student', 'Student')}</b>

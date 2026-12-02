@@ -12,7 +12,7 @@ import {
   fetchPaymentHistory,
   fetchStudentStats,
 } from '../../../core/redux/studentSlice';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import { hideOnError } from '../../../core/common/imageFallback';
 import BadgePopup from '../../../components/BadgePopup';
 import InvoiceDownloadButton from '../../../components/InvoiceDownloadButton';
@@ -86,7 +86,7 @@ const StudentDashboard = () => {
       {!isLoading && resume && (
         <Link to={`${all_routes.courseWatch}/${resume.courseSlug}`} className="lx-resume">
           <span className="lx-resume__cover">
-            {getFileUrl(resume.courseThumbnail) && <img src={getFileUrl(resume.courseThumbnail) as string} alt="" onError={hideOnError} />}
+            {getImageUrl(resume.courseThumbnail, 960) && <img src={getImageUrl(resume.courseThumbnail, 960) as string} alt="" onError={hideOnError} />}
           </span>
           <span className="lx-resume__body">
             <span className="lx-resume__kicker">{t('student.dashboard.continueKicker', 'Continue where you stopped')}</span>
@@ -160,8 +160,8 @@ const StudentDashboard = () => {
               <div className="lx-course-card">
                 <div className="course-img-wrap">
                   {/* No photo, or a broken one: the branded cover underneath shows instead. */}
-                  {getFileUrl(enr.courseThumbnail) && (
-                    <img src={getFileUrl(enr.courseThumbnail) as string} alt={enr.courseTitle} onError={hideOnError} />
+                  {getImageUrl(enr.courseThumbnail, 960) && (
+                    <img src={getImageUrl(enr.courseThumbnail, 960) as string} alt={enr.courseTitle} onError={hideOnError} />
                   )}
                   <div className="course-progress-bar">
                     <div className="bar-fill" style={{ width: `${enr.progressPercentage}%` }} />

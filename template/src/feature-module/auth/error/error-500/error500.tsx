@@ -47,7 +47,7 @@ const Error500 = () => {
             <div className="error-logo">
               <Link to={route.homeone}>
                  <ImageWithBasePath
-                  src="assets/img/logo.svg"
+                  src="assets/img/Logos/Logo Saralowe Academy-12.svg"
                   className="img-fluid"
                   alt="Logo"
                 />

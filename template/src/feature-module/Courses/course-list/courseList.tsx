@@ -10,7 +10,7 @@ import { getCourseKind } from '../../../components/CourseCard';
 import { courseService } from '../../../services/api/course.service';
 import { Course, CourseCategory, CourseLevel } from '../../../services/api/types';
 import { useAppSelector } from '../../../core/redux/hooks';
-import { getFileUrl } from '../../../environment';
+import { getFileUrl, getImageUrl } from '../../../environment';
 import SubscriptionGate from '../../common/SubscriptionGate';
 import BadgeAvatar from '../../../components/BadgeAvatar';
 import { getBadgeFromRole } from '../../../config/badges';
@@ -18,7 +18,7 @@ import { useLocalizedCourse } from '../../../hooks/useLocalizedCourse';
 import { getLocalizedCategory } from '../../../hooks/useLocalizedCategory';
 
 // ── Representative image for a category (its own image, else an on-brand cake) ──
-const CAKE_POOL = Array.from({ length: 15 }, (_, i) => `cake/${i + 1}.png`);
+const CAKE_POOL = Array.from({ length: 15 }, (_, i) => `cake/${i + 1}.webp`);
 const hashStr = (s: string) => {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
@@ -26,7 +26,7 @@ const hashStr = (s: string) => {
 };
 const categoryImage = (cat: CourseCategory): string =>
   cat.imageUrl
-    ? (getFileUrl(cat.imageUrl) ?? cat.imageUrl)
+    ? (getImageUrl(cat.imageUrl, 640) ?? cat.imageUrl)
     : `${process.env.PUBLIC_URL}/assets/img/${CAKE_POOL[hashStr(cat.slug || cat.id) % CAKE_POOL.length]}`;
 
 const SORT_OPTIONS = (t: (key: string, fallback: string) => string) => [
@@ -93,11 +93,11 @@ const CourseListCard: React.FC<CourseListCardProps> = ({
   }, []);
 
   const thumb  = course.thumbnailUrl
-    ? (getFileUrl(course.thumbnailUrl) ?? course.thumbnailUrl)
+    ? (getImageUrl(course.thumbnailUrl, 960) ?? course.thumbnailUrl)
     : `${process.env.PUBLIC_URL}/assets/img/course/course-01.jpg`;
 
   const avatar = course.instructor?.avatarUrl
-    ? (getFileUrl(course.instructor.avatarUrl) ?? course.instructor.avatarUrl)
+    ? (getImageUrl(course.instructor.avatarUrl, 256) ?? course.instructor.avatarUrl)
     : `${process.env.PUBLIC_URL}/assets/img/user/user-01.jpg`;
 
   // Same rules as the shared card: masterclass kinds get their own badge, price and CTA.
@@ -480,7 +480,7 @@ const CategoryLanding: React.FC<CategoryLandingProps> = ({ categories, loading, 
                     alt={getLocalizedCategory(cat, i18n.language).name}
                     loading="lazy"
                     decoding="async"
-                    onError={(e) => { (e.target as HTMLImageElement).src = `${process.env.PUBLIC_URL}/assets/img/cake/1.png`; }}
+                    onError={(e) => { (e.target as HTMLImageElement).src = `${process.env.PUBLIC_URL}/assets/img/cake/1.webp`; }}
                   />
                   <span className="sl-cat-card__overlay" />
                   <span className="sl-cat-card__corner" aria-hidden="true" />

@@ -9,7 +9,7 @@ import { BADGES } from '../../../../config/badges';
 import BadgeAvatar from '../../../../components/BadgeAvatar';
 import MemberBadgeAvatar from '../../../../components/MemberBadgeAvatar';
 import { memberProfilePath } from '../../../../components/MemberLink';
-import { getFileUrl } from '../../../../environment';
+import { getFileUrl, getImageUrl } from '../../../../environment';
 import { all_routes } from '../../../router/all_routes';
 import { useAppSelector } from '../../../../core/redux/hooks';
 
@@ -31,7 +31,7 @@ const FeedSidebar: React.FC = () => {
     <aside className="cf-side">
       {user && (
         <div className="cf-side__me">
-          <MemberBadgeAvatar avatarUrl={getFileUrl(user.avatarUrl) ?? undefined} name={user.fullName} userId={String(user.id)} role={user.role} size="md" />
+          <MemberBadgeAvatar avatarUrl={getImageUrl(user.avatarUrl, 256) ?? undefined} name={user.fullName} userId={String(user.id)} role={user.role} size="md" />
           <div>
             <strong>{user.fullName}</strong>
             <Link to={memberProfilePath(String(user.id))}>{t('member.viewMine', 'See my profile as others see it')}</Link>
@@ -51,7 +51,7 @@ const FeedSidebar: React.FC = () => {
               return (
                 <li key={m.id}>
                   <Link to={memberProfilePath(m.id)} className="cf-side__member">
-                    <BadgeAvatar avatarUrl={getFileUrl(m.avatarUrl) ?? undefined} name={m.fullName} badge={b} size="sm" />
+                    <BadgeAvatar avatarUrl={getImageUrl(m.avatarUrl, 256) ?? undefined} name={m.fullName} badge={b} size="sm" />
                     <span>
                       <strong dir="auto">{m.fullName}</strong>
                       <small style={{ color: b.color }}>{t(b.nameKey)}</small>

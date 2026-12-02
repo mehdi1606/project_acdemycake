@@ -8,7 +8,7 @@ import 'slick-carousel/slick/slick-theme.css';
 import { all_routes } from '../../../router/all_routes';
 import { courseService } from '../../../../services/api/course.service';
 import { CourseCategory } from '../../../../services/api/types';
-import { getFileUrl } from '../../../../environment';
+import { getFileUrl, getImageUrl } from '../../../../environment';
 import { Spin } from 'antd';
 import { getLocalizedCategory } from '../../../../hooks/useLocalizedCategory';
 
@@ -81,7 +81,7 @@ const Topcourses = () => {
   const route = all_routes;
 
   const getCategoryIcon = (category: CourseCategory) => {
-    const resolvedUrl = getFileUrl(category.imageUrl);
+    const resolvedUrl = getImageUrl(category.imageUrl, 640);
     if (resolvedUrl) return resolvedUrl;
     // Default category icons
     const defaultIcons = [
@@ -100,7 +100,7 @@ const Topcourses = () => {
   if (loading) {
     return (
       <section className="top-courses-sec">
-        <ImageWithBasePath className="top-courses-bg" src="./assets/img/bg/bg-20.png" alt="img" />
+        <ImageWithBasePath className="top-courses-bg" src="./assets/img/bg/bg-20.webp" alt="img" />
         <div className="container text-center py-5">
           <Spin size="large" />
           <p className="mt-3">{t('topCourses.loadingCategories', 'Loading categories...')}</p>
@@ -112,7 +112,7 @@ const Topcourses = () => {
   if (categories.length === 0) {
     return (
       <section className="top-courses-sec">
-        <ImageWithBasePath className="top-courses-bg" src="./assets/img/bg/bg-20.png" alt="img" />
+        <ImageWithBasePath className="top-courses-bg" src="./assets/img/bg/bg-20.webp" alt="img" />
         <div className="container">
           <div className="section-header text-center">
             <span className="fw-medium text-secondary text-decoration-underline mb-2 d-inline-block">
@@ -129,7 +129,7 @@ const Topcourses = () => {
   return (
     <>
       <section className="top-courses-sec">
-        <ImageWithBasePath className="top-courses-bg" src="./assets/img/bg/bg-20.png" alt="img" />
+        <ImageWithBasePath className="top-courses-bg" src="./assets/img/bg/bg-20.webp" alt="img" />
         <div className="container">
           <div className="section-header text-center">
             <span className="fw-medium text-secondary text-decoration-underline mb-2 d-inline-block">
