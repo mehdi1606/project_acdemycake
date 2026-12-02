@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../core/redux/hooks';
 
@@ -16,7 +16,23 @@ import { useAppSelector } from '../core/redux/hooks';
  *     no text selection, no copying, no dragging images out.
  */
 
+/**
+ * The member's watermark drawn light, for inside the video player: when a phone or browser shows
+ * the player full screen, only the player is on screen and the page watermark is left behind.
+ */
+export const PlayerWatermarkContext = createContext<string | undefined>(undefined);
+
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+
+const watermark = (who: string, color: string, nameOpacity: number, dayOpacity: number) => {
+  const day = new Date().toLocaleDateString('en-GB');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" viewBox="0 0 420 240">
+    <g transform="rotate(-24 210 120)" font-family="Montserrat, Arial, sans-serif" font-weight="700" text-anchor="middle">
+      <text x="210" y="112" font-size="15" fill="${color}" fill-opacity="${nameOpacity}">${esc(who)}</text>
+      <text x="210" y="134" font-size="11" fill="${color}" fill-opacity="${dayOpacity}">SARALÖWE · ${esc(day)}</text>
+    </g></svg>`;
+  return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+};
 
 const ContentShield: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t } = useTranslation();
@@ -24,16 +40,9 @@ const ContentShield: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const [covered, setCovered] = useState(false);
   const releaseTimer = useRef<number | undefined>(undefined);
 
-  const mark = useMemo(() => {
-    const who = [user?.fullName, user?.email].filter(Boolean).join(' · ') || 'SARALÖWE Academy';
-    const day = new Date().toLocaleDateString('en-GB');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" viewBox="0 0 420 240">
-      <g transform="rotate(-24 210 120)" font-family="Montserrat, Arial, sans-serif" font-weight="700" text-anchor="middle">
-        <text x="210" y="112" font-size="15" fill="#7a5563" fill-opacity="0.32">${esc(who)}</text>
-        <text x="210" y="134" font-size="11" fill="#7a5563" fill-opacity="0.26">SARALÖWE · ${esc(day)}</text>
-      </g></svg>`;
-    return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
-  }, [user?.fullName, user?.email]);
+  const who = [user?.fullName, user?.email].filter(Boolean).join(' · ') || 'SARALÖWE Academy';
+  const mark = useMemo(() => watermark(who, '#7a5563', 0.32, 0.26), [who]);
+  const playerMark = useMemo(() => watermark(who, '#ffffff', 0.2, 0.16), [who]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -116,7 +125,7 @@ const ContentShield: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           html.sl-shielded body::before { content: "${t('shield.print', 'This content is protected and cannot be printed.')}"; display: block; padding: 40px; font: 600 18px Montserrat, Arial, sans-serif; color: #3A0114; text-align: center; }
         }
       `}</style>
-      {children}
+      <PlayerWatermarkContext.Provider value={playerMark}>{children}</PlayerWatermarkContext.Provider>
       <div
         aria-hidden="true"
         style={{

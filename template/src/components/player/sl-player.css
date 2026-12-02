@@ -205,3 +205,17 @@
   .sl-player--xmas .video-js .vjs-play-progress,
   .sl-player--xmas .video-js::after { animation: none; }
 }
+
+/* The member's watermark inside the player: only needed full screen (the page has its own). */
+.sl-player-mark {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-repeat: repeat;
+  background-size: 420px 240px;
+}
+.video-js.vjs-fullscreen .sl-player-mark,
+.vjs-full-window .video-js .sl-player-mark { display: block; }
+
