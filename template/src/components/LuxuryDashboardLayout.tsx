@@ -9,6 +9,7 @@ import { fetchCurrentUser } from '../core/redux/authSlice';
 import { ChallengeDashboardCard } from './challenge/ChallengeBanners';
 import MessagingAnnouncement from './MessagingAnnouncement';
 import PushOptIn from './PushOptIn';
+import DashboardTabBar from './DashboardTabBar';
 
 const USER_REFRESH_INTERVAL = 2 * 60 * 1000; // 2 minutes
 
@@ -85,6 +86,9 @@ const LuxuryDashboardLayout: React.FC<LuxuryDashboardLayoutProps> = ({ children 
         {/* Page content */}
         <main className="luxury-main"><MessagingAnnouncement /><PushOptIn variant="banner" /><ChallengeDashboardCard />{children}</main>
       </div>
+
+      {/* Phones: the app-style bottom tab bar */}
+      <DashboardTabBar onMenu={handleSidebarToggle} menuOpen={mobileSidebarOpen} />
 
       {/* Floating WhatsApp community button */}
       <a

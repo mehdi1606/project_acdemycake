@@ -10,6 +10,10 @@ import i18n from '../../i18n/i18n';
 const emitGlobalError = (msg: string) => {
   window.dispatchEvent(new CustomEvent('app:api-error', { detail: { message: msg } }));
 };
+/** No answer at all: NetworkStatus checks whether the internet is gone (lion screen) or the server failed (toast). */
+const emitNetError = (msg: string) => {
+  window.dispatchEvent(new CustomEvent('sl:net-error', { detail: { message: msg } }));
+};
 
 // ─── Refresh mutex ─────────────────────────────────────────────────────────────
 // Prevents multiple simultaneous token-refresh calls when several requests
@@ -102,7 +106,7 @@ api.interceptors.response.use(
       // Auth forms handle their own 4xx errors inline; only broadcast unexpected failures.
       const status = error.response?.status;
       if (!status || status >= 500 || error.code === 'ECONNABORTED' || !error.response) {
-        emitGlobalError(extractApiError(error));
+        (error.response ? emitGlobalError : emitNetError)(extractApiError(error));
       }
       return Promise.reject(error);
     }

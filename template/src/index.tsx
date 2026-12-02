@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { i18nReady } from './i18n/i18n'; // ← must be imported before any component
 import "../src/style/css/iconsax.css";
 import PhoneNotifications from './components/PhoneNotifications';
+import NetworkStatus from './components/NetworkStatus';
 import ALLRoutes from './feature-module/router/router';
 import ErrorBoundary from './components/ErrorBoundary';
 import { BrowserRouter } from 'react-router-dom';
@@ -16,6 +17,7 @@ import "../node_modules/@fortawesome/fontawesome-free/css/fontawesome.min.css";
 import "../node_modules/@fortawesome/fontawesome-free/css/all.min.css";
 // Phones only (max-width 767.98px) — loaded last so it wins; desktop is untouched.
 import "./style/css/mobile-premium.css";
+import "./style/css/app-feel.css";
 import "../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js";
 import { App as AntdApp, notification } from 'antd';
 import PremiumPromoPopup from './feature-module/common/PremiumPromoPopup';
@@ -59,6 +61,7 @@ const renderApp = () => root.render(
           <ErrorBoundary>
             <PremiumPromoPopup />
             <PhoneNotifications />
+            <NetworkStatus />
             <ALLRoutes />
           </ErrorBoundary>
         </AntdApp>
@@ -66,6 +69,13 @@ const renderApp = () => root.render(
     </Provider>
   </React.StrictMode>
 );
+
+// The worker gives the app its "no connection" page and a fast start from cache (see public/sw.js).
+if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => { /* private mode, old browser */ });
+  });
+}
 
 /** Mobile chosen on a computer → the phone stage; otherwise the app itself. */
 const renderExperience = () => (isStage() ? root.render(<MobileStage />) : renderApp());

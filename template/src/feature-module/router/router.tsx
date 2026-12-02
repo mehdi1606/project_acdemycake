@@ -1,5 +1,5 @@
-import React, { Suspense } from "react";
-import { Route, Routes } from "react-router";
+import React, { Suspense, useEffect } from "react";
+import { Route, Routes, useLocation } from "react-router";
 import { authRoutes, publicRoutes } from "./router.link";
 import Feature from "../feature";
 import AuthFeature from "../authFeature";
@@ -21,6 +21,14 @@ const PageLoader: React.FC = () => (
 
 const ALLRoutes: React.FC = () => {
   const { i18n } = useTranslation();
+  const { pathname } = useLocation();
+
+  // Phones: a soft fade between pages, like an app (opacity only, so fixed bars never move).
+  useEffect(() => {
+    if (!document.documentElement.classList.contains('exp-mobile')) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    document.getElementById('root')?.animate?.([{ opacity: 0.3 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  }, [pathname]);
 
   return (
     <Suspense fallback={<PageLoader />}>

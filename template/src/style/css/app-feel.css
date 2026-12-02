@@ -1,0 +1,64 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   SARALÖWE on phones: feel like an app, not a web page.
+   Only for the mobile experience (html.exp-mobile), so the desktop site is unchanged.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+html.exp-mobile {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+html.exp-mobile body {
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-x: none;            /* no sideways rubber-band of the whole page */
+}
+
+/* Taps answer at once (no double-tap-zoom wait), no grey flash, no "open link" pop-up on long press */
+html.exp-mobile a,
+html.exp-mobile button,
+html.exp-mobile [role='button'],
+html.exp-mobile label,
+html.exp-mobile summary,
+html.exp-mobile .ant-select-selector {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+html.exp-mobile img { -webkit-touch-callout: none; -webkit-user-drag: none; }
+
+/* Pressed state, like native buttons: a quick dim while the finger is down */
+html.exp-mobile button:not(:disabled):active,
+html.exp-mobile .btn:active,
+html.exp-mobile [role='button']:active,
+html.exp-mobile a.lx-card:active,
+html.exp-mobile .smt__tab:active {
+  opacity: 0.72;
+  transition: opacity 0s;
+}
+html.exp-mobile button,
+html.exp-mobile .btn,
+html.exp-mobile [role='button'] { transition-property: opacity, background-color, color, border-color, box-shadow, transform; }
+
+/* Phones don't show scrollbars: keep side-scrolling rows clean, with momentum */
+html.exp-mobile *::-webkit-scrollbar { width: 0; height: 0; background: transparent; }
+html.exp-mobile * { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+
+/* iPhone zooms into any field under 16px: keep fields at 16px so the page never jumps */
+@supports (-webkit-touch-callout: none) {
+  html.exp-mobile input:not([type='checkbox']):not([type='radio']),
+  html.exp-mobile select,
+  html.exp-mobile textarea,
+  html.exp-mobile .ant-select-selection-search-input { font-size: 16px !important; }
+}
+
+/* Nothing wider than the screen */
+html.exp-mobile img,
+html.exp-mobile video,
+html.exp-mobile iframe { max-width: 100%; }
+
+/* The dashboard tab bar: the "Menu" tab is a button */
+.sl-dash-tabs .smt__tab { border: 0; background: none; font: inherit; font-size: 10.5px; cursor: pointer; padding: 0; }
+.sl-dash-tabs { z-index: 1046; }
+/* things that float above the bottom bar */
+body.sl-has-tabbar .lx-whatsapp-fab { bottom: calc(80px + env(safe-area-inset-bottom)) !important; width: 50px !important; height: 50px !important; }
+body.sl-has-tabbar .luxury-main { padding-bottom: 24px; }

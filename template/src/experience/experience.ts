@@ -52,7 +52,7 @@ export function applyExperience(mode: Experience): void {
   const shortSide = Math.min(s.width, s.height);
   const vp = document.querySelector('meta[name=viewport]');
   if (vp) {
-    vp.setAttribute('content', mode === 'desktop' && isTouch() && shortSide < 1024 ? 'width=1280' : 'width=device-width, initial-scale=1');
+    vp.setAttribute('content', mode === 'desktop' && isTouch() && shortSide < 1024 ? 'width=1280' : 'width=device-width, initial-scale=1, viewport-fit=cover');
   }
   if (mode === 'mobile' && !isTouch() && window.innerWidth > 820) el.classList.add('exp-stage');
 }

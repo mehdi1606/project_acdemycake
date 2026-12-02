@@ -4901,7 +4901,10 @@
   "mobileNav": {
     "classes": "Classes",
     "me": "My space",
-    "tabs": "Main sections"
+    "tabs": "Main sections",
+    "menu": "Menu",
+    "users": "Users",
+    "quizzes": "Quizzes"
   },
   "campaigns": {
     "update": "The winter update (all members)",
@@ -5325,5 +5328,13 @@
     "title": "Protected content",
     "body": "Our courses cannot be captured. Click here to continue watching.",
     "print": "This content is protected and cannot be printed."
+  },
+  "network": {
+    "title": "No internet connection",
+    "text": "Check your Wi-Fi or mobile data. We'll reconnect by ourselves as soon as it's back.",
+    "retry": "Try again",
+    "checking": "Checking…",
+    "backTitle": "You're back online",
+    "backText": "The lions are back together. Carry on where you left off."
   }
 }
