@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import VideoPlayer from '../../../components/VideoPlayer';
 import ChristmasLights from '../../../components/season/ChristmasLights';
 import PdfCanvasViewer from '../../../components/PdfCanvasViewer';
+import ContentShield from '../../../components/ContentShield';
 import AssignmentLockedNotice from '../../../components/AssignmentLockedNotice';
 import courseService from '../../../services/api/course.service';
 import quizService from '../../../services/api/quiz.service';
@@ -682,6 +683,7 @@ const CourseWatch: React.FC = () => {
 
   // ── Main layout ───────────────────────────────────────────────────────────
   return (
+    <ContentShield>
     <div className="sl-cw-root" style={{ display:'flex', height: isPhone ? undefined : '100vh', overflow:'hidden', background:IVORY, fontFamily:"'Inter','Segoe UI',sans-serif" }}>
 
       {/* ══════════ SIDEBAR ══════════ */}
@@ -997,16 +999,17 @@ const CourseWatch: React.FC = () => {
                     ? { padding: isPhone ? '12px 10px 16px' : '20px 24px', maxWidth:1200, margin:'0 auto', width:'100%' }
                     : { padding: isPhone ? '24px 18px' : '32px 48px', maxWidth:820 }}>
                     {lessonDetail?.textContent ? (
-                      isPhone && contentHasPdf(lessonDetail.textContent) ? (
-                        /* Phones can't show a PDF inside an iframe: draw its pages with pdf.js */
+                      contentHasPdf(lessonDetail.textContent) ? (
+                        /* PDFs are drawn page by page with pdf.js (no browser PDF reader: no save, no print) */
                         <div className="sl-cw-text-content" style={{ color:'rgba(255,255,255,0.85)', lineHeight:1.8, fontSize:15 }}>
                           {splitLessonHtml(lessonDetail.textContent).map((part, i) => part.pdfRaw ? (
+                            <div key={`pdf-${i}`} style={{ maxWidth: isPhone ? undefined : 920, margin: '0 auto' }}>
                             <PdfCanvasViewer
-                              key={`pdf-${i}`}
                               url={getFileUrl(part.pdfRaw) ?? part.pdfRaw}
                               title={selectedLesson.title}
                               fallback={<div dangerouslySetInnerHTML={{ __html: renderLessonHtml(`<div class="sl-pdf-embed" data-pdf-url="${part.pdfRaw}"></div>`) }} />}
                             />
+                            </div>
                           ) : (
                             <div key={`html-${i}`} dangerouslySetInnerHTML={{ __html: part.html ?? '' }} />
                           ))}
@@ -1461,23 +1464,12 @@ const CourseWatch: React.FC = () => {
                                           </div>
                                         )}
                                         {!pdfBlobLoading && !pdfBlobError && pdfBlobUrl && (
-                                          /* Blob URL is always same-origin — X-Frame-Options never applies.
-                                             #toolbar=0&navpanes=0 hides Chrome/Firefox download+print toolbar
-                                             on blob: URLs (safe because blob: is same-origin). */
-                                          <object
-                                            data={`${pdfBlobUrl}#toolbar=0&navpanes=0&scrollbar=1`}
-                                            type="application/pdf"
-                                            width="100%"
-                                            height="100%"
-                                            style={{ display:'block', border:'none', flex:1 }}
-                                            aria-label={res.name}
-                                          >
-                                            <iframe
-                                              title={res.name}
-                                              src={`${pdfBlobUrl}#toolbar=0&navpanes=0&scrollbar=1`}
-                                              style={{ width:'100%', height:'100%', border:'none', display:'block' }}
-                                            />
-                                          </object>
+                                          /* Drawn page by page with pdf.js: no browser PDF reader, so no save or print */
+                                          <div style={{ alignSelf:'stretch', flex:1, minHeight:0, overflowY:'auto', padding:'18px 0' }}>
+                                            <div style={{ maxWidth:920, margin:'0 auto', padding:'0 18px' }}>
+                                              <PdfCanvasViewer url={pdfBlobUrl} title={res.name} />
+                                            </div>
+                                          </div>
                                         )}
                                       </div>
                                     )}
@@ -1829,6 +1821,7 @@ const CourseWatch: React.FC = () => {
         </div>
       )}
     </div>
+    </ContentShield>
   );
 };
 

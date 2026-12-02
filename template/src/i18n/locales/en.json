@@ -5320,5 +5320,10 @@
     },
     "count_one": "{{count}} comment",
     "count_other": "{{count}} comments"
+  },
+  "shield": {
+    "title": "Protected content",
+    "body": "Our courses cannot be captured. Click here to continue watching.",
+    "print": "This content is protected and cannot be printed."
   }
 }

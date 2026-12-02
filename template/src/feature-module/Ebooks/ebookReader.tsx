@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { all_routes } from '../router/all_routes';
 import ebookService, { Ebook, EbookAccessError } from '../../services/api/ebook.service';
 import PdfPageViewer from './PdfPageViewer';
+import ContentShield from '../../components/ContentShield';
 
 const GOLD = '#C5912C';
 const DARK = '#1A0A10';
@@ -95,6 +96,7 @@ const EbookReader: React.FC = () => {
   };
 
   return (
+    <ContentShield>
     <div className="eb-reader" style={{ background: DARK, minHeight: '100vh', display: 'flex', flexDirection: 'column', paddingTop: HEADER_H }}>
       <style>{'@media print { .eb-reader { display: none !important } }'}</style>
 
@@ -198,6 +200,7 @@ const EbookReader: React.FC = () => {
         ) : null}
       </div>
     </div>
+    </ContentShield>
   );
 };
 
