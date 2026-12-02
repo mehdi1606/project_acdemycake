@@ -21,6 +21,13 @@
 		    var touch = coarse || navigator.maxTouchPoints > 1;
 		    d.setAttribute('data-exp-rec', touch && shortSide < 820 ? 'mobile' : 'desktop');
 		    var mode = embedded ? 'mobile' : (pref === 'desktop' || pref === 'mobile' ? pref : null);
+		    // Straight in, no question: people who scanned the QR poster (/install) and people opening
+		    // the app from their home screen. Phones keep the mobile experience from then on.
+		    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+		    if (!mode && (standalone || /^\/install\/?$/.test(location.pathname))) {
+		      mode = d.getAttribute('data-exp-rec');
+		      if (mode === 'mobile') { try { localStorage.setItem('sl_experience', 'mobile'); } catch (e) {} }
+		    }
 		    if (!mode) { d.className += ' exp-choose'; return; }
 		    d.className += ' exp-' + mode + (embedded ? ' exp-embedded' : '');
 		    if (mode === 'desktop' && touch && shortSide < 1024) {
