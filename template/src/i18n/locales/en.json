@@ -1504,7 +1504,22 @@
       "trueFalse": "True / False",
       "updateQuestion": "Update Question",
       "viewResults": "View Results",
-      "violated": "Violated"
+      "violated": "Violated",
+      "extra": {
+        "attemptsCol": "Attempts",
+        "usedOf": "{{used}} of {{allowed}} used",
+        "give": "Give another attempt",
+        "modalTitle": "Give {{name}} another attempt",
+        "explain": "They have used all their attempts. The new attempt is only for them, and they will get a notification.",
+        "howMany": "How many attempts?",
+        "reason": "Reason",
+        "reasonPlaceholder": "For example: the connection cut during the quiz",
+        "reasonNeeded": "Please write the reason (at least 5 characters).",
+        "confirm": "Give the attempt",
+        "done": "{{name}} can take the quiz again. They have been notified.",
+        "historyTitle": "Extra attempts given",
+        "by": "by {{name}}"
+      }
     },
     "students": {
       "title": "My Students",

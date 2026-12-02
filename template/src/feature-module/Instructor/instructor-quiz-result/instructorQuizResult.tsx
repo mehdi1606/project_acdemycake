@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
-import { Select } from 'antd';
+import { Select, Modal, InputNumber, Input, App } from 'antd';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { quizService } from '../../../services/api/quiz.service';
-import { Quiz, QuizAttempt } from '../../../services/api/types';
+import { Quiz, QuizAttempt, QuizExtraAttempt } from '../../../services/api/types';
 
 const InstructorQuizResult: React.FC = () => {
   const { t } = useTranslation();
@@ -18,6 +18,14 @@ const InstructorQuizResult: React.FC = () => {
   const [attempts, setAttempts] = useState<QuizAttempt[]>([]);
   const [loadingAttempts, setLoadingAttempts] = useState(false);
   const [totalAttempts, setTotalAttempts] = useState(0);
+  const { message } = App.useApp();
+  // Extra attempts for a student whose attempts are used up
+  const [extras, setExtras] = useState<QuizExtraAttempt[]>([]);
+  const [grantFor, setGrantFor] = useState<QuizAttempt | null>(null);
+  const [grantCount, setGrantCount] = useState(1);
+  const [grantReason, setGrantReason] = useState('');
+  const [granting, setGranting] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const fetchQuizzes = async () => {
@@ -50,6 +58,7 @@ const InstructorQuizResult: React.FC = () => {
         const response = await quizService.getQuizAttempts(selectedQuizId, 0, 50);
         setAttempts(response.content || []);
         setTotalAttempts(response.totalElements || 0);
+        quizService.listExtraAttempts(selectedQuizId).then(setExtras).catch(() => setExtras([]));
       } catch {
         setAttempts([]);
         setTotalAttempts(0);
@@ -58,7 +67,32 @@ const InstructorQuizResult: React.FC = () => {
       }
     };
     fetchAttempts();
-  }, [selectedQuizId, quizzes]);
+  }, [selectedQuizId, quizzes, reloadKey]);
+
+  // The newest row of each student carries their attempt count and the "give another attempt" button.
+  const newestRowOf = new Set<string>();
+  const seenStudents = new Set<string>();
+  attempts.forEach((a) => {
+    const key = a.studentId || a.studentEmail || a.id;
+    if (!seenStudents.has(key)) { seenStudents.add(key); newestRowOf.add(a.id); }
+  });
+
+  const openGrant = (a: QuizAttempt) => { setGrantFor(a); setGrantCount(1); setGrantReason(''); };
+  const submitGrant = async () => {
+    if (!grantFor?.studentId || !selectedQuizId) return;
+    if (grantReason.trim().length < 5) { message.warning(t('instructor.quiz.extra.reasonNeeded', 'Please write the reason (at least 5 characters).')); return; }
+    setGranting(true);
+    try {
+      await quizService.grantExtraAttempts(selectedQuizId, grantFor.studentId, grantCount, grantReason.trim());
+      message.success(t('instructor.quiz.extra.done', '{{name}} can take the quiz again. They have been notified.', { name: grantFor.studentName ?? '' }));
+      setGrantFor(null);
+      setReloadKey((k) => k + 1);
+    } catch (e: any) {
+      message.error(e?.response?.data?.message || e?.message || t('common.error', 'Something went wrong'));
+    } finally {
+      setGranting(false);
+    }
+  };
 
   const avgScore = attempts.length > 0
     ? Math.round(attempts.reduce((sum, a) => sum + (a.percentage || 0), 0) / attempts.length)
@@ -218,6 +252,7 @@ const InstructorQuizResult: React.FC = () => {
                         <th>{t('instructor.quiz.percentage', 'Percentage')}</th>
                         <th>{t('common.result', 'Result')}</th>
                         <th>{t('instructor.quiz.submittedAt', 'Submitted At')}</th>
+                        <th>{t('instructor.quiz.extra.attemptsCol', 'Attempts')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -270,6 +305,21 @@ const InstructorQuizResult: React.FC = () => {
                               ? new Date((attempt.submittedAt ?? attempt.completedAt)!).toLocaleString()
                               : '—'}
                           </td>
+                          <td>
+                            {newestRowOf.has(attempt.id) && attempt.allowedAttempts != null && (
+                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+                                <span style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                                  {t('instructor.quiz.extra.usedOf', '{{used}} of {{allowed}} used', { used: attempt.usedAttempts ?? 0, allowed: attempt.allowedAttempts })}
+                                </span>
+                                {(attempt.usedAttempts ?? 0) >= attempt.allowedAttempts && attempt.studentId && (
+                                  <button type="button" onClick={() => openGrant(attempt)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 999, border: '1px solid rgba(101, 28, 50, 0.3)', background: '#fff', color: '#651C32', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                                    <i className="isax isax-refresh" />
+                                    {t('instructor.quiz.extra.give', 'Give another attempt')}
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -278,8 +328,61 @@ const InstructorQuizResult: React.FC = () => {
               )}
             </div>
           </div>
+
+          {/* Extra attempts already given, with the reasons */}
+          {extras.length > 0 && (
+            <div className="lx-card" style={{ marginTop: 20 }}>
+              <div className="lx-card-header">
+                <h6 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--lx-text)' }}>{t('instructor.quiz.extra.historyTitle', 'Extra attempts given')}</h6>
+              </div>
+              <div className="lx-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {extras.map((e) => (
+                  <div key={e.id} style={{ padding: '10px 12px', borderRadius: 10, background: 'rgba(101, 28, 50, 0.04)', border: '1px solid rgba(101, 28, 50, 0.08)' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'baseline', fontSize: 13 }}>
+                      <b>{e.studentName}</b>
+                      <span className="lx-badge badge-warning" dir="ltr">+{e.attempts}</span>
+                      <span style={{ color: 'var(--lx-text-muted)', fontSize: 12 }}>
+                        {e.grantedBy ? t('instructor.quiz.extra.by', 'by {{name}}', { name: e.grantedBy }) + ' · ' : ''}{new Date(e.createdAt).toLocaleString()}
+                      </span>
+                    </div>
+                    <p dir="auto" style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--lx-text-mid)', whiteSpace: 'pre-wrap' }}>{e.reason}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
+
+      <Modal
+        open={!!grantFor}
+        title={t('instructor.quiz.extra.modalTitle', 'Give {{name}} another attempt', { name: grantFor?.studentName ?? '' })}
+        onCancel={() => setGrantFor(null)}
+        onOk={submitGrant}
+        okText={t('instructor.quiz.extra.confirm', 'Give the attempt')}
+        cancelText={t('common.cancel', 'Cancel')}
+        confirmLoading={granting}
+        okButtonProps={{ disabled: grantReason.trim().length < 5 }}
+        destroyOnClose
+      >
+        <p style={{ fontSize: 13, color: 'var(--lx-text-muted)', marginTop: 0 }}>
+          {t('instructor.quiz.extra.explain', 'They have used all their attempts. The new attempt is only for them, and they will get a notification.')}
+        </p>
+        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>{t('instructor.quiz.extra.howMany', 'How many attempts?')}</label>
+        <InputNumber min={1} max={5} value={grantCount} onChange={(v) => setGrantCount(Math.min(5, Math.max(1, Number(v) || 1)))} style={{ marginBottom: 14 }} />
+        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
+          {t('instructor.quiz.extra.reason', 'Reason')} <span style={{ color: '#651C32' }}>*</span>
+        </label>
+        <Input.TextArea
+          rows={3}
+          maxLength={500}
+          showCount
+          dir="auto"
+          value={grantReason}
+          onChange={(e) => setGrantReason(e.target.value)}
+          placeholder={t('instructor.quiz.extra.reasonPlaceholder', 'For example: the connection cut during the quiz')}
+        />
+      </Modal>
 
       {/* Placeholder */}
       {!selectedQuiz && !loadingQuizzes && quizzes.length > 0 && (

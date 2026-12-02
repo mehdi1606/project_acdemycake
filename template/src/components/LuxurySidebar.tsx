@@ -134,6 +134,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
         { title: t('sidebar.manageUsers', 'Manage Users'),        icon: 'isax isax-people',    route: all_routes.adminUsers },
         { title: t('sidebar.manageCourses', 'Manage Courses'),    icon: 'isax isax-book',      route: all_routes.adminCourses },
         { title: t('sidebar.pendingApprovals', 'Pending Approvals'), icon: 'isax isax-clock', route: all_routes.adminPendingCourses },
+        { title: t('sidebar.quizResults', 'Quiz Results'),       icon: 'isax isax-medal-star', route: all_routes.instructorQuizResult },
         { title: t('sidebar.categories', 'Categories'),           icon: 'isax isax-folder-2',  route: all_routes.adminCategories },
       ],
     },

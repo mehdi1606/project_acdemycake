@@ -746,6 +746,19 @@ export interface QuizAttempt {
   completedAt?: string;
   timeSpent?: number; // in seconds
   attemptNumber?: number;
+  /** Results page: attempts this student may use (quiz limit + extra given) and has used */
+  allowedAttempts?: number;
+  usedAttempts?: number;
+}
+
+export interface QuizExtraAttempt {
+  id: string;
+  studentId: string;
+  studentName: string;
+  attempts: number;
+  reason: string;
+  grantedBy?: string | null;
+  createdAt: string;
 }
 
 export interface QuizAnswer {

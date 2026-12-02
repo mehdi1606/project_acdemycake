@@ -18,6 +18,8 @@ import com.academy.repository.CourseEnrollmentRepository;
 import com.academy.repository.CourseRepository;
 import com.academy.repository.LessonProgressRepository;
 import com.academy.repository.QuizAttemptRepository;
+import com.academy.repository.QuizExtraAttemptRepository;
+import com.academy.service.QuizExtraAttemptService;
 import com.academy.repository.QuizRepository;
 import com.academy.security.UserPrincipal;
 import com.academy.service.EnrollmentService;
@@ -52,6 +54,7 @@ public class QuizServiceImpl implements QuizService {
     private final LessonProgressRepository lessonProgressRepository;
     private final EnrollmentService enrollmentService;
     private final UserService userService;
+    private final QuizExtraAttemptRepository quizExtraAttemptRepository;
 
     // ── Instructor ────────────────────────────────────────────────────────────
 
@@ -59,7 +62,9 @@ public class QuizServiceImpl implements QuizService {
     public PageResponse<QuizResponse> getMyQuizzes(int page, int size) {
         User instructor = getCurrentUser();
         PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<Quiz> quizzes = quizRepository.findByInstructor(instructor, pageRequest);
+        Page<Quiz> quizzes = instructor.getRole() == UserRole.ADMIN
+                ? quizRepository.findAll(pageRequest)          // admins see every quiz
+                : quizRepository.findByInstructor(instructor, pageRequest);
         return PageResponse.from(quizzes, QuizResponse::fromEntitySummary);
     }
 
@@ -208,15 +213,26 @@ public class QuizServiceImpl implements QuizService {
     public PageResponse<Object> getQuizAttempts(UUID quizId, int page, int size) {
         User instructor = getCurrentUser();
         Quiz quiz = findQuizById(quizId);
-        if (!quiz.getInstructor().getId().equals(instructor.getId())) {
+        if (!QuizExtraAttemptService.canManage(instructor, quiz)) {
             throw new ForbiddenException("You don't have access to this quiz");
         }
         PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<QuizAttempt> attempts = quizAttemptRepository.findByQuiz(quiz, pageRequest);
-        
+        int base = QuizExtraAttemptService.baseAttempts(quiz);
+        Map<UUID, Integer> allowedByStudent = new HashMap<>();
+        Map<UUID, Long> usedByStudent = new HashMap<>();
+
         return PageResponse.from(attempts, a -> {
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("id", a.getId());
+            if (a.getStudent() != null) {
+                User s = a.getStudent();
+                map.put("studentId", s.getId());
+                map.put("allowedAttempts", allowedByStudent.computeIfAbsent(s.getId(),
+                        k -> base + quizExtraAttemptRepository.sumAttempts(quiz, s)));
+                map.put("usedAttempts", usedByStudent.computeIfAbsent(s.getId(),
+                        k -> quizAttemptRepository.countByQuizAndStudentAndStatus(quiz, s, AttemptStatus.SUBMITTED)));
+            }
             map.put("studentName", a.getStudent() != null ? a.getStudent().getFullName() : "Unknown");
             map.put("studentEmail", a.getStudent() != null ? a.getStudent().getEmail() : "Unknown");
             map.put("status", a.getStatus().name());
@@ -304,8 +320,9 @@ public class QuizServiceImpl implements QuizService {
         if (quiz.getStatus() != QuizStatus.PUBLISHED) {
             throw new BadRequestException("This quiz is not available");
         }
-        requireCourseAccess(getCurrentUser(), quiz);
-        return QuizResponse.fromEntityForStudent(quiz);
+        User student = getCurrentUser();
+        requireCourseAccess(student, quiz);
+        return withStudentLimit(QuizResponse.fromEntityForStudent(quiz), quiz, student);
     }
 
     /** A quiz belongs to a course: only people with access to that course may take it. */
@@ -351,11 +368,14 @@ public class QuizServiceImpl implements QuizService {
 
         // Only submitted attempts count towards the limit.
         long attemptCount = quizAttemptRepository.countByQuizAndStudentAndStatus(quiz, student, AttemptStatus.SUBMITTED);
-        if (!Boolean.TRUE.equals(quiz.getAllowRetake()) && attemptCount > 0) {
-            throw new BadRequestException("You have already attempted this quiz and retakes are not allowed");
-        }
-        if (Boolean.TRUE.equals(quiz.getAllowRetake()) && attemptCount >= quiz.getMaxAttempts()) {
-            throw new BadRequestException("You have reached the maximum number of attempts (" + quiz.getMaxAttempts() + ")");
+        // The quiz's own limit, plus any extra attempts an instructor or admin gave this student.
+        int extra = quizExtraAttemptRepository.sumAttempts(quiz, student);
+        int allowed = QuizExtraAttemptService.baseAttempts(quiz) + extra;
+        if (attemptCount >= allowed) {
+            if (!Boolean.TRUE.equals(quiz.getAllowRetake()) && extra == 0) {
+                throw new BadRequestException("You have already attempted this quiz and retakes are not allowed");
+            }
+            throw new BadRequestException("You have reached the maximum number of attempts (" + allowed + ")");
         }
 
         // ── Prerequisite check: if quiz is linked to a lesson, verify all
@@ -568,8 +588,18 @@ public class QuizServiceImpl implements QuizService {
     public Optional<QuizResponse> getQuizByLessonId(UUID lessonId, boolean forStudent) {
         return quizRepository.findByLessonId(lessonId)
                 .map(quiz -> forStudent
-                        ? QuizResponse.fromEntitySummary(quiz)
+                        ? withStudentLimit(QuizResponse.fromEntitySummary(quiz), quiz, getCurrentUser())
                         : QuizResponse.fromEntitySummary(quiz));
+    }
+
+    /** A student sees their own limit: the quiz's attempts plus any extra ones they were given. */
+    private QuizResponse withStudentLimit(QuizResponse r, Quiz quiz, User student) {
+        int extra = quizExtraAttemptRepository.sumAttempts(quiz, student);
+        if (extra > 0) {
+            r.setAllowRetake(true);
+            r.setMaxAttempts(QuizExtraAttemptService.baseAttempts(quiz) + extra);
+        }
+        return r;
     }
 
     // ── Student: my attempts ─────────────────────────────────────────────────

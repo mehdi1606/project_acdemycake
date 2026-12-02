@@ -1,5 +1,6 @@
 import api from './axios.config';
 import {
+  QuizExtraAttempt,
   Quiz,
   QuizAttempt,
   QuizResult,
@@ -71,6 +72,18 @@ class QuizService {
       `/instructor/quizzes/${quizId}/attempts`,
       { params: { page, size } }
     );
+    return response.data;
+  }
+
+  // Extra attempts for one student after theirs are used up (instructor of the quiz, or admin)
+  async listExtraAttempts(quizId: string): Promise<QuizExtraAttempt[]> {
+    const response = await api.get<QuizExtraAttempt[]>(`/instructor/quizzes/${quizId}/extra-attempts`);
+    return response.data || [];
+  }
+
+  async grantExtraAttempts(quizId: string, studentId: string, attempts: number, reason: string) {
+    const response = await api.post<{ used: number; allowed: number; remaining: number }>(
+      `/instructor/quizzes/${quizId}/extra-attempts`, { studentId, attempts, reason });
     return response.data;
   }
 
