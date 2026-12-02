@@ -45,6 +45,23 @@ window.addEventListener('beforeinstallprompt', (e) => {
   window.dispatchEvent(new Event('sl:install-ready'));
 });
 
+// Browser translation (Chrome "Translate to French", Edge, Safari) swaps the page's text nodes for
+// its own. When React later removes or moves one of them it no longer finds it and the whole page
+// crashes ("Une erreur s'est produite" at the last quiz question). Make those two DOM calls forgiving.
+// Known React issue: github.com/facebook/react/issues/11538
+if (typeof Node === 'function' && Node.prototype) {
+  const origRemove = Node.prototype.removeChild;
+  Node.prototype.removeChild = function <T extends Node>(this: Node, child: T): T {
+    if (child.parentNode !== this) return child; // the translator already took it out
+    return origRemove.call(this, child) as T;
+  };
+  const origInsert = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function <T extends Node>(this: Node, node: T, ref: Node | null): T {
+    if (ref && ref.parentNode !== this) return origInsert.call(this, node, null) as T;
+    return origInsert.call(this, node, ref) as T;
+  };
+}
+
 // One art-directed look: forget any old light/dark choice.
 try { localStorage.removeItem('dataTheme'); } catch { /* ignore */ }
 document.documentElement.classList.remove('dark-mode');
