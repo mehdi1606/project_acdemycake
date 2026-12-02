@@ -252,6 +252,31 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     @Async
+    public void sendCaptureWarning(User user, int number, int banAt, String reason) {
+        int left = Math.max(0, banAt - number);
+        String next = left > 0
+                ? "After " + left + (left == 1 ? " more warning" : " more warnings") + ", your account will be banned and you will lose access to your courses."
+                : "This is your last warning: your account can now be banned, and you would lose access to your courses.";
+        String nextAr = left > 0
+                ? "بعد " + (left == 1 ? "إنذار واحد آخر" : left + " إنذارات أخرى") + " سيُحظر حسابكم وتفقدون الوصول إلى دروسكم."
+                : "هذا آخر إنذار لكم: يمكن الآن حظر حسابكم وستفقدون الوصول إلى دروسكم.";
+        EmailContent c = EmailContent.of("Warning " + number + " of " + banAt + ": capturing our courses is not allowed")
+                .preheader("A screenshot or recording of our content was recorded from your account.")
+                .eyebrow("Yellow card " + number + " / " + banAt)
+                .title("Capturing our courses is not allowed")
+                .to(user.getFullName())
+                .paragraph("A screenshot or recording of our protected content (lessons, recipes, ebooks) was recorded from your account. Our courses are for your own learning and cannot be captured or shared.")
+                .paragraph("<strong>" + esc(next) + "</strong>");
+        if (reason != null && !reason.isBlank()) c.notice("<strong>Details:</strong> " + esc(reason));
+        send(user.getEmail(), c
+                .after("<div dir=\"rtl\" style=\"text-align:right\"><strong>إنذار " + number + " من " + banAt + ": تصوير دروسنا ممنوع.</strong><br>"
+                        + "سجّلنا لقطة شاشة أو تسجيلاً لمحتوانا المحمي (الدروس، الوصفات، الكتب) من حسابكم. دروسنا لتعلّمكم الشخصي فقط ولا يجوز تصويرها أو مشاركتها.<br>"
+                        + "<strong>" + esc(nextAr) + "</strong></div>")
+                .cta("Read the rules", url("/terms-conditions")));
+    }
+
+    @Override
+    @Async
     public void sendCourseReviewResult(User instructor, String courseTitle, String courseSlug, boolean approved, String reason) {
         if (approved) {
             send(instructor.getEmail(), EmailContent.of("Your course is live: " + courseTitle)

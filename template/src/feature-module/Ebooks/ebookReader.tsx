@@ -96,7 +96,7 @@ const EbookReader: React.FC = () => {
   };
 
   return (
-    <ContentShield>
+    <ContentShield ebookId={ebook?.id}>
     <div className="eb-reader" style={{ background: DARK, minHeight: '100vh', display: 'flex', flexDirection: 'column', paddingTop: HEADER_H }}>
       <style>{'@media print { .eb-reader { display: none !important } }'}</style>
 

@@ -126,7 +126,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       hardenNativeVideoElement(containerRef.current);
 
       // The member's watermark inside the player, shown when it goes full screen.
-      const host: HTMLElement | undefined = player.el?.();
+      const host = player.el?.() as HTMLElement | undefined;
       if (host) {
         const markEl = document.createElement('div');
         markEl.className = 'sl-player-mark';

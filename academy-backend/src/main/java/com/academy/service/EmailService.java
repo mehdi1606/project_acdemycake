@@ -52,4 +52,7 @@ public interface EmailService {
 
     /** Tells an instructor whether the admin published or sent back their course (with the reason). */
     void sendCourseReviewResult(User instructor, String courseTitle, String courseSlug, boolean approved, String reason);
+
+    /** A yellow card for capturing protected content: card {@code number} of {@code banAt}. */
+    void sendCaptureWarning(User user, int number, int banAt, String reason);
 }

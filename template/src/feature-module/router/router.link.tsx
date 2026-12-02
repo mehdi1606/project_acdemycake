@@ -82,6 +82,7 @@ const AdminPendingCourses           = lazy(() => import("../admin/courses/adminP
 const AdminCategories               = lazy(() => import("../admin/categories/adminCategories"));
 const AdminTransactions             = lazy(() => import("../admin/transactions/adminTransactions"));
 const AdminInvoices                 = lazy(() => import("../admin/invoices/adminInvoices"));
+const AdminCaptures                 = lazy(() => import("../admin/captures/adminCaptures"));
 const AdminTickets                  = lazy(() => import("../admin/tickets/adminTickets"));
 const AdminMessages                 = lazy(() => import("../admin/messages/adminMessages"));
 const AdminInstagram                = lazy(() => import("../admin/instagram/adminInstagram"));
@@ -581,6 +582,11 @@ export const publicRoutes = [
   {
     path: routes.adminMessages,
     element: <RoleGuard allowedRoles={['ADMIN']}><AdminMessages /></RoleGuard>,
+    route: Route,
+  },
+  {
+    path: routes.adminCaptures,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminCaptures /></RoleGuard>,
     route: Route,
   },
   {

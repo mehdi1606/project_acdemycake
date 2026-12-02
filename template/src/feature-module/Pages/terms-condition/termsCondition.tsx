@@ -33,6 +33,16 @@ const alertBox: React.CSSProperties = {
 };
 
 /* ─── Section data ───────────────────────────────────────────── */
+/** Screenshot attempts are recorded; 3 yellow cards can lead to a ban (shown in the member's language). */
+const CaptureRule: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <p style={{ fontSize: 13, color: BURG_D, margin: '10px 0 0', lineHeight: 1.6 }}>
+      {t('privacyTerms.captureRule', 'Screenshot attempts on protected pages are recorded, and the content carries your name and email. Each capture can earn a yellow card (warning by notification and email); after 3 yellow cards the account can be banned.')}
+    </p>
+  );
+};
+
 const sections = [
   {
     num: '01',
@@ -180,11 +190,12 @@ const sections = [
             <div>
               <p style={{ fontWeight: 800, color: BURG_D, fontSize: 14, marginBottom: 8 }}>Strictly prohibited:</p>
               <ul style={{ ...listStyle, marginBottom: 10 }}>
-                {['Sharing content outside the platform', 'Recording or downloading courses', 'Reselling or teaching the content without permission'].map((item, i) => (
+                {['Sharing content outside the platform', 'Recording or downloading courses', 'Taking screenshots or screen recordings of lessons, recipes or ebooks', 'Reselling or teaching the content without permission'].map((item, i) => (
                   <li key={i} style={listItem}><span style={{ ...dot, background: BURG_D }} />{item}</li>
                 ))}
               </ul>
               <p style={{ fontSize: 13, color: BURG_D, fontWeight: 600, margin: 0 }}>Any violation may lead to immediate account suspension and legal action.</p>
+              <CaptureRule />
             </div>
           </div>
         </div>

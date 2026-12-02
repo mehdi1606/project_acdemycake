@@ -683,7 +683,7 @@ const CourseWatch: React.FC = () => {
 
   // ── Main layout ───────────────────────────────────────────────────────────
   return (
-    <ContentShield>
+    <ContentShield lessonId={lessonDetail?.id}>
     <div className="sl-cw-root" style={{ display:'flex', height: isPhone ? undefined : '100vh', overflow:'hidden', background:IVORY, fontFamily:"'Inter','Segoe UI',sans-serif" }}>
 
       {/* ══════════ SIDEBAR ══════════ */}

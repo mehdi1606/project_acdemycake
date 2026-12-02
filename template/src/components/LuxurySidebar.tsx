@@ -154,6 +154,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       items: [
         { title: t('sidebar.supportTickets', 'Support Tickets'), icon: 'isax isax-ticket',          route: all_routes.adminTickets },
         { title: t('sidebar.memberMessages', 'Member messages'),  icon: 'isax isax-messages-3',     route: all_routes.adminMessages },
+        { title: t('sidebar.captures', 'Screenshot attempts'),    icon: 'isax isax-camera',         route: all_routes.adminCaptures },
         { title: t('sidebar.updates', 'Updates & notifications'), icon: 'isax isax-notification-bing', route: all_routes.adminUpdates },
         { title: t('sidebar.instagram', 'Instagram'),             icon: 'isax isax-instagram',      route: all_routes.adminInstagram },
         { title: t('sidebar.challengeAdmin', 'Cake Challenge'),   icon: 'isax isax-cake',             route: all_routes.adminChallenge },

@@ -1,6 +1,7 @@
 import React, { createContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../core/redux/hooks';
+import { captureService, CaptureKind } from '../services/api/capture.service';
 
 /**
  * ContentShield — protects paid content (course lessons, PDFs, ebooks) from being captured.
@@ -12,7 +13,9 @@ import { useAppSelector } from '../core/redux/hooks';
  *  2. A cover that hides the page while a screenshot shortcut is being pressed
  *     (Print Screen, Windows + Shift + S, Cmd + Shift + 3/4/5), when the window loses
  *     focus (snipping tools, other apps) and when the tab is hidden (app switcher).
- *  3. No printing (also hidden in print preview), no "save page", no right-click,
+ *  3. Each screenshot shortcut is recorded for the admin (who can give a yellow card), and the
+ *     member is told so. Phones never tell a website about screenshots: there the watermark works.
+ *  4. No printing (also hidden in print preview), no "save page", no right-click,
  *     no text selection, no copying, no dragging images out.
  */
 
@@ -34,11 +37,21 @@ const watermark = (who: string, color: string, nameOpacity: number, dayOpacity: 
   return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
 };
 
-const ContentShield: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+interface ShieldProps {
+  children: React.ReactNode;
+  /** What is on screen, so the admin sees which lesson or ebook was captured. */
+  lessonId?: string;
+  ebookId?: string;
+}
+
+const ContentShield: React.FC<ShieldProps> = ({ children, lessonId, ebookId }) => {
   const { t } = useTranslation();
   const { user } = useAppSelector(s => s.auth);
   const [covered, setCovered] = useState(false);
+  const [recorded, setRecorded] = useState(false);
   const releaseTimer = useRef<number | undefined>(undefined);
+  const where = useRef<{ lessonId?: string; ebookId?: string }>({});
+  where.current = { lessonId, ebookId };
 
   const who = [user?.fullName, user?.email].filter(Boolean).join(' · ') || 'SARALÖWE Academy';
   const mark = useMemo(() => watermark(who, '#7a5563', 0.32, 0.26), [who]);
@@ -49,11 +62,24 @@ const ContentShield: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     html.classList.add('sl-shielded');
 
     const cover = () => { window.clearTimeout(releaseTimer.current); setCovered(true); };
-    const release = (delay = 400) => {
+    let lastReport = 0;
+    const report = (kind: CaptureKind) => {
+      cover();
+      setRecorded(true);
+      const now = Date.now();
+      if (now - lastReport < 5000) return; // one key press fires several events
+      lastReport = now;
+      captureService.report(kind, where.current);
+    };
+    const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    const release = (asked = 400) => {
+      // Leave the "recorded" message up long enough to be read.
+      const delay = Date.now() - lastReport < 4000 ? Math.max(asked, 4000) : asked;
       window.clearTimeout(releaseTimer.current);
       releaseTimer.current = window.setTimeout(() => {
         if (document.hidden || !document.hasFocus()) return;
         setCovered(false);
+        setRecorded(false);
       }, delay);
     };
     // Clicking into an embedded frame (Google Docs) also "blurs" the page: that is not a capture.
@@ -66,16 +92,23 @@ const ContentShield: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
     const onKeyDown = (e: KeyboardEvent) => {
       const k = e.key;
-      if (k === 'PrintScreen') { cover(); return; }
+      if (k === 'PrintScreen') { report('PRINT_SCREEN'); return; }
       // Windows key / Cmd held together with Shift = the screenshot shortcuts (Win+Shift+S, Cmd+Shift+3/4/5).
-      if (e.metaKey && e.shiftKey) cover();
+      if (e.metaKey && e.shiftKey) {
+        if (!isMac) report('WIN_SHIFT_S');
+        else if (e.code === 'Digit3') report('MAC_SHIFT_3');
+        else if (e.code === 'Digit4') report('MAC_SHIFT_4');
+        else if (e.code === 'Digit5') report('MAC_SHIFT_5');
+        else cover();
+      }
       const low = k.toLowerCase();
       if ((e.ctrlKey || e.metaKey) && (low === 'p' || low === 's' || low === 'u')) { e.preventDefault(); e.stopPropagation(); }
     };
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.key === 'PrintScreen') {
+        report('PRINT_SCREEN');
         // The screenshot is already on the clipboard: replace it.
-        try { navigator.clipboard?.writeText(' '); } catch { /* not allowed */ }
+        try { navigator.clipboard?.writeText(' ').catch(() => { /* not allowed */ }); } catch { /* not allowed */ }
         release(1500);
         return;
       }
@@ -141,13 +174,18 @@ const ContentShield: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
             gap: 12, padding: 24, textAlign: 'center', color: '#F4D9A0',
           }}
-          onClick={() => { if (document.hasFocus()) setCovered(false); }}
+          onClick={() => { if (document.hasFocus()) { setCovered(false); setRecorded(false); } }}
         >
           <i className="fa-solid fa-shield-halved" style={{ fontSize: 40 }} />
           <b style={{ fontSize: 18 }}>{t('shield.title', 'Protected content')}</b>
           <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', maxWidth: 420 }}>
             {t('shield.body', 'Our courses cannot be captured. Click here to continue watching.')}
           </span>
+          {recorded && (
+            <span style={{ fontSize: 13, color: '#F4D9A0', maxWidth: 440, marginTop: 4, padding: '10px 14px', border: '1px solid rgba(244,217,160,0.35)', borderRadius: 10 }}>
+              {t('shield.recorded', 'This screenshot attempt was recorded on your account. Capturing our courses can earn a warning, and after 3 warnings the account is banned.')}
+            </span>
+          )}
         </div>
       )}
     </>

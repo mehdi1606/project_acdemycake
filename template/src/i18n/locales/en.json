@@ -345,7 +345,8 @@
     "challengeAdmin": "Cake Challenge",
     "memberMessages": "Member messages",
     "instagram": "Instagram",
-    "updates": "Updates & notifications"
+    "updates": "Updates & notifications",
+    "captures": "Screenshot attempts"
   },
   "auth": {
     "comingSoon": {
@@ -3389,7 +3390,8 @@
       "disclaimer": "Disclaimer",
       "limitation": "Limitation of Liability",
       "governing": "Governing Law"
-    }
+    },
+    "captureRule": "Screenshot attempts on protected pages are recorded, and the content carries your name and email. Each capture can earn a yellow card (warning by notification and email); after 3 yellow cards the account can be banned."
   },
   "paymentCallback": {
     "msgWaitingPlace2": "We're still waiting for confirmation from the payment provider. Your place will be confirmed automatically once the payment is verified.",
@@ -5331,7 +5333,8 @@
   "shield": {
     "title": "Protected content",
     "body": "Our courses cannot be captured. Click here to continue watching.",
-    "print": "This content is protected and cannot be printed."
+    "print": "This content is protected and cannot be printed.",
+    "recorded": "This screenshot attempt was recorded on your account. Capturing our courses can earn a warning, and after 3 warnings the account is banned."
   },
   "network": {
     "title": "No internet connection",
@@ -5340,5 +5343,47 @@
     "checking": "Checking…",
     "backTitle": "You're back online",
     "backText": "The lions are back together. Carry on where you left off."
+  },
+  "adminCaptures": {
+    "title": "Screenshot attempts",
+    "sub": "Members who pressed a screenshot shortcut on a lesson or an ebook. Only computer shortcuts can be seen: phones never tell a website about screenshots or recordings, so for those the watermark (name and email on every page) shows who leaked, and you can give a card by hand.",
+    "tabNew": "To review",
+    "tabAll": "All attempts",
+    "tabMembers": "Members with cards",
+    "tabLeak": "Card for a leak",
+    "kindPrint": "Print Screen key",
+    "kindWin": "Windows + Shift (+ S)",
+    "kindMac3": "Mac: Cmd + Shift + 3",
+    "kindMac4": "Mac: Cmd + Shift + 4",
+    "kindMac5": "Mac: Cmd + Shift + 5 (recording)",
+    "defaultReason": "Screenshot attempt ({{kind}}) on {{what}}, {{when}}",
+    "cardGiven": "Yellow card sent to {{name}} ({{count}} of 3). They got a notification and an email.",
+    "cardGivenBan": "{{name}} now has {{count}} cards and can be banned (Members with cards tab).",
+    "banReason": "Captured protected content ({{count}} yellow cards)",
+    "banned": "{{name}} is banned. Their sessions were ended.",
+    "search": "Search a member by name or email",
+    "emptyNew": "Nothing to review.",
+    "emptyAll": "No screenshot attempts yet.",
+    "emptyText": "When a member presses a screenshot shortcut on a lesson or an ebook, it appears here.",
+    "isBanned": "Banned",
+    "stCarded": "Card given",
+    "stDismissed": "Not a capture",
+    "stNew": "To review",
+    "ebook": "Ebook",
+    "reasonLabel": "Reason shown in the email (optional)",
+    "giveCard": "Give a yellow card",
+    "dismiss": "Not a capture",
+    "emptyMembers": "No member has a card.",
+    "toBan": "To ban",
+    "srcLeak": "Leak found",
+    "srcDetected": "Shortcut detected",
+    "banConfirm": "Ban this account? They lose access at once.",
+    "banYes": "Yes, ban",
+    "ban": "Ban this account",
+    "leakTitle": "Card for a capture found elsewhere",
+    "leakSub": "Found a screenshot or video of a course on Instagram, WhatsApp or elsewhere? The watermark on it shows the member’s name and email. Find them here and give the card.",
+    "change": "Change",
+    "leakSearch": "Name or email from the watermark",
+    "leakReason": "What was found and where (shown to the member in the email)"
   }
 }
