@@ -5208,7 +5208,17 @@
     "desktopLead": "Open this page on your phone: scan the code with your camera.",
     "qrAlt": "QR code to add SARALÖWE to your phone",
     "desktopInstall": "Or install it on this computer",
-    "skip": "Continue to the website"
+    "skip": "Continue to the website",
+    "button": "Install the app",
+    "openSafari": "Open in Safari",
+    "guideTitle": "Follow these taps",
+    "guideAndroid1": "Tap the <b>⋮</b> menu at the top right",
+    "guideAndroid2": "Tap <b>{{a}}</b>, then confirm",
+    "guideIos1": "Tap <b>{{a}}</b> where the arrow points",
+    "guideIos1More": "Tap <b>{{a}}</b> where the arrow points, then <b>{{b}}</b>",
+    "guideIos2": "Scroll down and tap <b>{{a}}</b>",
+    "guideIos3": "Tap <b>{{a}}</b>: the logo appears on your home screen",
+    "guideGo": "Got it, I’ll do it now"
   },
   "push": {
     "bannerTitle": "Never miss a new course",

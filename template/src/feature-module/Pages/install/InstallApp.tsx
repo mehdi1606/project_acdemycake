@@ -11,6 +11,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import InstallGuide, { DownloadIcon } from './InstallGuide';
 import './install.css';
 
 const LOGO = '/assets/img/brand-icon/icon-512.png';
@@ -78,6 +79,7 @@ const InstallApp: React.FC = () => {
   const [installed, setInstalled] = useState(false);
   const [waited, setWaited] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [guide, setGuide] = useState(false);
 
   // Opened from the home-screen icon: the app is already there.
   useEffect(() => { if (isStandalone()) navigate('/', { replace: true }); }, [navigate]);
@@ -118,6 +120,20 @@ const InstallApp: React.FC = () => {
     setPrompt(null);
   };
 
+  const androidIntent = 'intent://www.saralowe.ma/install#Intent;scheme=https;package=com.android.chrome;end';
+
+  /** The one Install button: installs where the phone allows it, otherwise opens the guide. */
+  const onInstall = () => {
+    if (prompt) { install(); return; }
+    if (env.inApp) {
+      // Leave Instagram/Facebook for the real browser, where adding the app works.
+      window.location.href = env.platform === 'android' ? androidIntent : 'x-safari-https://www.saralowe.ma/install';
+      return;
+    }
+    if (env.platform === 'android' && !/Chrome\//.test(ua()) ) { window.location.href = androidIntent; return; }
+    setGuide(true);
+  };
+
   const copyLink = async () => {
     try { await navigator.clipboard.writeText(PAGE_URL); setCopied(true); window.setTimeout(() => setCopied(false), 2500); } catch { /* not allowed */ }
   };
@@ -131,11 +147,21 @@ const InstallApp: React.FC = () => {
     else if (env.newSafari) arrow = words.rtl ? 'bottom-left' : 'bottom-right';
     else if (!env.iosOther) arrow = 'bottom-center';
   }
+  // Android without the one-tap window: Chrome's ⋮ menu is at the top right.
+  if (env.platform === 'android' && !env.inApp && !installed && !prompt) arrow = 'top-right';
 
-  const androidIntent = 'intent://www.saralowe.ma/install#Intent;scheme=https;package=com.android.chrome;end';
   // A sentence with the phone's button names in bold: <b>{{a}}</b>, <b>{{b}}</b>.
   const say = (key: string, def: string, vals: Record<string, string> = {}) => (
     <Trans i18nKey={key} defaults={def} values={vals} components={{ b: <b className="sl-inst__word" /> }} />
+  );
+
+  const bigButton = (
+    <button type="button" className="sl-inst__btn sl-inst__btn--install" onClick={onInstall}>
+      <DownloadIcon />
+      {env.inApp
+        ? (env.platform === 'android' ? t('install.openChrome', 'Open in Chrome') : t('install.openSafari', 'Open in Safari'))
+        : t('install.button', 'Install the app')}
+    </button>
   );
 
   let body: React.ReactNode;
@@ -151,10 +177,9 @@ const InstallApp: React.FC = () => {
     body = (
       <>
         <p className="sl-inst__lead">{t('install.inAppLead', 'This page is open inside another app, which cannot add apps to your phone. Open it in your phone’s browser:')}</p>
-        {env.platform === 'android' ? (
-          <a className="sl-inst__btn" href={androidIntent}>{t('install.openChrome', 'Open in Chrome')}</a>
-        ) : (
-          <ol className="sl-inst__steps">
+        {bigButton}
+        {env.platform !== 'android' && (
+          <ol className="sl-inst__steps sl-inst__steps--after">
             <Step n={1} icon={<MoreIcon />}>{t('install.inAppStep1', 'Tap the ••• menu at the top or bottom of the screen')}</Step>
             <Step n={2} icon={<span className="sl-inst__safari">Safari</span>}>{t('install.inAppStep2', 'Choose “Open in Safari” (or “Open in browser”)')}</Step>
           </ol>
@@ -168,12 +193,13 @@ const InstallApp: React.FC = () => {
     body = prompt ? (
       <>
         <p className="sl-inst__lead">{t('install.androidLead', 'One tap and SARALÖWE is on your home screen, with its logo, like any app.')}</p>
-        <button type="button" className="sl-inst__btn" onClick={install}>{t('install.androidButton', 'Add SARALÖWE to my phone')}</button>
+        {bigButton}
         <p className="sl-inst__hint">{t('install.androidHint', 'Your phone will ask you to confirm: tap “Install”.')}</p>
       </>
     ) : (
       <>
-        <p className="sl-inst__lead">{t('install.androidManualLead', 'Two taps in your browser:')}</p>
+        {bigButton}
+        <p className="sl-inst__lead sl-inst__lead--after">{t('install.androidManualLead', 'Two taps in your browser:')}</p>
         <ol className="sl-inst__steps">
           <Step n={1} icon={<DotsIcon />}>{t('install.androidStep1', 'Tap the ⋮ menu at the top right')}</Step>
           <Step n={2} icon={<AddIcon />}>{say('install.androidStep2', 'Tap <b>{{a}}</b> or <b>{{b}}</b>', { a: words.install, b: words.addHome })}</Step>
@@ -185,7 +211,8 @@ const InstallApp: React.FC = () => {
     const shareFirst = !env.newSafari || env.iosChrome;
     body = (
       <>
-        <p className="sl-inst__lead">{t('install.iosLead', 'Apple asks you to add it yourself. Three taps, about 10 seconds:')}</p>
+        {bigButton}
+        <p className="sl-inst__lead sl-inst__lead--after">{t('install.iosLead', 'Apple asks you to add it yourself. Three taps, about 10 seconds:')}</p>
         <ol className="sl-inst__steps">
           {shareFirst ? (
             <Step n={1} icon={<ShareIcon />}>{env.iPad || env.iosChrome
@@ -205,7 +232,7 @@ const InstallApp: React.FC = () => {
       <>
         <p className="sl-inst__lead">{t('install.desktopLead', 'Open this page on your phone: scan the code with your camera.')}</p>
         <img className="sl-inst__qr" src="/assets/img/install/saralowe-install-qr.png" alt={t('install.qrAlt', 'QR code to add SARALÖWE to your phone')} />
-        {prompt && <button type="button" className="sl-inst__ghost" onClick={install}>{t('install.desktopInstall', 'Or install it on this computer')}</button>}
+        {prompt && <button type="button" className="sl-inst__ghost" onClick={onInstall}>{t('install.desktopInstall', 'Or install it on this computer')}</button>}
       </>
     );
   }
@@ -222,9 +249,18 @@ const InstallApp: React.FC = () => {
           <button type="button" className="sl-inst__skip" onClick={() => navigate('/')}>{t('install.skip', 'Continue to the website')}</button>
         )}
       </div>
+      {guide && !installed && (
+        <InstallGuide
+          android={env.platform === 'android'}
+          moreFirst={env.platform === 'ios' && env.newSafari && !env.iosChrome}
+          top={env.platform === 'android' || env.iPad || env.iosChrome}
+          words={words}
+          onClose={() => setGuide(false)}
+        />
+      )}
       {arrow !== 'none' && (
-        <div className={`sl-inst__arrow sl-inst__arrow--${arrow}`} aria-hidden="true">
-          <span className="sl-inst__bubble">{env.newSafari && !env.iosChrome ? <MoreIcon /> : <ShareIcon />}</span>
+        <div className={`sl-inst__arrow sl-inst__arrow--${arrow}${guide ? ' is-guide' : ''}`} aria-hidden="true">
+          <span className="sl-inst__bubble">{env.platform === 'android' ? <DotsIcon /> : env.newSafari && !env.iosChrome ? <MoreIcon /> : <ShareIcon />}</span>
           <svg viewBox="0 0 40 64" width="40" height="64"><path d="M20 4v50M8 42l12 14 12-14" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </div>
       )}

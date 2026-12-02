@@ -94,3 +94,74 @@
 @keyframes sl-inst-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
 @keyframes sl-inst-bounce-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .sl-inst__arrow { animation: none; } }
+
+/* The one Install button */
+.sl-inst__btn--install { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.12rem; padding: 17px 18px; background: linear-gradient(180deg, #7a2240, #651C32); }
+.sl-inst__btn--install svg { flex: 0 0 auto; }
+.sl-inst__lead--after { margin-top: 20px; font-size: 0.9rem; color: rgba(58, 30, 32, 0.7); }
+.sl-inst__steps--after { margin-top: 14px; }
+
+/* The guide the button opens: a small phone playing the taps */
+.sl-guide {
+  position: fixed; inset: 0; z-index: 15; display: flex; align-items: flex-start; justify-content: center;
+  padding: 16px 16px 110px; background: rgba(20, 0, 8, 0.78); overflow-y: auto;
+  animation: sl-guide-in 0.25s ease-out;
+}
+/* the arrow is at the top here: leave it room */
+.sl-guide.is-top { padding: 140px 16px 24px; }
+@keyframes sl-guide-in { from { opacity: 0; } to { opacity: 1; } }
+.sl-guide__card { width: 100%; max-width: 400px; padding: 18px 18px 16px; border-radius: 22px; background: var(--inst-cream); text-align: center; }
+.sl-guide__card h2 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 700; color: var(--inst-wine-2); }
+
+.sl-guide__phone { width: 170px; height: 250px; margin: 0 auto 14px; padding: 8px; border-radius: 28px; background: #1b1b1f; box-shadow: 0 12px 30px rgba(20, 0, 8, 0.35); }
+.sl-guide__screen { position: relative; width: 100%; height: 100%; border-radius: 21px; overflow: hidden; background: #f4f1ee; }
+.sl-guide__scene { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; }
+.sl-guide__scene.is-on { opacity: 1; }
+.sl-guide__page { position: absolute; inset: 14px 12px 50px; display: flex; flex-direction: column; gap: 8px; }
+.sl-guide__page span { display: block; height: 30px; border-radius: 8px; background: #e3d6d9; }
+.sl-guide__page span:first-child { height: 60px; background: #651C32; }
+.sl-guide__page.is-dim { opacity: 0.35; }
+
+.sl-guide__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; display: flex; align-items: center; justify-content: space-around; padding: 0 8px; background: rgba(255, 255, 255, 0.96); border-top: 1px solid #ddd; }
+.sl-guide__bar.is-top { top: 0; bottom: auto; border-top: 0; border-bottom: 1px solid #ddd; }
+.sl-guide__url { flex: 1; height: 18px; margin: 0 6px; border-radius: 9px; background: #e9e9ee; }
+.sl-guide__key { position: relative; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; color: #0a84ff; font-weight: 700; font-size: 14px; }
+.sl-guide__key svg { width: 18px; height: 18px; }
+
+.sl-guide__sheet { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 6px; border-radius: 14px; background: #fff; box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.15); animation: sl-guide-up 0.4s ease-out; }
+@keyframes sl-guide-up { from { transform: translateY(40%); } to { transform: none; } }
+.sl-guide__row { position: relative; min-height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-bottom: 1px solid #eee; font-size: 10px; color: #111; text-align: start; }
+.sl-guide__row:last-child { border-bottom: 0; }
+.sl-guide__row i { display: block; width: 70%; height: 8px; border-radius: 4px; background: #e6e6ea; }
+.sl-guide__row svg { width: 15px; height: 15px; flex: 0 0 auto; color: #111; }
+.sl-guide__row em { flex: 1; font-style: normal; font-weight: 600; font-size: 9.5px; line-height: 1.2; padding-inline-end: 26px; }
+
+.sl-guide__confirm { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 48px; background: #f2f2f7; }
+.sl-guide__confirm-bar { position: absolute; top: 0; left: 0; right: 0; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: #fff; border-bottom: 1px solid #ddd; font-size: 11px; font-weight: 700; color: #0a84ff; }
+.sl-guide__confirm-bar span { position: relative; }
+.sl-guide__confirm img { width: 54px; height: 54px; border-radius: 13px; }
+.sl-guide__confirm em { font-style: normal; font-size: 11px; font-weight: 600; color: #111; }
+
+/* the "finger": a pulsing ring on what to tap */
+.is-hit { position: relative; }
+.sl-guide__row.is-hit { background: rgba(10, 132, 255, 0.1); border-radius: 8px; }
+.sl-guide__finger { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(215, 170, 53, 0.45); border: 2px solid #D7AA35; pointer-events: none; animation: sl-guide-tap 1.3s ease-in-out infinite; }
+.sl-guide__row .sl-guide__finger { left: auto; inset-inline-end: 2px; margin-left: 0; }
+@keyframes sl-guide-tap { 0%, 100% { transform: scale(0.6); opacity: 0.4; } 45% { transform: scale(1.05); opacity: 1; } 60% { transform: scale(0.85); } }
+
+.sl-guide__caps { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: start; }
+.sl-guide__caps li { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-radius: 12px; border: 1px solid transparent; opacity: 0.5; transition: opacity 0.3s, background 0.3s, border-color 0.3s; }
+.sl-guide__caps li.is-on { opacity: 1; background: #fff; border-color: rgba(101, 28, 50, 0.15); }
+.sl-guide__caps li > span { flex: 0 0 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--inst-wine-2); color: var(--inst-gold-soft); font-weight: 700; font-size: 0.8rem; }
+.sl-guide__caps p { margin: 0; font-size: 0.92rem; line-height: 1.45; }
+
+/* the arrow stays above the guide so it still shows the real button */
+.sl-inst__arrow.is-guide { z-index: 30; }
+@media (prefers-reduced-motion: reduce) { .sl-guide__finger, .sl-guide__sheet, .sl-guide { animation: none; } }
+
+[dir='rtl'] .sl-guide__key svg { transform: scaleX(-1); }
+[dir='rtl'] .sl-guide__key:nth-child(3) svg { transform: none; }
+/* browsers with their buttons at the top (Android Chrome, iPad, Chrome on iPhone) */
+.sl-guide__phone.is-top .sl-guide__page { inset: 50px 12px 14px; }
+.sl-guide__phone.is-top .sl-guide__sheet { top: 6px; bottom: auto; left: 30px; animation-name: sl-guide-down; }
+@keyframes sl-guide-down { from { transform: translateY(-30%); opacity: 0; } to { transform: none; opacity: 1; } }
