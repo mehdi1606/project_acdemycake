@@ -122,7 +122,7 @@ class VideoStreamingSecurityTest {
         ReflectionTestUtils.setField(videoStorageService, "uploadDir", tempUploadDir.toString());
 
         fileUrlSigner = new FileUrlSigner("test-jwt-secret-key-for-signing-links-1234567890");
-        fileController = new FileController(fileUrlSigner);
+        fileController = new FileController(fileUrlSigner, new com.academy.service.ImageResizer());
         ReflectionTestUtils.setField(fileController, "uploadDir", tempUploadDir.toString());
 
         lessonRepository = mock(CourseLessonRepository.class);
