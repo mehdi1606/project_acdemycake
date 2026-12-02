@@ -23,6 +23,7 @@ const safeSet = (store: 'local' | 'session', key: string, value: string) => {
 /** Exact paths where the promo must never interrupt. */
 const BLOCKED_EXACT = new Set<string>([
     all_routes.connect,
+    all_routes.install,
     all_routes.login,
     all_routes.register,
     all_routes.forgotpassword,

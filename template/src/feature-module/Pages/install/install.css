@@ -1,0 +1,96 @@
+/* saralowe.ma/install — every rule is scoped under .sl-inst */
+.sl-inst {
+  --inst-wine: #3A0114;
+  --inst-wine-2: #651C32;
+  --inst-gold: #D7AA35;
+  --inst-gold-soft: #F4D9A0;
+  --inst-cream: #FFF8F4;
+  --inst-ink: #3a1e20;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 56px 16px 140px;
+  background: radial-gradient(120% 80% at 50% 0%, #5a0a24 0%, var(--inst-wine) 60%);
+  color: var(--inst-ink);
+  -webkit-font-smoothing: antialiased;
+}
+.sl-inst *, .sl-inst *::before, .sl-inst *::after { box-sizing: border-box; }
+
+.sl-inst__lang {
+  position: absolute; top: 14px; left: 16px;
+  padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(244, 217, 160, 0.45);
+  background: transparent; color: var(--inst-gold-soft); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+}
+
+.sl-inst__card {
+  width: 100%; max-width: 440px; padding: 28px 22px 22px; border-radius: 24px;
+  background: var(--inst-cream); text-align: center;
+  box-shadow: 0 24px 60px rgba(20, 0, 8, 0.45);
+}
+.sl-inst__logo { width: 84px; height: 84px; border-radius: 20px; display: block; margin: -70px auto 14px; box-shadow: 0 10px 28px rgba(20, 0, 8, 0.35); }
+.sl-inst h1 { margin: 0 0 8px; font-size: 1.45rem; line-height: 1.25; font-weight: 700; color: var(--inst-wine-2); }
+.sl-inst__sub { margin: 0 0 18px; font-size: 0.92rem; line-height: 1.55; color: rgba(58, 30, 32, 0.72); }
+.sl-inst__lead { margin: 0 0 14px; font-size: 0.98rem; line-height: 1.55; font-weight: 600; }
+.sl-inst__hint { margin: 10px 0 0; font-size: 0.84rem; color: rgba(58, 30, 32, 0.62); }
+
+.sl-inst__btn {
+  display: block; width: 100%; padding: 15px 18px; border: 0; border-radius: 14px;
+  background: var(--inst-wine-2); color: #fff !important; font-size: 1.05rem; font-weight: 700; text-decoration: none; cursor: pointer;
+  box-shadow: 0 10px 24px rgba(101, 28, 50, 0.35);
+}
+.sl-inst__btn:active { transform: scale(0.985); }
+.sl-inst__ghost {
+  display: inline-block; margin-top: 14px; padding: 9px 16px; border-radius: 999px;
+  border: 1px solid rgba(101, 28, 50, 0.25); background: #fff; color: var(--inst-wine-2) !important;
+  font-size: 0.86rem; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.sl-inst__skip { display: block; margin: 20px auto 0; border: 0; background: none; color: rgba(58, 30, 32, 0.55); font-size: 0.84rem; text-decoration: underline; cursor: pointer; }
+
+.sl-inst__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: start; }
+.sl-inst__step {
+  display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-radius: 14px;
+  background: #fff; border: 1px solid rgba(101, 28, 50, 0.1);
+}
+.sl-inst__num {
+  flex: 0 0 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--inst-wine-2); color: var(--inst-gold-soft); font-weight: 700; font-size: 0.9rem;
+}
+.sl-inst__text { flex: 1; font-size: 0.94rem; line-height: 1.5; }
+.sl-inst__key {
+  flex: 0 0 auto; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+  background: #f2f2f7; color: #0a84ff; font-weight: 700; font-size: 0.9rem;
+}
+.sl-inst__word { display: inline-block; color: #0a64d6; font-weight: 700; unicode-bidi: isolate; }
+.sl-inst__safari { font-size: 0.78rem; }
+.sl-inst__add { font-size: 0.9rem; }
+
+.sl-inst__qr { width: 220px; height: 220px; display: block; margin: 6px auto 0; border-radius: 12px; }
+
+.sl-inst__done h2 { margin: 6px 0 8px; font-size: 1.2rem; color: var(--inst-wine-2); }
+.sl-inst__done p { margin: 0; font-size: 0.94rem; line-height: 1.55; }
+.sl-inst__check {
+  width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: #2e7d4f; color: #fff; font-size: 1.8rem; font-weight: 700;
+}
+
+/* The arrow that points at the browser's own button */
+.sl-inst__arrow {
+  position: fixed; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: var(--inst-gold); pointer-events: none;
+  animation: sl-inst-bounce 1.1s ease-in-out infinite;
+}
+.sl-inst__bubble {
+  width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--inst-gold); color: var(--inst-wine); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.sl-inst__arrow--bottom-center { bottom: 10px; left: 50%; margin-left: -24px; }
+.sl-inst__arrow--bottom-right { bottom: 10px; right: 14px; }
+.sl-inst__arrow--bottom-left { bottom: 10px; left: 14px; }
+.sl-inst__arrow--top-right { top: 8px; right: 18px; flex-direction: column-reverse; animation-name: sl-inst-bounce-up; }
+.sl-inst__arrow--top-right svg { transform: rotate(180deg); }
+@keyframes sl-inst-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+@keyframes sl-inst-bounce-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .sl-inst__arrow { animation: none; } }

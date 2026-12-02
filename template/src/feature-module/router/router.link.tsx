@@ -113,6 +113,7 @@ const ResetPassword                 = lazy(() => import("../auth/reset-password/
 const Error404                      = lazy(() => import("../auth/error/error-404/error400"));
 const Error500                      = lazy(() => import("../auth/error/error-500/error500"));
 const Connect                       = lazy(() => import("../Pages/connect/connect"));
+const InstallApp                    = lazy(() => import("../Pages/install/InstallApp"));
 
 const routes = all_routes;
 
@@ -657,6 +658,11 @@ export const authRoutes = [
   {
     path: routes.connect,
     element: <Connect />,
+    route: Route,
+  },
+  {
+    path: routes.install,
+    element: <InstallApp />,
     route: Route,
   },
   {

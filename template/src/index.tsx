@@ -36,6 +36,13 @@ window.addEventListener('app:api-error', (e) => {
   }
 });
 
+// Android keeps its "install app" offer for us; the /install page shows it as one button.
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  (window as any).__slInstallPrompt = e;
+  window.dispatchEvent(new Event('sl:install-ready'));
+});
+
 // One art-directed look: forget any old light/dark choice.
 try { localStorage.removeItem('dataTheme'); } catch { /* ignore */ }
 document.documentElement.classList.remove('dark-mode');

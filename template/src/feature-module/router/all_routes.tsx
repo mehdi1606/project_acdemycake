@@ -110,6 +110,7 @@ export const all_routes = {
     forgotpassword: '/forgot-password',
     resetPassword: '/reset-password',
     connect: '/connect',
+    install: '/install',
     privacyPolicy: "/pages/privacy-policy",
     termsConditions: "/terms-conditions",
     contactUs: "/pages/contact-us",
