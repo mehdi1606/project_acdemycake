@@ -31,7 +31,7 @@ const WhatsNewModal: React.FC = () => {
 
   // First visit after the update → show once.
   useEffect(() => {
-    if (!isAuthenticated || !user || quietPage(pathname)) return;
+    if (!isAuthenticated || !user || user.role === 'BRAND' || quietPage(pathname)) return;
     let seen = false;
     try { seen = !!localStorage.getItem(seenKey); } catch { seen = true; }
     if (seen) return;

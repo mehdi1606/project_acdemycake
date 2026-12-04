@@ -94,6 +94,7 @@ const DesktopHeader = () => {
   const getDashboardRoute = () => {
     if (user?.role === 'ADMIN') return all_routes.adminDashboard;
     if (user?.role === 'INSTRUCTOR') return all_routes.instructorDashboard;
+    if (user?.role === 'BRAND') return all_routes.brandSpace;
     return all_routes.studentDashboard;
   };
 
@@ -132,6 +133,7 @@ const DesktopHeader = () => {
     switch (user?.role) {
       case 'ADMIN': return t('common.admin');
       case 'INSTRUCTOR': return t('common.instructor');
+      case 'BRAND': return t('common.brand', 'Brand');
       default: return t('common.student');
     }
   };
@@ -279,6 +281,22 @@ const DesktopHeader = () => {
                 onMouseLeave={e => { if (!isActive('/masterclass')) e.currentTarget.style.color = '#651C32'; }}
               >
                 {t('nav.masterclasses')}
+              </Link>
+
+              {/* Boutique */}
+              <Link
+                to={all_routes.boutique}
+                style={{
+                  padding: '8px 16px', borderRadius: 8,
+                  fontSize: 15, fontWeight: isActive('/boutique') ? 600 : 500,
+                  color: isActive('/boutique') ? '#A6192E' : '#651C32',
+                  textDecoration: 'none', transition: 'all 0.2s ease',
+                  background: isActive('/boutique') ? 'rgba(166,25,46,0.1)' : 'transparent',
+                }}
+                onMouseEnter={e => { if (!isActive('/boutique')) e.currentTarget.style.color = '#A6192E'; }}
+                onMouseLeave={e => { if (!isActive('/boutique')) e.currentTarget.style.color = '#651C32'; }}
+              >
+                {t('nav.boutique', 'Boutique')}
               </Link>
 
               {/* New Year Cake Challenge (only while it runs) */}
@@ -696,6 +714,7 @@ const DesktopHeader = () => {
               { label: t('nav.home'),          to: all_routes.homeone,      icon: 'isax-home' },
               { label: t('nav.masterclasses'), to: all_routes.masterclass, icon: 'isax-video-play' },
               { label: t('nav.ebooks', 'Ebooks'), to: all_routes.ebooks,   icon: 'isax-book-1' },
+              { label: t('nav.boutique', 'Boutique'), to: all_routes.boutique, icon: 'isax-shopping-cart' },
               ...(challengeOn ? [{ label: t('nav.challenge', 'Challenge'), to: all_routes.challenge, icon: 'isax-cake' }] : []),
             ].map((link) => (
               <Link

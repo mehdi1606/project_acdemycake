@@ -77,6 +77,7 @@ const MobileHeader: React.FC = () => {
     ...(challengeOn ? [{ to: all_routes.challenge, label: t('nav.challenge', 'Challenge'), icon: 'isax-cake', spark: true }] : []),
     { to: all_routes.courseList, label: t('nav.courses'), icon: 'isax-book' },
     { to: all_routes.ebooks, label: t('nav.ebooks', 'Ebooks'), icon: 'isax-book-1' },
+    { to: all_routes.boutique, label: t('nav.boutique', 'Boutique'), icon: 'isax-shopping-cart' },
     { to: all_routes.blogGrid, label: t('nav.community'), icon: 'isax-people' },
     { to: all_routes.members, label: t('nav.members', 'Members'), icon: 'isax-profile-2user' },
   ];

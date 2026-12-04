@@ -17,6 +17,7 @@ const DASHBOARD_PREFIXES = [
   '/student/',
   '/instructor/',
   '/admin/',
+  '/brand/',
   '/course/add-course',
   '/course/course-watch',
 ];

@@ -20,6 +20,7 @@ const RoleGuard = ({ children, allowedRoles }: RoleGuardProps) => {
     if (user && !allowedRoles.includes(user.role)) {
         if (user.role === 'ADMIN') return <Navigate to={all_routes.adminDashboard} replace />;
         if (user.role === 'INSTRUCTOR') return <Navigate to={all_routes.instructorDashboard} replace />;
+        if (user.role === 'BRAND') return <Navigate to={all_routes.brandSpace} replace />;
         return <Navigate to={all_routes.studentDashboard} replace />;
     }
 

@@ -1,0 +1,91 @@
+/* Maintenance screen: "something is baking". Same burgundy and gold as the no-connection screen. */
+.sl-mnt {
+  position: fixed; inset: 0; z-index: 2147481000; overflow-y: auto;
+  display: grid; place-items: center; padding: 32px 20px;
+  background: #2A0614 radial-gradient(120% 70% at 50% 0%, #6A0E2C 0%, #3A0A1C 55%, #2A0614 100%);
+  color: #FBF6F0; text-align: center;
+}
+.sl-mnt::before { /* fine gold grain, as on the library hero */
+  content: ''; position: fixed; inset: 0; pointer-events: none; opacity: 0.18;
+  background-image: radial-gradient(rgba(243, 213, 142, 0.5) 0.7px, transparent 0.8px); background-size: 22px 22px;
+  -webkit-mask: linear-gradient(180deg, #000, transparent 75%); mask: linear-gradient(180deg, #000, transparent 75%);
+}
+.sl-mnt__card { position: relative; width: min(520px, 100%); display: grid; justify-items: center; }
+.sl-mnt__crest {
+  display: block; width: 150px; height: auto; margin: 0 auto 26px;
+  filter: brightness(0) invert(0.73) sepia(0.62) saturate(3.8) hue-rotate(3deg) brightness(1.05);
+}
+
+/* ── the oven ─────────────────────────────────────────────────────────────── */
+.sl-mnt__oven { position: relative; width: 210px; margin: 34px auto 30px; }
+.sl-mnt__oven-body {
+  position: relative; height: 170px; border-radius: 26px; padding: 14px;
+  background: linear-gradient(160deg, #F8EEE2 0%, #EBD9C4 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), inset 0 -6px 0 rgba(122, 70, 40, 0.12), 0 26px 50px -18px rgba(0, 0, 0, 0.6);
+}
+.sl-mnt__knobs { display: flex; align-items: center; gap: 10px; height: 18px; padding: 0 4px; }
+.sl-mnt__knobs i { width: 14px; height: 14px; border-radius: 50%; background: #651C32; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25); position: relative; }
+.sl-mnt__knobs i::after { content: ''; position: absolute; left: 6px; top: 2px; width: 2px; height: 5px; border-radius: 1px; background: #F3D58E; }
+.sl-mnt__knobs i:nth-child(2)::after { animation: slMntKnob 6s ease-in-out infinite; transform-origin: 1px 5px; }
+.sl-mnt__lamp { margin-inline-start: auto; width: 9px; height: 9px; border-radius: 50%; background: #FF9C3D; box-shadow: 0 0 10px 2px rgba(255, 156, 61, 0.7); animation: slMntLamp 1.6s ease-in-out infinite; }
+.sl-mnt__window {
+  position: relative; margin-top: 10px; height: 104px; border-radius: 16px; overflow: hidden;
+  background: #2B0F1E; box-shadow: inset 0 0 0 4px #651C32, inset 0 0 0 6px rgba(243, 213, 142, 0.35);
+}
+.sl-mnt__glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(80% 90% at 50% 100%, rgba(255, 150, 60, 0.75), rgba(255, 110, 40, 0.25) 55%, transparent 80%);
+  animation: slMntGlow 2.4s ease-in-out infinite;
+}
+.sl-mnt__rack { position: absolute; left: 12px; right: 12px; bottom: 18px; height: 3px; border-radius: 2px; background: rgba(243, 213, 142, 0.55); }
+.sl-mnt__cake {
+  position: absolute; left: 50%; bottom: 21px; width: 86px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
+  transform-origin: 50% 100%; animation: slMntRise 5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+.sl-mnt__cake-top { width: 100%; height: 22px; border-radius: 50% 50% 8px 8px / 100% 100% 8px 8px; background: linear-gradient(180deg, #F6C98A, #E0A35C); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35); }
+.sl-mnt__cake-body { width: 100%; height: 26px; margin-top: -3px; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, #D98D4E, #B9703A); }
+
+.sl-mnt__handle { position: absolute; left: 30px; right: 30px; bottom: 10px; height: 6px; border-radius: 6px; background: #651C32; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25); }
+.sl-mnt__feet { display: flex; justify-content: space-between; padding: 0 26px; }
+.sl-mnt__feet i { width: 18px; height: 8px; border-radius: 0 0 6px 6px; background: #C9B39B; }
+
+.sl-mnt__steam { position: absolute; left: 0; right: 0; top: -40px; height: 40px; display: flex; justify-content: center; gap: 22px; }
+.sl-mnt__steam i {
+  width: 10px; height: 34px; border-radius: 10px; opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(251, 246, 240, 0.55));
+  filter: blur(2px); animation: slMntSteam 3s ease-in infinite;
+}
+.sl-mnt__steam i:nth-child(2) { animation-delay: 1s; height: 40px; }
+.sl-mnt__steam i:nth-child(3) { animation-delay: 2s; }
+
+/* ── words ───────────────────────────────────────────────────────────────── */
+.sl-mnt__kicker { margin: 0 0 10px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.26em; text-transform: uppercase; color: #F3D58E; }
+.sl-mnt__title { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.15; color: #FBF6F0; }
+.sl-mnt__text { margin: 14px auto 0; max-width: 430px; font-size: 15.5px; line-height: 1.7; color: rgba(251, 246, 240, 0.74); }
+.sl-mnt__timer { display: block; width: 180px; height: 4px; margin: 26px auto 0; border-radius: 4px; overflow: hidden; background: rgba(243, 213, 142, 0.16); }
+.sl-mnt__timer span { display: block; width: 40%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #B8841F, #F3D58E); animation: slMntTimer 2.2s ease-in-out infinite; }
+.sl-mnt__hint { margin: 16px 0 0; font-size: 13px; color: rgba(251, 246, 240, 0.55); }
+[dir="rtl"] .sl-mnt__kicker { letter-spacing: 0.04em; }
+[dir="rtl"] .sl-mnt__title { font-family: 'Cairo', 'Playfair Display', serif; }
+
+/* admins: a reminder bar */
+.sl-mnt-bar {
+  position: fixed; left: 50%; bottom: 16px; z-index: 2147481000; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 8px; max-width: calc(100% - 32px);
+  padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none;
+  background: #651C32; color: #F3D58E; box-shadow: 0 14px 30px -12px rgba(40, 15, 25, 0.6);
+}
+.sl-mnt-bar:hover { color: #fff; }
+
+@keyframes slMntRise { 0% { transform: translateX(-50%) scaleY(0.45); } 55%, 80% { transform: translateX(-50%) scaleY(1); } 100% { transform: translateX(-50%) scaleY(0.45); } }
+@keyframes slMntGlow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes slMntLamp { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes slMntKnob { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(60deg); } }
+@keyframes slMntSteam { 0% { opacity: 0; transform: translateY(18px) scaleX(0.8); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px) scaleX(1.4); } }
+@keyframes slMntTimer { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-mnt__cake, .sl-mnt__glow, .sl-mnt__lamp, .sl-mnt__steam i, .sl-mnt__timer span, .sl-mnt__knobs i::after { animation: none; }
+  .sl-mnt__steam i { opacity: 0.5; }
+}

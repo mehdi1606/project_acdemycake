@@ -155,6 +155,8 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
         { title: t('sidebar.supportTickets', 'Support Tickets'), icon: 'isax isax-ticket',          route: all_routes.adminTickets },
         { title: t('sidebar.memberMessages', 'Member messages'),  icon: 'isax isax-messages-3',     route: all_routes.adminMessages },
         { title: t('sidebar.captures', 'Screenshot attempts'),    icon: 'isax isax-camera',         route: all_routes.adminCaptures },
+        { title: t('sidebar.boutique', 'Boutique & brands'),       icon: 'isax isax-shopping-cart',           route: all_routes.adminBoutique },
+        { title: t('sidebar.platform', 'Platform control'),        icon: 'isax isax-setting-2', route: all_routes.adminPlatform },
         { title: t('sidebar.updates', 'Updates & notifications'), icon: 'isax isax-notification-bing', route: all_routes.adminUpdates },
         { title: t('sidebar.instagram', 'Instagram'),             icon: 'isax isax-instagram',      route: all_routes.adminInstagram },
         { title: t('sidebar.challengeAdmin', 'Cake Challenge'),   icon: 'isax isax-cake',             route: all_routes.adminChallenge },
@@ -164,8 +166,20 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
     },
   ];
 
+  /* ─── Brand navigation (boutique brand logins) ── */
+  const brandNav: SidebarGroup[] = [
+    {
+      label: t('sidebar.myBrand', 'My brand'),
+      items: [
+        { title: t('sidebar.brandSpace', 'Orders & products'), icon: 'isax isax-shopping-cart', route: all_routes.brandSpace },
+        { title: t('sidebar.seeBoutique', 'See the boutique'),  icon: 'isax isax-bag-2', route: all_routes.boutique },
+      ],
+    },
+  ];
+
   const getNavGroups = (): SidebarGroup[] => {
     if (user?.role === 'INSTRUCTOR') return instructorNav;
+    if (user?.role === 'BRAND')      return brandNav;
     if (user?.role === 'ADMIN')      return adminNav;
     return studentNav;
   };
@@ -194,6 +208,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
   const getRoleLabel = () => {
     if (user?.role === 'ADMIN')      return t('common.admin', 'Administrator');
     if (user?.role === 'INSTRUCTOR') return t('common.instructor', 'Instructor');
+    if (user?.role === 'BRAND')      return t('common.brand', 'Brand');
     return t('common.student', 'Student');
   };
 

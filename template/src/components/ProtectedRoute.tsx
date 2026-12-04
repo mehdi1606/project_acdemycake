@@ -41,6 +41,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
       return <Navigate to={all_routes.instructorDashboard} replace />;
     } else if (user.role === 'ADMIN') {
       return <Navigate to={all_routes.adminDashboard} replace />;
+    } else if (user.role === 'BRAND') {
+      return <Navigate to={all_routes.brandSpace} replace />;
     } else {
       return <Navigate to={all_routes.studentDashboard} replace />;
     }

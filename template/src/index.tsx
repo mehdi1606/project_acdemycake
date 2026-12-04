@@ -4,6 +4,7 @@ import { i18nReady } from './i18n/i18n'; // ← must be imported before any comp
 import "../src/style/css/iconsax.css";
 import PhoneNotifications from './components/PhoneNotifications';
 import NetworkStatus from './components/NetworkStatus';
+import MaintenanceGate from './components/MaintenanceGate';
 import ALLRoutes from './feature-module/router/router';
 import ErrorBoundary from './components/ErrorBoundary';
 import { BrowserRouter } from 'react-router-dom';
@@ -76,10 +77,12 @@ const renderApp = () => root.render(
       <BrowserRouter basename={base_path}>
         <AntdApp>
           <ErrorBoundary>
-            <PremiumPromoPopup />
-            <PhoneNotifications />
             <NetworkStatus />
-            <ALLRoutes />
+            <MaintenanceGate>
+              <PremiumPromoPopup />
+              <PhoneNotifications />
+              <ALLRoutes />
+            </MaintenanceGate>
           </ErrorBoundary>
         </AntdApp>
       </BrowserRouter>

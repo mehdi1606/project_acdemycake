@@ -323,6 +323,7 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
   const getDashboardRoute = () => {
     if (user?.role === 'ADMIN')      return all_routes.adminDashboard;
     if (user?.role === 'INSTRUCTOR') return all_routes.instructorDashboard;
+    if (user?.role === 'BRAND')      return all_routes.brandSpace;
     return all_routes.studentDashboard;
   };
 
@@ -347,6 +348,7 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
   const getRoleLabel = () => {
     if (user?.role === 'ADMIN')      return t('common.admin', 'Admin');
     if (user?.role === 'INSTRUCTOR') return t('common.instructor', 'Instructor');
+    if (user?.role === 'BRAND')      return t('common.brand', 'Brand');
     return t('common.student', 'Student');
   };
 

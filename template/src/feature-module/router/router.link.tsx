@@ -83,6 +83,12 @@ const AdminCategories               = lazy(() => import("../admin/categories/adm
 const AdminTransactions             = lazy(() => import("../admin/transactions/adminTransactions"));
 const AdminInvoices                 = lazy(() => import("../admin/invoices/adminInvoices"));
 const AdminCaptures                 = lazy(() => import("../admin/captures/adminCaptures"));
+const AdminBoutique                 = lazy(() => import("../admin/boutique/adminBoutique"));
+const AdminPlatform                 = lazy(() => import("../admin/platform/adminPlatform"));
+const BoutiquePage                  = lazy(() => import("../Boutique/boutiquePage"));
+const BoutiqueProducts              = lazy(() => import("../Boutique/boutiqueProducts"));
+const BoutiqueProduct               = lazy(() => import("../Boutique/boutiqueProduct"));
+const BrandSpace                    = lazy(() => import("../brand/brandSpace"));
 const AdminTickets                  = lazy(() => import("../admin/tickets/adminTickets"));
 const AdminMessages                 = lazy(() => import("../admin/messages/adminMessages"));
 const AdminInstagram                = lazy(() => import("../admin/instagram/adminInstagram"));
@@ -500,6 +506,27 @@ export const publicRoutes = [
     route: Route,
   },
   {
+    // The boutique: anyone can browse and order (cash on delivery), no account needed.
+    path: routes.boutique,
+    element: <BoutiquePage />,
+    route: Route,
+  },
+  {
+    path: routes.boutiqueProduct,
+    element: <BoutiqueProduct />,
+    route: Route,
+  },
+  {
+    path: routes.boutiqueBrand,
+    element: <BoutiqueProducts />,
+    route: Route,
+  },
+  {
+    path: routes.brandSpace,
+    element: <RoleGuard allowedRoles={['BRAND', 'ADMIN']}><BrandSpace /></RoleGuard>,
+    route: Route,
+  },
+  {
     // The New Year Cake Challenge: public page, actions need an account.
     path: routes.challenge,
     element: <ChallengePage />,
@@ -587,6 +614,16 @@ export const publicRoutes = [
   {
     path: routes.adminCaptures,
     element: <RoleGuard allowedRoles={['ADMIN']}><AdminCaptures /></RoleGuard>,
+    route: Route,
+  },
+  {
+    path: routes.adminBoutique,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminBoutique /></RoleGuard>,
+    route: Route,
+  },
+  {
+    path: routes.adminPlatform,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminPlatform /></RoleGuard>,
     route: Route,
   },
   {

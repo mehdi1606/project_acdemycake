@@ -4,7 +4,9 @@ import com.academy.security.CustomAccessDeniedHandler;
 import com.academy.security.CustomUserDetailsService;
 import com.academy.security.JwtAuthenticationEntryPoint;
 import com.academy.security.JwtAuthenticationFilter;
+import com.academy.security.MaintenanceFilter;
 import com.academy.security.RateLimitingFilter;
+import com.academy.service.SettingsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -42,6 +44,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final RateLimitingFilter rateLimitingFilter;
     private final Environment environment;
+    private final SettingsService settingsService;
 
     @Value("${app.cors.allowed-origins}")
     private List<String> allowedOrigins;
@@ -169,6 +172,8 @@ public class SecurityConfig {
                             })
                         // Admin endpoints
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        // Boutique brand space: brand logins, and the admin naming a brand
+                        .requestMatchers("/api/v1/brand/**").hasAnyRole("BRAND", "ADMIN")
                         // Instructor endpoints
                         .requestMatchers("/api/v1/instructor/**").hasAnyRole("INSTRUCTOR", "ADMIN")
                         // All other requests need authentication
@@ -179,7 +184,9 @@ public class SecurityConfig {
                 )
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(rateLimitingFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                // Maintenance switch: needs the signed-in user, so it runs after the JWT filter.
+                .addFilterAfter(new MaintenanceFilter(settingsService), JwtAuthenticationFilter.class);
 
         return http.build();
     }

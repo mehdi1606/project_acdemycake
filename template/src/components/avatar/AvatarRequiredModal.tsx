@@ -32,7 +32,8 @@ const AvatarRequiredModal: React.FC = () => {
   const [done, setDone] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
-  const missingPhoto = isAuthenticated && !!user && !(user.avatarUrl && user.avatarUrl.trim());
+  // Brand logins show their brand logo instead, so they are not asked for a photo.
+  const missingPhoto = isAuthenticated && !!user && user.role !== 'BRAND' && !(user.avatarUrl && user.avatarUrl.trim());
   const open = missingPhoto && !done && !excludedPage(pathname);
 
   // Lock the page behind the dialog and keep focus inside it.

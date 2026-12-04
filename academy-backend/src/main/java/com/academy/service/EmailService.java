@@ -54,5 +54,10 @@ public interface EmailService {
     void sendCourseReviewResult(User instructor, String courseTitle, String courseSlug, boolean approved, String reason);
 
     /** A yellow card for capturing protected content: card {@code number} of {@code banAt}. */
+    /** New boutique order or reservation, sent to the brand. */
+    void sendShopOrderAlert(String to, String recipientName, String brandName, String ref, boolean reservation,
+                            String product, int quantity, String total, String customer, String phone,
+                            String city, String address, String note);
+
     void sendCaptureWarning(User user, int number, int banAt, String reason);
 }

@@ -21,7 +21,7 @@ const MessagingAnnouncement: React.FC = () => {
     try { return !key || !!localStorage.getItem(key); } catch { return false; }
   });
 
-  if (!user || closed) return null;
+  if (!user || closed || user.role === 'BRAND') return null;
   const messagesPath = user.role === 'INSTRUCTOR' || user.role === 'ADMIN' ? all_routes.instructorMessage : all_routes.studentMessage;
   if (pathname.startsWith(messagesPath) || pathname.startsWith('/admin/messages')) return null;
 

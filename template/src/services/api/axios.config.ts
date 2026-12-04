@@ -101,6 +101,12 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
+    // The admin switched the platform to maintenance: show the "baking" screen, not an error.
+    if (error.response?.status === 503 && (error.response.data as { message?: string } | undefined)?.message === 'MAINTENANCE') {
+      window.dispatchEvent(new Event('sl:maintenance'));
+      return Promise.reject(error);
+    }
+
     if (error.response?.status !== 401 || originalRequest._retry) {
       // Emit a global notification for server / network errors.
       // Auth forms handle their own 4xx errors inline; only broadcast unexpected failures.

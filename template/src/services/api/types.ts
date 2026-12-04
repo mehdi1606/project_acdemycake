@@ -31,7 +31,7 @@ export interface ApiError {
 // User & Auth Types
 // ============================================
 
-export type UserRole = 'STUDENT' | 'INSTRUCTOR' | 'ADMIN';
+export type UserRole = 'STUDENT' | 'INSTRUCTOR' | 'ADMIN' | 'BRAND';
 export type SubscriptionStatus = 'ACTIVE' | 'CANCELLED' | 'EXPIRED' | 'PAST_DUE' | 'NONE';
 
 export interface User {

@@ -277,6 +277,40 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     @Async
+    public void sendShopOrderAlert(String to, String recipientName, String brandName, String ref, boolean reservation,
+                                   String product, int quantity, String total, String customer, String phone,
+                                   String city, String address, String note) {
+        String kind = reservation ? "reservation" : "order";
+        EmailContent c = EmailContent.of((reservation ? "New reservation " : "New order ") + ref + " — " + brandName)
+                .preheader(customer + " · " + product + " × " + quantity)
+                .eyebrow("Boutique · " + brandName)
+                .title(reservation ? "You have a new reservation" : "You have a new order")
+                .to(recipientName)
+                .paragraph(reservation
+                        ? "A customer reserved one of your products. Accept or refuse it from your brand space, then call the customer."
+                        : "A customer ordered one of your products (cash on delivery). Call the customer to confirm, then deliver within 1 to 5 working days.")
+                .detail("Reference", ref)
+                .detail("Product", product)
+                .detail("Quantity", quantity)
+                .detail("Total (cash on delivery)", total)
+                .detail("Customer", customer)
+                .detail("Phone", phone)
+                .detail("City", city)
+                .detail("Address", address)
+                .detail("Note", note)
+                .after("<div dir=\"rtl\" style=\"text-align:right\"><strong>"
+                        + (reservation ? "حجز جديد" : "طلب جديد") + " " + esc(ref) + "</strong><br>"
+                        + (reservation
+                            ? "حجز زبون أحد منتجاتكم. اقبلوا الحجز أو ارفضوه من فضاء علامتكم، ثم اتصلوا بالزبون."
+                            : "طلب زبون أحد منتجاتكم (الدفع عند الاستلام). اتصلوا بالزبون لتأكيد الطلب، ثم سلّموه خلال 1 إلى 5 أيام عمل.")
+                        + "</div>")
+                .cta("Open my brand space", url("/brand/space"));
+        send(to, c);
+        log.info("Boutique {} alert {} sent to {}", kind, ref, to);
+    }
+
+    @Override
+    @Async
     public void sendCourseReviewResult(User instructor, String courseTitle, String courseSlug, boolean approved, String reason) {
         if (approved) {
             send(instructor.getEmail(), EmailContent.of("Your course is live: " + courseTitle)

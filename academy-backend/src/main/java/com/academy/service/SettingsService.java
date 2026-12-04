@@ -105,6 +105,41 @@ public class SettingsService {
                 .orElse("");
     }
 
+    // ── Platform switches ─────────────────────────────────────────────────────
+
+    public static final String KEY_MAINTENANCE     = "platform.maintenance";
+    public static final String KEY_BOUTIQUE_ON_HOLD = "boutique.on_hold";
+
+    /** Read on every API request by the maintenance gate, so it is kept for a few seconds. */
+    private volatile boolean cachedMaintenance;
+    private volatile long cachedMaintenanceAt;
+
+    public boolean isMaintenance() {
+        long now = System.currentTimeMillis();
+        if (now - cachedMaintenanceAt > 5_000) {
+            cachedMaintenance = "true".equalsIgnoreCase(get(KEY_MAINTENANCE));
+            cachedMaintenanceAt = now;
+        }
+        return cachedMaintenance;
+    }
+
+    /** Until the admin opens it, the boutique only shows the brand boxes and "coming soon". */
+    public boolean isBoutiqueOnHold() {
+        String v = get(KEY_BOUTIQUE_ON_HOLD);
+        return v == null || !"false".equalsIgnoreCase(v.trim());
+    }
+
+    @Transactional
+    public void updatePlatformSwitches(Boolean maintenance, Boolean boutiqueOnHold) {
+        if (maintenance != null) {
+            upsert(KEY_MAINTENANCE, maintenance.toString());
+            cachedMaintenance = maintenance;
+            cachedMaintenanceAt = System.currentTimeMillis();
+        }
+        if (boutiqueOnHold != null) upsert(KEY_BOUTIQUE_ON_HOLD, boutiqueOnHold.toString());
+        log.info("Platform switches updated → maintenance={} boutiqueOnHold={}", maintenance, boutiqueOnHold);
+    }
+
     // ── Writes ────────────────────────────────────────────────────────────────
 
     @Transactional

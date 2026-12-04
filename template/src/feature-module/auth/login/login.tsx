@@ -96,6 +96,7 @@ const Login = () => {
       if (redirectFrom) navigate(redirectFrom, { replace: true });
       else if (user.role === "ADMIN") navigate(route.adminDashboard);
       else if (user.role === "INSTRUCTOR") navigate(route.instructorDashboard);
+      else if (user.role === "BRAND") navigate(route.brandSpace);
       else navigate(route.studentDashboard);
     }
   }, [isAuthenticated, user, navigate, route, redirectFrom]);

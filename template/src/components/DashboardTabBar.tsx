@@ -45,6 +45,9 @@ const DashboardTabBar: React.FC<{ onMenu: () => void; menuOpen: boolean }> = ({ 
       { to: all_routes.adminUsers, label: t('mobileNav.users', 'Users'), icon: 'isax-people' },
       { to: all_routes.adminCourses, label: t('nav.courses', 'Courses'), icon: 'isax-book' },
       { to: all_routes.adminMessages, label: t('sidebar.messages', 'Messages'), icon: 'isax-messages-3' },
+    ] : role === 'BRAND' ? [
+      { to: all_routes.brandSpace, label: t('sidebar.brandSpace', 'Orders & products'), icon: 'isax-shopping-cart' },
+      { to: all_routes.boutique, label: t('nav.boutique', 'Boutique'), icon: 'isax-bag-2' },
     ] : role === 'INSTRUCTOR' ? [
       { to: all_routes.instructorDashboard, label: t('nav.home', 'Home'), icon: 'isax-home-2' },
       { to: all_routes.instructorCourse, label: t('sidebar.myCourses', 'My Courses'), icon: 'isax-book' },
