@@ -10,15 +10,16 @@
 .bq-hero__logo {
   position: absolute; display: grid; place-items: center;
   width: 170px; height: 170px; border-radius: 34px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: inset 0 1px 1px #fff, 0 30px 60px -24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(243, 213, 142, 0.35);
+  background: #fff;
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(243, 213, 142, 0.35), 0 0 0 7px rgba(255, 255, 255, 0.06);
   animation: libFloat 7s ease-in-out infinite;
 }
 .bq-hero__logo > i { font-size: 64px; color: var(--lib-burg); }
 .bq-hero__logo--0 { z-index: 3; width: 196px; height: 196px; }
 .bq-hero__logo--1 { z-index: 2; transform: translateX(150px) rotate(6deg) scale(0.82); animation-name: libFloatR; animation-delay: -2s; }
 .bq-hero__logo--2 { z-index: 1; transform: translateX(-150px) rotate(-6deg) scale(0.78); animation-name: libFloatL; animation-delay: -4s; }
-.bq-hero__logo .bq-mark { width: 74%; height: 74%; background: transparent; box-shadow: none; }
+.bq-hero__logo .bq-mark { width: 86%; height: 86%; background: transparent; box-shadow: none; }
+.bq-hero__logo .bq-mark img { padding: 0; }
 
 .bq-hero--compact { padding: 132px 0 54px; }
 .bq-hero--thin { padding: 136px 0 26px; }
@@ -36,11 +37,13 @@
   width: 48px; height: 48px; border-radius: 14px; background: #fff;
   box-shadow: inset 0 0 0 1px rgba(101, 28, 50, 0.1);
 }
-.bq-mark img { width: 100%; height: 100%; object-fit: contain; padding: 6%; }
+/* logos often come on a white square: multiply melts that white into the white tile */
+.bq-mark img { width: 100%; height: 100%; object-fit: contain; padding: 8%; mix-blend-mode: multiply; }
 .bq-mark b { font-family: var(--lib-serif); font-size: 1.4em; color: var(--lib-burg); }
 .bq-mark > i { font-size: 34px; color: var(--lib-burg); }
 .bq-mark--xs { width: 24px; height: 24px; border-radius: 7px; font-size: 11px; }
-.bq-mark--lg { width: 128px; height: 128px; border-radius: 28px; font-size: 28px; }
+.bq-mark--lg { width: 150px; height: 150px; border-radius: 30px; font-size: 28px; box-shadow: inset 0 0 0 1px rgba(197, 145, 44, 0.22), 0 18px 36px -22px rgba(40, 15, 25, 0.35); }
+.bq-mark--lg img { padding: 10%; }
 .bq-mark--hero { width: 104px; height: 104px; border-radius: 26px; font-size: 26px; box-shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(243, 213, 142, 0.4); }
 
 /* ── brand boxes ──────────────────────────────────────────────────────────── */
@@ -76,6 +79,43 @@ a.bq-brand:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px 
 .bq-soon-box { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 50px 20px; color: rgba(43, 15, 30, 0.66); }
 .bq-soon-box .bq-soon--lg { background: rgba(197, 145, 44, 0.12); color: #8A5E10; box-shadow: inset 0 0 0 1px rgba(197, 145, 44, 0.35); }
 .bq-preview { margin: 18px auto 0; max-width: 560px; font-size: 13px; color: #8A5E10; background: rgba(197, 145, 44, 0.1); border-radius: 12px; padding: 8px 14px; text-align: center; }
+.bq-soon--line { background: none; box-shadow: none; padding: 4px 0; gap: 10px; color: #9A6A14; font-size: 11.5px; letter-spacing: 0.22em; }
+.bq-soon--line::before, .bq-soon--line::after { content: ''; width: 22px; height: 1px; background: linear-gradient(90deg, transparent, var(--lib-gold)); }
+.bq-soon--line::after { transform: scaleX(-1); }
+
+/* ── grand opening (boutique on hold) ─────────────────────────────────────── */
+.bq-opening {
+  position: relative; overflow: hidden; display: grid; justify-items: center; text-align: center;
+  margin: 0 auto 40px; max-width: 920px; padding: 62px 32px 48px; border-radius: 32px; color: #FBF6F0;
+  background:
+    radial-gradient(70% 90% at 50% 0%, rgba(243, 213, 142, 0.16), transparent 60%),
+    linear-gradient(160deg, #6A0E2C 0%, #4A1428 55%, #2A0614 100%);
+  box-shadow: 0 40px 80px -40px rgba(40, 15, 25, 0.7), 0 0 0 1px rgba(243, 213, 142, 0.25);
+}
+.bq-opening::before { /* gold grain, as in the hero */
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.22;
+  background-image: radial-gradient(rgba(243, 213, 142, 0.55) 0.7px, transparent 0.8px); background-size: 20px 20px;
+  -webkit-mask: radial-gradient(70% 80% at 50% 40%, transparent 30%, #000); mask: radial-gradient(70% 80% at 50% 40%, transparent 30%, #000);
+}
+.bq-opening__frame { position: absolute; inset: 12px; border-radius: 24px; border: 1px solid rgba(243, 213, 142, 0.35); pointer-events: none; }
+.bq-opening__frame::before, .bq-opening__frame::after {
+  content: ''; position: absolute; width: 9px; height: 9px; transform: rotate(45deg); background: var(--lib-gold-grad); top: -5px; left: calc(50% - 4.5px);
+}
+.bq-opening__frame::after { top: auto; bottom: -5px; }
+.bq-opening__seal {
+  position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; margin-bottom: 18px;
+  background: var(--lib-gold-grad); color: #2B0F1E; font-size: 28px;
+  box-shadow: 0 0 0 6px rgba(243, 213, 142, 0.12), 0 14px 30px -10px rgba(184, 132, 31, 0.8);
+}
+.bq-opening__kicker { position: relative; margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; color: var(--lib-gold-lt); }
+[dir="rtl"] .bq-opening__kicker { letter-spacing: 0.04em; }
+.lib .bq-opening__title { position: relative; margin: 0; max-width: 640px; text-wrap: balance; font-size: clamp(1.7rem, 3.4vw, 2.6rem); line-height: 1.18; color: #FBF6F0; }
+.bq-opening__text { position: relative; margin: 14px 0 0; max-width: 560px; font-size: 15.5px; line-height: 1.75; color: rgba(251, 246, 240, 0.72); }
+.bq-opening__line { position: relative; display: block; width: 200px; height: 2px; margin: 28px 0; overflow: hidden; border-radius: 2px; background: rgba(243, 213, 142, 0.18); }
+.bq-opening__line span { position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, transparent, #F3D58E, transparent); animation: bqShimmer 2.8s ease-in-out infinite; }
+.bq-opening .lib-btn { position: relative; }
+.bq-opening__preview { position: relative; margin: 22px 0 0; font-size: 12.5px; color: rgba(243, 213, 142, 0.8); }
+@keyframes bqShimmer { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 
 /* ── shop: filters + product grid ─────────────────────────────────────────── */
 .bq-shop { padding: 40px 0 10px; }
@@ -197,7 +237,10 @@ a.bq-brand:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px 
   .bq-brands-sec { padding-top: 60px; }
   .bq-brands { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .bq-brand { padding: 18px 12px 16px; border-radius: 18px; gap: 6px; }
-  .bq-brand .bq-mark--lg { width: 84px; height: 84px; border-radius: 20px; }
+  .bq-brand .bq-mark--lg { width: 96px; height: 96px; border-radius: 22px; }
+  .bq-opening { padding: 48px 20px 36px; border-radius: 24px; margin-bottom: 28px; }
+  .bq-opening__frame { inset: 8px; border-radius: 18px; }
+  .bq-opening .lib-btn { width: 100%; justify-content: center; white-space: normal; }
   .bq-brand h3 { margin-top: 4px; font-size: 1.05rem; }
   .bq-brand p { font-size: 12.5px; }
   .bq-brand__count { margin-top: 4px; font-size: 12px; }
@@ -215,5 +258,6 @@ a.bq-brand:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px 
 }
 @media (prefers-reduced-motion: reduce) {
   .bq-hero__logo { animation: none; }
+  .bq-opening__line span { animation: none; }
   .bq-brand, .bq-card, .bq-card__img img { transition: none; }
 }

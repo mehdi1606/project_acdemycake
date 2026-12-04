@@ -217,6 +217,7 @@
   }
   /* Compact "go to the website" menu: only where the centre links don't fit */
   .topbar-sitemenu { position: relative; display: none; }
+  .topbar-action-btn.topbar-boutique-btn { display: none; text-decoration: none; i { font-size: 18px; } }
   .topbar-sitemenu__panel { inset-inline-start: auto; inset-inline-end: 0; }
 
   /* ─── Search: round icon that opens into a field ─── */
@@ -1153,6 +1154,7 @@
   .luxury-topbar {
     .topbar-sitenav  { display: none; }
     .topbar-sitemenu { display: block; }
+    .topbar-action-btn.topbar-boutique-btn { display: flex; }
   }
 }
 

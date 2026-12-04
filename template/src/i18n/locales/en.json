@@ -5421,9 +5421,6 @@
     "statBrands": "brands",
     "statCod": "cash on delivery",
     "statDays": "working days",
-    "brandsKicker": "Our brands",
-    "brandsTitle": "Choose a house",
-    "previewNote": "The boutique is on hold: only admins and brands see the products.",
     "noBrands": "Our first brands are arriving soon.",
     "productCount_one": "{{count}} product",
     "productCount_other": "{{count}} products",
@@ -5466,7 +5463,15 @@
     "soonText": "Our brands are setting up their products. Come back very soon.",
     "noProducts": "No products here yet.",
     "noMatch": "No product matches your search.",
-    "clearSearch": "Show all"
+    "clearSearch": "Show all",
+    "brandsKicker2": "Selected by SARALÖWE",
+    "brandsTitle2": "Our partner houses",
+    "openingKicker": "Grand opening",
+    "openingTitle": "The boutique opens its doors very soon",
+    "openingText": "Our partner houses are preparing their finest pieces for you. Ordering opens here, with cash on delivery, as soon as everything is ready.",
+    "openingCta": "Create my free account to be the first",
+    "previewNote2": "Preview: you can open the brands because you are an admin or a brand.",
+    "previewNote": "The boutique is on hold: only admins and brands see the products."
   },
   "brandSpace": {
     "imgUnreadable": "This picture could not be read.",

@@ -299,24 +299,6 @@ const DesktopHeader = () => {
                 {t('nav.boutique', 'Boutique')}
               </Link>
 
-              {/* New Year Cake Challenge (only while it runs) */}
-              {challengeOn && (
-                <Link
-                  to={all_routes.challenge}
-                  className="sl-hdr-challenge"
-                  style={{
-                    padding: '8px 14px', borderRadius: 999,
-                    fontSize: 14.5, fontWeight: 700, textDecoration: 'none',
-                    display: 'inline-flex', alignItems: 'center', gap: 6,
-                    color: isActive('/challenge') ? '#A6192E' : '#651C32',
-                    background: isActive('/challenge') ? 'rgba(166,25,46,0.1)' : 'transparent',
-                  }}
-                >
-                  <span aria-hidden="true" className="sl-hdr-challenge__spark">✦</span>
-                  {t('nav.challenge', 'Challenge')}
-                </Link>
-              )}
-
               {/* Academy dropdown */}
               <div
                 ref={academyRef}
@@ -373,6 +355,7 @@ const DesktopHeader = () => {
                     zIndex: 999,
                   }}>
                     {[
+                      ...(challengeOn ? [{ label: t('nav.challenge', 'Challenge'), to: all_routes.challenge, icon: 'isax-cake' }] : []),
                       { label: t('nav.courses'), to: all_routes.courseList, icon: 'isax-book' },
                       { label: t('nav.ebooks', 'Ebooks'), to: all_routes.ebooks, icon: 'isax-book-1' },
                       { label: t('nav.community'), to: all_routes.blogGrid, icon: 'isax-people' },
@@ -715,7 +698,6 @@ const DesktopHeader = () => {
               { label: t('nav.masterclasses'), to: all_routes.masterclass, icon: 'isax-video-play' },
               { label: t('nav.ebooks', 'Ebooks'), to: all_routes.ebooks,   icon: 'isax-book-1' },
               { label: t('nav.boutique', 'Boutique'), to: all_routes.boutique, icon: 'isax-shopping-cart' },
-              ...(challengeOn ? [{ label: t('nav.challenge', 'Challenge'), to: all_routes.challenge, icon: 'isax-cake' }] : []),
             ].map((link) => (
               <Link
                 key={link.label}
@@ -738,6 +720,7 @@ const DesktopHeader = () => {
               {t('nav.academy')}
             </div>
             {[
+              ...(challengeOn ? [{ label: t('nav.challenge', 'Challenge'), to: all_routes.challenge, icon: 'isax-cake' }] : []),
               { label: t('nav.courses'),   to: all_routes.courseList, icon: 'isax-book' },
               { label: t('nav.community'), to: all_routes.blogGrid,   icon: 'isax-people' },
               { label: t('nav.members', 'Members'), to: all_routes.members, icon: 'isax-profile-2user' },

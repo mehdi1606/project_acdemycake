@@ -74,8 +74,8 @@ const MobileHeader: React.FC = () => {
   const site = [
     { to: all_routes.homeone, label: t('nav.home'), icon: 'isax-home-2' },
     { to: all_routes.masterclass, label: t('nav.masterclasses'), icon: 'isax-video-play' },
-    ...(challengeOn ? [{ to: all_routes.challenge, label: t('nav.challenge', 'Challenge'), icon: 'isax-cake', spark: true }] : []),
     { to: all_routes.courseList, label: t('nav.courses'), icon: 'isax-book' },
+    ...(challengeOn ? [{ to: all_routes.challenge, label: t('nav.challenge', 'Challenge'), icon: 'isax-cake', spark: true }] : []),
     { to: all_routes.ebooks, label: t('nav.ebooks', 'Ebooks'), icon: 'isax-book-1' },
     { to: all_routes.boutique, label: t('nav.boutique', 'Boutique'), icon: 'isax-shopping-cart' },
     { to: all_routes.blogGrid, label: t('nav.community'), icon: 'isax-people' },
@@ -86,9 +86,7 @@ const MobileHeader: React.FC = () => {
   const tabs = [
     { to: all_routes.homeone, label: t('nav.home'), icon: 'isax-home-2' },
     { to: all_routes.masterclass, label: t('mobileNav.classes', 'Classes'), icon: 'isax-video-play' },
-    challengeOn
-      ? { to: all_routes.challenge, label: t('nav.challenge', 'Challenge'), icon: 'isax-cake' }
-      : { to: all_routes.ebooks, label: t('nav.ebooks', 'Ebooks'), icon: 'isax-book-1' },
+    { to: all_routes.boutique, label: t('nav.boutique', 'Boutique'), icon: 'isax-shopping-cart' },
     { to: all_routes.courseList, label: t('nav.courses'), icon: 'isax-book' },
     isAuthenticated
       ? { to: dashboard, label: t('mobileNav.me', 'My space'), icon: 'isax-user' }

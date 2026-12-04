@@ -104,9 +104,10 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
   const siteLinks = [
     { label: t('nav.home'),             to: all_routes.homeone,     icon: 'isax-home-2' },
     { label: t('nav.masterclasses'),    to: all_routes.masterclass, icon: 'isax-video-play' },
-    ...(challengeOn ? [{ label: t('nav.challenge', 'Challenge'), to: all_routes.challenge, icon: 'isax-cake' }] : []),
+    { label: t('nav.boutique', 'Boutique'), to: all_routes.boutique, icon: 'isax-shopping-cart' },
   ];
   const academyLinks = [
+    ...(challengeOn ? [{ label: t('nav.challenge', 'Challenge'), to: all_routes.challenge, icon: 'isax-cake' }] : []),
     { label: t('nav.courses'),   to: all_routes.courseList, icon: 'isax-book' },
     { label: t('nav.ebooks', 'Ebooks'), to: all_routes.ebooks, icon: 'isax-book-1' },
     { label: t('nav.community'), to: all_routes.blogGrid,   icon: 'isax-people' },
@@ -475,6 +476,16 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
             </div>
           )}
         </div>
+
+        {/* ── Boutique: always one tap away, also where the centre links are folded away ── */}
+        <Link
+          to={all_routes.boutique}
+          className="topbar-action-btn topbar-boutique-btn"
+          aria-label={t('nav.boutique', 'Boutique')}
+          title={t('nav.boutique', 'Boutique')}
+        >
+          <i className="isax isax-shopping-cart" aria-hidden="true" />
+        </Link>
 
         {/* ── Search: a round icon that opens into a field (hover on computers, tap on phones) ── */}
         <form

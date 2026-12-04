@@ -55,7 +55,7 @@ const AdminBoutique: React.FC = () => {
     setUploading(true);
     setErr('');
     try {
-      const ready = await prepareShopImage(file, { transparent: true });
+      const ready = await prepareShopImage(file, { transparent: true, trim: true });
       const url = await boutiqueService.uploadImage(ready, undefined, true);
       setDraft((d) => (d ? { ...d, logoUrl: url } : d));
     } catch (e) {

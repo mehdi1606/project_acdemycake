@@ -69,6 +69,7 @@ const BoutiquePage: React.FC = () => {
   const [onHold, setOnHold] = useState(false);
   const [preview, setPreview] = useState(false);
   const [loading, setLoading] = useState(true);
+  const { isAuthenticated } = useAppSelector((s) => s.auth);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -125,11 +126,29 @@ const BoutiquePage: React.FC = () => {
       <section className="bq-brands-sec">
         <div className="lib-wrap">
           <div className="lib-head">
-            <p className="lib-kicker lib-kicker--dark">{t('boutique.brandsKicker', 'Our brands')}</p>
-            <h2>{t('boutique.brandsTitle', 'Choose a house')}</h2>
+            <p className="lib-kicker lib-kicker--dark">{t('boutique.brandsKicker2', 'Selected by SARALÖWE')}</p>
+            <h2>{t('boutique.brandsTitle2', 'Our partner houses')}</h2>
             <span className="lib-ornament" aria-hidden="true"><i /></span>
-            {preview && <p className="bq-preview">{t('boutique.previewNote', 'The boutique is on hold: only admins and brands see the products.')}</p>}
           </div>
+
+          {onHold && !loading && !error && (
+            <div className="bq-opening">
+              <span className="bq-opening__frame" aria-hidden="true" />
+              <span className="bq-opening__seal" aria-hidden="true"><i className="isax isax-crown" /></span>
+              <p className="bq-opening__kicker">{t('boutique.openingKicker', 'Grand opening')}</p>
+              <h3 className="bq-opening__title">{t('boutique.openingTitle', 'The boutique opens its doors very soon')}</h3>
+              <p className="bq-opening__text">
+                {t('boutique.openingText', 'Our partner houses are preparing their finest pieces for you. Ordering opens here, with cash on delivery, as soon as everything is ready.')}
+              </p>
+              <span className="bq-opening__line" aria-hidden="true"><span /></span>
+              {!isAuthenticated && (
+                <Link to={all_routes.register} className="lib-btn lib-btn--gold lib-btn--lg">
+                  {t('boutique.openingCta', 'Create my free account to be the first')} <i className="isax isax-arrow-right-3 lib-flip" />
+                </Link>
+              )}
+              {preview && <p className="bq-opening__preview">{t('boutique.previewNote2', 'Preview: you can open the brands because you are an admin or a brand.')}</p>}
+            </div>
+          )}
 
           {loading ? (
             <div className="bq-brands">{[0, 1, 2].map((i) => <span key={i} className="bq-brand bq-brand--skel" />)}</div>
@@ -146,7 +165,7 @@ const BoutiquePage: React.FC = () => {
                     <h3>{b.name}</h3>
                     {b.tagline && <p>{b.tagline}</p>}
                     {closed ? (
-                      <span className="bq-soon">{t('boutique.comingSoon', 'Coming soon')}</span>
+                      <span className="bq-soon bq-soon--line">{t('boutique.comingSoon', 'Coming soon')}</span>
                     ) : (
                       <span className="bq-brand__count">
                         {t('boutique.productCount', '{{count}} products', { count: b.productCount || 0 })}
