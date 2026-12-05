@@ -56,6 +56,8 @@ export interface User {
   eliteApprovedAt?: string | null;
   /** Badge level kept from before the harder ladder. */
   badgeFloor?: number;
+  /** Super admin: an admin who also sees platform monitoring. */
+  superAdmin?: boolean;
   email: string;
   fullName: string;
   avatarUrl?: string;

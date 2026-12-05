@@ -85,6 +85,7 @@ const AdminInvoices                 = lazy(() => import("../admin/invoices/admin
 const AdminCaptures                 = lazy(() => import("../admin/captures/adminCaptures"));
 const AdminBoutique                 = lazy(() => import("../admin/boutique/adminBoutique"));
 const AdminPlatform                 = lazy(() => import("../admin/platform/adminPlatform"));
+const AdminMonitoring               = lazy(() => import("../admin/monitoring/adminMonitoring"));
 const BoutiquePage                  = lazy(() => import("../Boutique/boutiquePage"));
 const BoutiqueProducts              = lazy(() => import("../Boutique/boutiqueProducts"));
 const BoutiqueProduct               = lazy(() => import("../Boutique/boutiqueProduct"));
@@ -624,6 +625,11 @@ export const publicRoutes = [
   {
     path: routes.adminPlatform,
     element: <RoleGuard allowedRoles={['ADMIN']}><AdminPlatform /></RoleGuard>,
+    route: Route,
+  },
+  {
+    path: routes.adminMonitoring,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminMonitoring /></RoleGuard>,
     route: Route,
   },
   {

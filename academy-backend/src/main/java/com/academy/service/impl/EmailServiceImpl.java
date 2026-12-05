@@ -277,6 +277,19 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     @Async
+    public void sendMonitoringAlert(String to, java.util.List<String[]> rows) {
+        EmailContent c = EmailContent.of("Saralöwe monitoring: " + rows.get(0)[0] + (rows.size() > 1 ? " (+" + (rows.size() - 1) + ")" : ""))
+                .preheader(rows.get(0)[1])
+                .eyebrow("Platform monitoring")
+                .title(rows.size() == 1 ? "Something needs a look" : rows.size() + " things need a look")
+                .paragraph("The monitoring check found the following on the platform. The same alert is not sent again for 3 hours.");
+        for (String[] r : rows) c.detail(r[0], r[1]);
+        c.cta("Open monitoring", url("/admin/monitoring"));
+        send(to, c);
+    }
+
+    @Override
+    @Async
     public void sendShopOrderAlert(String to, String recipientName, String brandName, String ref, boolean reservation,
                                    String product, int quantity, String total, String customer, String phone,
                                    String city, String address, String note) {

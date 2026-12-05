@@ -40,9 +40,10 @@ public class UserPrincipal implements UserDetails {
                 .role(user.getRole())
                 .isEmailVerified(user.getIsEmailVerified())
                 .isBanned(user.getIsBanned())
-                .authorities(Collections.singletonList(
-                        new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
-                ))
+                .authorities(com.academy.monitoring.SuperAdmins.isSuper(user)
+                        ? java.util.List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()),
+                                            new SimpleGrantedAuthority("ROLE_SUPERADMIN"))
+                        : Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())))
                 .build();
     }
 

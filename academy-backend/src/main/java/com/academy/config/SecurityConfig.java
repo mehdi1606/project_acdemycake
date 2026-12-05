@@ -171,6 +171,7 @@ public class SecurityConfig {
                                 return new org.springframework.security.authorization.AuthorizationDecision(true);
                             })
                         // Admin endpoints
+                        .requestMatchers("/api/v1/superadmin/**").hasRole("SUPERADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         // Boutique brand space: brand logins, and the admin naming a brand
                         .requestMatchers("/api/v1/brand/**").hasAnyRole("BRAND", "ADMIN")

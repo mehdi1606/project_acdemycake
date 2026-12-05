@@ -60,4 +60,7 @@ public interface EmailService {
                             String city, String address, String note);
 
     void sendCaptureWarning(User user, int number, int banAt, String reason);
+
+    /** Platform monitoring alert for a super admin: one {title, detail} row per problem. */
+    void sendMonitoringAlert(String to, java.util.List<String[]> rows);
 }

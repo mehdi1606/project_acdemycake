@@ -157,6 +157,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
         { title: t('sidebar.captures', 'Screenshot attempts'),    icon: 'isax isax-camera',         route: all_routes.adminCaptures },
         { title: t('sidebar.boutique', 'Boutique & brands'),       icon: 'isax isax-shopping-cart',           route: all_routes.adminBoutique },
         { title: t('sidebar.platform', 'Platform control'),        icon: 'isax isax-setting-2', route: all_routes.adminPlatform },
+        ...(user?.superAdmin ? [{ title: t('sidebar.monitoring', 'Monitoring'), icon: 'isax isax-monitor', route: all_routes.adminMonitoring }] : []),
         { title: t('sidebar.updates', 'Updates & notifications'), icon: 'isax isax-notification-bing', route: all_routes.adminUpdates },
         { title: t('sidebar.instagram', 'Instagram'),             icon: 'isax isax-instagram',      route: all_routes.adminInstagram },
         { title: t('sidebar.challengeAdmin', 'Cake Challenge'),   icon: 'isax isax-cake',             route: all_routes.adminChallenge },

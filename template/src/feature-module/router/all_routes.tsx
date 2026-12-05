@@ -96,6 +96,7 @@ export const all_routes = {
     adminCaptures: '/admin/captures',
     adminBoutique: '/admin/boutique',
     adminPlatform: '/admin/platform',
+    adminMonitoring: '/admin/monitoring',
     boutique: '/boutique',
     boutiqueBrand: '/boutique/:brand',
     boutiqueProduct: '/boutique/p/:id',

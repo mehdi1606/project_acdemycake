@@ -86,6 +86,8 @@ spring:
 # Application Configuration
 app:
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  # Admins (comma separated emails) who also get the platform monitoring page and its alert emails
+  superadmin-emails: ${SUPERADMIN_EMAILS:}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
 

@@ -58,6 +58,8 @@ public class UserResponse {
     private LocalDateTime eliteApprovedAt;
     /** Badge level kept from before the harder ladder (the badge never goes below it). */
     private Integer badgeFloor;
+    /** Admin listed in SUPERADMIN_EMAILS on the server: sees the monitoring page. */
+    private Boolean superAdmin;
     private LocalDateTime bannedAt;
     private String banReason;
 
@@ -81,6 +83,7 @@ public class UserResponse {
                 .banReason(user.getBanReason())
                 .eliteApprovedAt(user.getEliteApprovedAt())
                 .badgeFloor(user.getBadgeFloor() == null ? 0 : user.getBadgeFloor())
+                .superAdmin(com.academy.monitoring.SuperAdmins.isSuper(user) ? Boolean.TRUE : null)
                 .build();
     }
 }
