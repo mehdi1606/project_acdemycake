@@ -11,6 +11,7 @@ import { Spin } from 'antd';
 import { useAppSelector } from '../../core/redux/hooks';
 import { messageService, ConversationInfo, ChatMessage } from '../../services/api/message.service';
 import { getFileUrl } from '../../environment';
+import { prepareShopImage } from '../../components/boutique/shopImage';
 import wsService from '../../services/websocket/websocketService';
 import BadgeAvatar from '../../components/BadgeAvatar';
 import { getBadgeFromRole } from '../../config/badges';
@@ -251,9 +252,31 @@ const ChatPage: React.FC<ChatPageProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // ── pictures: instructors and admins only (the server checks it too) ───────
+  const canSendPictures = currentUser?.role === 'INSTRUCTOR' || currentUser?.role === 'ADMIN';
+  const pictureInputRef = useRef<HTMLInputElement>(null);
+  const [pictureError, setPictureError] = useState('');
+
+  const onPicturePicked = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !activeConv || sending) return;
+    setPictureError('');
+    setSending(true);
+    try {
+      const ready = await prepareShopImage(file); // shrinks big photos to about 1 MB
+      const url = await messageService.uploadAttachment(ready);
+      setSending(false);
+      await sendMessage(url);
+    } catch {
+      setPictureError(t('chat.pictureError', 'This picture could not be sent. Use a JPG, PNG or WebP photo.'));
+      setSending(false);
+    }
+  };
+
   // ── send message ──────────────────────────────────────────────────────────
-  const sendMessage = async () => {
-    if (!draft.trim() || !activeConv || sending) return;
+  const sendMessage = async (attachmentUrl?: string) => {
+    if ((!draft.trim() && !attachmentUrl) || !activeConv || sending) return;
     const text = draft.trim();
     setSending(true);
     setDraft('');
@@ -267,13 +290,14 @@ const ChatPage: React.FC<ChatPageProps> = ({
       receiverId: activeConv.participantId,
       receiverName: activeConv.participantName,
       content: text,
+      attachmentUrl: attachmentUrl ?? null,
       isRead: false,
       createdAt: new Date().toISOString(),
     };
     setMessages((prev) => [...prev, optimistic]);
 
     try {
-      const sent = await messageService.sendMessage(activeConv.participantId, text);
+      const sent = await messageService.sendMessage(activeConv.participantId, text, attachmentUrl);
       // Replace optimistic with real
       setMessages((prev) => prev.map((m) => (m.id === optimistic.id ? sent : m)));
 
@@ -281,7 +305,7 @@ const ChatPage: React.FC<ChatPageProps> = ({
       setConversations((prev) =>
         prev.map((c) =>
           c.participantId === activeConv.participantId
-            ? { ...c, lastMessage: text, lastMessageAt: sent.createdAt }
+            ? { ...c, lastMessage: text || t('chat.photo', 'Photo'), lastMessageAt: sent.createdAt }
             : c
         )
       );
@@ -482,11 +506,19 @@ const ChatPage: React.FC<ChatPageProps> = ({
                               className={`d-flex flex-column${isMine ? ' align-items-end me-2' : ' align-items-start'}`}
                               style={{ maxWidth: '72%' }}
                             >
-                              <div
-                                className={`lx-bubble ${isMine ? 'is-mine' : 'is-theirs'}`}
-                              >
-                                {msg.content}
-                              </div>
+                              {msg.attachmentUrl && (
+                                <a href={getFileUrl(msg.attachmentUrl) ?? msg.attachmentUrl} target="_blank" rel="noopener noreferrer"
+                                   className={`lx-chat-photo${isMine ? ' is-mine' : ''}`}>
+                                  <img src={getFileUrl(msg.attachmentUrl) ?? msg.attachmentUrl} alt={t('chat.photo', 'Photo')} loading="lazy" />
+                                </a>
+                              )}
+                              {msg.content && (
+                                <div
+                                  className={`lx-bubble ${isMine ? 'is-mine' : 'is-theirs'}`}
+                                >
+                                  {msg.content}
+                                </div>
+                              )}
                               <small
                                 className="text-muted mt-1"
                                 title={formatFullTime(msg.createdAt)}
@@ -511,7 +543,23 @@ const ChatPage: React.FC<ChatPageProps> = ({
                   </div>
 
                   {/* Compose */}
+                  {pictureError && <p className="px-3 pt-2 mb-0 text-danger" style={{ fontSize: 12.5 }} role="alert">{pictureError}</p>}
                   <div className="border-top p-3 d-flex gap-2 align-items-end">
+                    {canSendPictures && (
+                      <>
+                        <input ref={pictureInputRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onPicturePicked} />
+                        <button
+                          type="button"
+                          className="btn btn-light d-inline-flex align-items-center flex-shrink-0 lx-chat-attach"
+                          onClick={() => pictureInputRef.current?.click()}
+                          disabled={sending}
+                          aria-label={t('chat.sendPicture', 'Send a picture')}
+                          title={t('chat.sendPicture', 'Send a picture')}
+                        >
+                          <i className="isax isax-gallery-add" />
+                        </button>
+                      </>
+                    )}
                     <textarea
                       ref={inputRef}
                       className="form-control"
@@ -526,7 +574,7 @@ const ChatPage: React.FC<ChatPageProps> = ({
                     <button
                       type="button"
                       className="btn btn-primary d-inline-flex align-items-center flex-shrink-0"
-                      onClick={sendMessage}
+                      onClick={() => sendMessage()}
                       disabled={!draft.trim() || sending}
                     >
                       {sending ? (

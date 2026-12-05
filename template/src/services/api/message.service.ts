@@ -1,4 +1,4 @@
-import api from './axios.config';
+import api, { apiMultipart } from './axios.config';
 
 export interface ConversationInfo {
   participantId: string;
@@ -18,6 +18,9 @@ export interface ChatMessage {
   receiverId: string;
   receiverName: string;
   content: string;
+  /** A picture sent with the message (instructors and admins can send pictures). */
+  attachmentUrl?: string | null;
+  attachmentType?: string | null;
   isRead: boolean;
   createdAt: string;
 }
@@ -42,8 +45,16 @@ class MessageService {
     return response.data;
   }
 
-  async sendMessage(receiverId: string, content: string): Promise<ChatMessage> {
-    const response = await api.post<ChatMessage>('/messages/send', { receiverId, content });
+  async sendMessage(receiverId: string, content: string, attachmentUrl?: string): Promise<ChatMessage> {
+    const response = await api.post<ChatMessage>('/messages/send', { receiverId, content, attachmentUrl });
+    return response.data;
+  }
+
+  /** Instructors and admins: upload a picture, then send its address with sendMessage. */
+  async uploadAttachment(file: File): Promise<string> {
+    const form = new FormData();
+    form.append('file', file);
+    const response = await apiMultipart.post<string>('/messages/attachments', form);
     return response.data;
   }
 

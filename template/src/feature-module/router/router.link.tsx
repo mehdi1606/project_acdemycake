@@ -590,7 +590,7 @@ export const publicRoutes = [
   },
   {
     path: routes.adminCategories,
-    element: <RoleGuard allowedRoles={['ADMIN']}><SuperAdminOnly><AdminCategories /></SuperAdminOnly></RoleGuard>,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminCategories /></RoleGuard>,
     route: Route,
   },
   {
@@ -600,7 +600,7 @@ export const publicRoutes = [
   },
   {
     path: routes.adminUpdates,
-    element: <RoleGuard allowedRoles={['ADMIN']}><SuperAdminOnly><AdminUpdates /></SuperAdminOnly></RoleGuard>,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminUpdates /></RoleGuard>,
     route: Route,
   },
   {
@@ -650,7 +650,7 @@ export const publicRoutes = [
   },
   {
     path: routes.adminAnalytics,
-    element: <RoleGuard allowedRoles={['ADMIN']}><SuperAdminOnly><AdminAnalytics /></SuperAdminOnly></RoleGuard>,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminAnalytics /></RoleGuard>,
     route: Route,
   },
   {
@@ -660,17 +660,17 @@ export const publicRoutes = [
   },
   {
     path: routes.adminReports,
-    element: <RoleGuard allowedRoles={['ADMIN']}><SuperAdminOnly><AdminReports /></SuperAdminOnly></RoleGuard>,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminReports /></RoleGuard>,
     route: Route,
   },
   {
     path: routes.adminChallenge,
-    element: <RoleGuard allowedRoles={['ADMIN']}><SuperAdminOnly><AdminChallenge /></SuperAdminOnly></RoleGuard>,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminChallenge /></RoleGuard>,
     route: Route,
   },
   {
     path: routes.adminCoupons,
-    element: <RoleGuard allowedRoles={['ADMIN']}><SuperAdminOnly><AdminCoupons /></SuperAdminOnly></RoleGuard>,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminCoupons /></RoleGuard>,
     route: Route,
   },
   {

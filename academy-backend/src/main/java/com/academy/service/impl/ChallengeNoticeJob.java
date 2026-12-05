@@ -82,7 +82,7 @@ public class ChallengeNoticeJob {
 
     private List<User> members() {
         List<UUID> ids = jdbc.queryForList(
-                "SELECT id FROM users WHERE is_email_verified AND NOT is_deleted AND NOT is_banned", UUID.class);
+                "SELECT id FROM users WHERE is_email_verified AND NOT is_deleted AND NOT is_banned AND role <> 'BRAND'", UUID.class);
         return users.findAllById(ids);
     }
 }

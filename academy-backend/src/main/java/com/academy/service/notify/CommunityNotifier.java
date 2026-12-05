@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
  * the member's bell and on their phone/computer if they turned notifications on.
  *
  * <ul>
- *   <li>Instructors and admins: every new post and every new comment.</li>
+ *   <li>Instructors and admins: every new post. Admins (moderators) also every new comment.</li>
  *   <li>Members: comments on their posts, replies to their comments, being tagged,
  *       likes on their posts and comments, and a comment of theirs removed by a moderator.</li>
  * </ul>
@@ -70,7 +70,8 @@ public class CommunityNotifier {
                     NotificationType.COMMUNITY, link(post), null, true);
         }
         String where = excerpt(post.getTitle() != null && !post.getTitle().isBlank() ? post.getTitle() : post.getContent());
-        for (User staff : staff()) {
+        // Instructors hear about posts, not every comment; admins keep comments to moderate them.
+        for (User staff : users.findByRoleAndIsDeletedFalse(UserRole.ADMIN)) {
             if (!done.add(staff.getId())) continue;
             notifications.notify(staff,
                     "New comment in the community", said + " (« " + where + " »)",

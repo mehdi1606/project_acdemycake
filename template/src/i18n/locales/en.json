@@ -298,6 +298,7 @@
     "brand": "Brand"
   },
   "sidebar": {
+    "communityGroup": "Community",
     "sales": "Sales",
     "coursesGroup": "Courses",
     "members": "Members",
@@ -5108,6 +5109,9 @@
     "message": "Message"
   },
   "chat": {
+    "pictureError": "This picture could not be sent. Use a JPG, PNG or WebP photo.",
+    "sendPicture": "Send a picture",
+    "photo": "Photo",
     "placeholder": "Type a message… (Enter to send, Shift+Enter for new line)",
     "safetyNote": "Be kind. For everyone's safety, the SARALÖWE team can review conversations."
   },

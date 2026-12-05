@@ -37,10 +37,14 @@ import java.util.UUID;
 @Transactional(readOnly = true)
 public class MessageServiceImpl implements MessageService {
 
+    /** Folder for pictures sent in messages. */
+    public static final String ATTACHMENT_DIR = "messages";
+
     private final MessageRepository messageRepository;
     private final UserService userService;
     private final NotificationService notificationService;
     private final SimpMessagingTemplate messagingTemplate;
+    private final com.academy.service.FileStorageService files;
 
     @Override
     public List<ConversationResponse> getConversations() {
@@ -97,12 +101,28 @@ public class MessageServiceImpl implements MessageService {
             throw new BadRequestException("Cannot send message to yourself");
         }
 
+        // Pictures: instructors and admins only, and only pictures uploaded through /messages/attachments.
+        String attachment = request.getAttachmentUrl() == null || request.getAttachmentUrl().isBlank() ? null : request.getAttachmentUrl().trim();
+        if (attachment != null) {
+            if (currentUser.getRole() != com.academy.entity.enums.UserRole.INSTRUCTOR
+                    && currentUser.getRole() != com.academy.entity.enums.UserRole.ADMIN) {
+                throw new BadRequestException("Only instructors can send pictures in messages");
+            }
+            if (!attachment.startsWith(files.getFileUrl(ATTACHMENT_DIR + "/"))) {
+                throw new BadRequestException("This picture was not uploaded here");
+            }
+        }
+        String content = request.getContent() == null ? "" : request.getContent().trim();
+        if (content.isEmpty() && attachment == null) {
+            throw new BadRequestException("Message content is required");
+        }
+
         Message message = Message.builder()
                 .sender(currentUser)
                 .receiver(receiver)
-                .content(request.getContent())
-                .attachmentUrl(request.getAttachmentUrl())
-                .attachmentType(request.getAttachmentType())
+                .content(content)
+                .attachmentUrl(attachment)
+                .attachmentType(attachment == null ? null : "image")
                 .build();
 
         message = messageRepository.save(message);
@@ -121,7 +141,7 @@ public class MessageServiceImpl implements MessageService {
         notificationService.sendMessageNotification(
                 receiver,
                 currentUser.getFullName(),
-                truncateMessage(request.getContent()),
+                truncateMessage(content.isEmpty() ? "📷 Photo" : content),
                 currentUser.getId()
         );
 

@@ -18,7 +18,7 @@ public class SendMessageRequest {
     @NotNull(message = "Receiver ID is required")
     private UUID receiverId;
 
-    @NotBlank(message = "Message content is required")
+    /** May be empty when the message is a picture (instructors and admins only). */
     private String content;
 
     private String attachmentUrl;

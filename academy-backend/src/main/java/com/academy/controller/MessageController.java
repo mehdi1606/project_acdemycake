@@ -23,6 +23,7 @@ import java.util.UUID;
 public class MessageController {
 
     private final MessageService messageService;
+    private final com.academy.service.FileStorageService files;
 
     @GetMapping("/conversations")
     @Operation(summary = "Get all conversations")
@@ -40,6 +41,24 @@ public class MessageController {
 
         PageResponse<MessageResponse> response = messageService.getConversation(userId, page, size);
         return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    /** Uploads a picture to send in a message. Instructors and admins only; JPG, PNG or WebP up to 2 MB. */
+    @PostMapping(value = "/attachments", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @Operation(summary = "Upload a picture for a message (instructors and admins)")
+    public ResponseEntity<ApiResponse<String>> uploadAttachment(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        if (file == null || file.isEmpty()) throw new com.academy.exception.BadRequestException("The picture is empty");
+        if (file.getSize() > 2 * 1024 * 1024) throw new com.academy.exception.BadRequestException("The picture is larger than 2 MB");
+        byte[] b;
+        try { b = file.getBytes(); } catch (java.io.IOException e) { throw new com.academy.exception.BadRequestException("The picture could not be read"); }
+        String ext = null;
+        if (b.length > 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) ext = "jpg";
+        else if (b.length > 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') ext = "png";
+        else if (b.length > 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P') ext = "webp";
+        if (ext == null) throw new com.academy.exception.BadRequestException("Use a JPG, PNG or WebP picture");
+        String url = files.getFileUrl(files.storeBytes(b, com.academy.service.impl.MessageServiceImpl.ATTACHMENT_DIR, ext));
+        return ResponseEntity.ok(ApiResponse.success("Picture uploaded", url));
     }
 
     @PostMapping("/send")

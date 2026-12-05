@@ -35,6 +35,7 @@ public class CourseAnnouncer {
         int n = 0;
         for (User u : users.findByIsDeletedFalse()) {
             if (u.getId().equals(instructorId)) continue;
+            if (u.getRole() == com.academy.entity.enums.UserRole.BRAND) continue; // boutique logins: not academy members
             try {
                 // the phone notification goes out once to every device below, not member by member
                 notifications.notify(u, t, m, tAr, mAr, NotificationType.COURSE, link, null, false);

@@ -926,6 +926,15 @@ $glp-focus: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 0 0 5px #{$glp-gold};
         border-end-start-radius: 6px;
       }
     }
+    // a picture sent by an instructor or admin
+    .lx-chat-photo {
+      display: block; margin-bottom: 4px; border-radius: 18px; overflow: hidden; line-height: 0;
+      max-width: min(280px, 100%); box-shadow: 0 0 0 1px $glp-line, 0 10px 24px -16px rgba(40, 15, 25, 0.45);
+      border-end-start-radius: 6px;
+      &.is-mine { border-end-start-radius: 18px; border-end-end-radius: 6px; }
+      img { display: block; width: 100%; height: auto; max-height: 320px; object-fit: cover; }
+    }
+    .lx-chat-attach { width: 42px; height: 38px; justify-content: center; border-radius: 12px; font-size: 18px; color: $glp-burg-deep; }
     .lx-online-dot { background: $glp-gold !important; box-shadow: 0 0 0 2px #fff; }
     .lx-chat-read { color: $glp-gold; }
   }

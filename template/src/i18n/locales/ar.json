@@ -298,6 +298,7 @@
     "brand": "علامة تجارية"
   },
   "sidebar": {
+    "communityGroup": "المجتمع",
     "sales": "المبيعات",
     "coursesGroup": "الدورات",
     "members": "الأعضاء",
@@ -5183,6 +5184,9 @@
     "message": "مراسلة"
   },
   "chat": {
+    "pictureError": "تعذّر إرسال هذه الصورة. استعملوا صورة JPG أو PNG أو WebP.",
+    "sendPicture": "إرسال صورة",
+    "photo": "صورة",
     "placeholder": "اكتبوا رسالة… (Enter للإرسال، Shift+Enter لسطر جديد)",
     "safetyNote": "كونوا لطفاء. حفاظاً على سلامة الجميع، يمكن لفريق SARALÖWE مراجعة المحادثات."
   },
