@@ -228,9 +228,11 @@ const AdminDashboard = () => {
           <div className="lx-card h-100">
             <div className="lx-card-header">
               <h6>{t('admin.reports.revenue', 'Revenue Overview')}</h6>
-              <Link to={all_routes.adminAnalytics} className="lx-view-all">
-                {t('admin.reports.generate', 'View Analytics')}
-              </Link>
+              {user?.superAdmin && (
+                <Link to={all_routes.adminAnalytics} className="lx-view-all">
+                  {t('admin.reports.generate', 'View Analytics')}
+                </Link>
+              )}
             </div>
             <div className="lx-card-body" style={{ paddingTop: 8 }}>
               {dashboard?.revenueHistory?.length ? (
@@ -262,7 +264,9 @@ const AdminDashboard = () => {
                   { label: t('admin.sidebar.pendingApprovals', 'Pending Approvals'), icon: 'isax isax-clock',         route: all_routes.adminPendingCourses },
                   { label: t('admin.users.title', 'Manage Users'),                 icon: 'isax isax-user-add',      route: all_routes.adminUsers },
                   { label: t('admin.transactions.title', 'Transactions'),           icon: 'isax isax-card',          route: all_routes.adminTransactions },
-                  { label: t('admin.reports.title', 'View Reports'),               icon: 'isax isax-document-text', route: all_routes.adminReports },
+                  user?.superAdmin
+                    ? { label: t('admin.reports.title', 'View Reports'),           icon: 'isax isax-document-text', route: all_routes.adminReports }
+                    : { label: t('admin.sidebar.subscriptions', 'Subscriptions'),   icon: 'isax isax-crown',         route: all_routes.adminSubscriptions },
                 ].map((a, i) => (
                   <div key={i} className="col-md-3 col-6">
                     <Link to={a.route} className="lx-quick-tile">

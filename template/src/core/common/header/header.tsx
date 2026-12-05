@@ -546,7 +546,7 @@ const DesktopHeader = () => {
                             <>
                               <MenuItem icon="isax-people" label={t('nav.manageUsers')} onClick={() => handleMenuItemClick(all_routes.adminUsers)} />
                               <MenuItem icon="isax-book" label={t('nav.manageCourses')} onClick={() => handleMenuItemClick(all_routes.adminCourses)} />
-                              <MenuItem icon="isax-folder-2" label={t('nav.categories')} onClick={() => handleMenuItemClick(all_routes.adminCategories)} />
+                              {user?.superAdmin && <MenuItem icon="isax-folder-2" label={t('nav.categories')} onClick={() => handleMenuItemClick(all_routes.adminCategories)} />}
                             </>
                           )}
 

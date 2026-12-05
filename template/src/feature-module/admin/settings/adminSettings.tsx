@@ -48,7 +48,11 @@ const AdminSettings = () => {
   const [pricingLoading, setPricingLoading] = useState<boolean>(true);
   const [pricingSaving,  setPricingSaving]  = useState<boolean>(false);
 
+  // Pricing is part of the platform setup: super admins only (the server refuses it to normal admins).
+  const canSetPricing = !!user?.superAdmin;
+
   useEffect(() => {
+    if (!canSetPricing) return undefined;
     let active = true;
     adminService.getPricingSettings()
       .then((p) => {
@@ -60,7 +64,7 @@ const AdminSettings = () => {
       .catch(() => { /* leave fields empty on failure */ })
       .finally(() => { if (active) setPricingLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [canSetPricing]);
 
   const handleSavePricing = async () => {
     const y = parseFloat(yearlyPrice);
@@ -150,7 +154,8 @@ const AdminSettings = () => {
         </div>
       </div>
 
-      {/* Subscription Pricing Card (dynamic) */}
+      {/* Subscription Pricing Card (dynamic): super admins only */}
+      {canSetPricing && (
       <div className="lx-card" style={{ marginBottom: 24 }}>
         <div className="lx-card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <h5 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--lx-text)' }}>
@@ -206,6 +211,7 @@ const AdminSettings = () => {
           )}
         </div>
       </div>
+      )}
 
       {/* Quick Links */}
       <div className="lx-card">

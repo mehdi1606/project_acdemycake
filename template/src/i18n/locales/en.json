@@ -172,6 +172,7 @@
     "boutique": "Boutique"
   },
   "common": {
+    "superAdmin": "Super admin",
     "search": "Search",
     "filter": "Filter",
     "sort": "Sort",
@@ -297,6 +298,10 @@
     "brand": "Brand"
   },
   "sidebar": {
+    "sales": "Sales",
+    "coursesGroup": "Courses",
+    "members": "Members",
+    "superAdmin": "Super admin",
     "learning": "Learning",
     "account": "Account",
     "teaching": "Teaching",
@@ -5715,6 +5720,11 @@
       "boutiqueNewOrders": "Boutique: orders to handle",
       "boutiqueOrdersToday": "Boutique: orders today"
     }
+  },
+  "superOnly": {
+    "title": "Super admins only",
+    "text": "This page is part of the platform setup. Ask a super admin if something here needs to change.",
+    "back": "Back to the dashboard"
   },
   "adminPlatform": {
     "confirmMaintenance": "Put the platform in maintenance? Members and visitors will only see the maintenance screen until you switch it off.",

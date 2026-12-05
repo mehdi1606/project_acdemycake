@@ -120,7 +120,28 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
     },
   ];
 
-  /* ─── Admin navigation ── */
+  /* ─── Admin navigation ──
+     Normal admins see the daily work only. Super admins also get the setup and technical pages
+     (the server refuses those pages to normal admins too). */
+  const superAdminGroups: SidebarGroup[] = user?.superAdmin ? [
+    {
+      label: t('sidebar.superAdmin', 'Super admin'),
+      items: [
+        { title: t('sidebar.monitoring', 'Monitoring'),              icon: 'isax isax-monitor',          route: all_routes.adminMonitoring },
+        { title: t('sidebar.platform', 'Platform control'),          icon: 'isax isax-setting-2',        route: all_routes.adminPlatform },
+        { title: t('sidebar.siteSettings', 'Site Settings'),         icon: 'isax isax-setting-2',        route: all_routes.adminSettings },
+        { title: t('sidebar.categories', 'Categories'),              icon: 'isax isax-folder-2',         route: all_routes.adminCategories },
+        { title: t('sidebar.coupons', 'Coupons'),                    icon: 'isax isax-discount-shape',   route: all_routes.adminCoupons },
+        { title: t('sidebar.challengeAdmin', 'Cake Challenge'),      icon: 'isax isax-cake',             route: all_routes.adminChallenge },
+        { title: t('sidebar.analytics', 'Analytics'),                icon: 'isax isax-chart-2',          route: all_routes.adminAnalytics },
+        { title: t('sidebar.reports', 'Reports'),                    icon: 'isax isax-document-text',    route: all_routes.adminReports },
+        { title: t('sidebar.updates', 'Updates & notifications'),    icon: 'isax isax-notification-bing', route: all_routes.adminUpdates },
+        { title: t('sidebar.instagram', 'Instagram'),                icon: 'isax isax-instagram',        route: all_routes.adminInstagram },
+        { title: t('sidebar.captures', 'Screenshot attempts'),       icon: 'isax isax-camera',           route: all_routes.adminCaptures },
+      ],
+    },
+  ] : [];
+
   const adminNav: SidebarGroup[] = [
     {
       label: t('sidebar.overview', 'Overview'),
@@ -129,42 +150,32 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       ],
     },
     {
-      label: t('sidebar.management', 'Management'),
+      label: t('sidebar.members', 'Members'),
       items: [
-        { title: t('sidebar.manageUsers', 'Manage Users'),        icon: 'isax isax-people',    route: all_routes.adminUsers },
-        { title: t('sidebar.manageCourses', 'Manage Courses'),    icon: 'isax isax-book',      route: all_routes.adminCourses },
-        { title: t('sidebar.pendingApprovals', 'Pending Approvals'), icon: 'isax isax-clock', route: all_routes.adminPendingCourses },
-        { title: t('sidebar.quizResults', 'Quiz Results'),       icon: 'isax isax-medal-star', route: all_routes.instructorQuizResult },
-        { title: t('sidebar.categories', 'Categories'),           icon: 'isax isax-folder-2',  route: all_routes.adminCategories },
+        { title: t('sidebar.manageUsers', 'Manage Users'),        icon: 'isax isax-people',      route: all_routes.adminUsers },
+        { title: t('sidebar.memberMessages', 'Member messages'),  icon: 'isax isax-messages-3',  route: all_routes.adminMessages },
+        { title: t('sidebar.supportTickets', 'Support Tickets'),  icon: 'isax isax-ticket',      route: all_routes.adminTickets },
       ],
     },
     {
-      label: t('sidebar.financeReports', 'Finance & Reports'),
+      label: t('sidebar.coursesGroup', 'Courses'),
       items: [
+        { title: t('sidebar.manageCourses', 'Manage Courses'),       icon: 'isax isax-book',        route: all_routes.adminCourses },
+        { title: t('sidebar.pendingApprovals', 'Pending Approvals'), icon: 'isax isax-clock',       route: all_routes.adminPendingCourses },
+        { title: t('sidebar.quizResults', 'Quiz Results'),          icon: 'isax isax-medal-star',  route: all_routes.instructorQuizResult },
         { title: t('sidebar.masterclassReservations', 'Masterclass Reservations'), icon: 'isax isax-ticket', route: all_routes.instructorMasterclassReservations },
-        { title: t('sidebar.transactions', 'Transactions'),   icon: 'isax isax-card',         route: all_routes.adminTransactions },
-        { title: t('adminInvoices.nav', 'Invoices'),           icon: 'isax isax-receipt-2',    route: all_routes.adminInvoices },
-        { title: t('sidebar.subscriptions', 'Subscriptions'), icon: 'isax isax-crown',        route: all_routes.adminSubscriptions },
-        { title: t('sidebar.analytics', 'Analytics'),         icon: 'isax isax-chart-2',      route: all_routes.adminAnalytics },
-        { title: t('sidebar.reports', 'Reports'),             icon: 'isax isax-document-text', route: all_routes.adminReports },
       ],
     },
     {
-      label: t('sidebar.account', 'Account'),
+      label: t('sidebar.sales', 'Sales'),
       items: [
-        { title: t('sidebar.supportTickets', 'Support Tickets'), icon: 'isax isax-ticket',          route: all_routes.adminTickets },
-        { title: t('sidebar.memberMessages', 'Member messages'),  icon: 'isax isax-messages-3',     route: all_routes.adminMessages },
-        { title: t('sidebar.captures', 'Screenshot attempts'),    icon: 'isax isax-camera',         route: all_routes.adminCaptures },
-        { title: t('sidebar.boutique', 'Boutique & brands'),       icon: 'isax isax-shopping-cart',           route: all_routes.adminBoutique },
-        { title: t('sidebar.platform', 'Platform control'),        icon: 'isax isax-setting-2', route: all_routes.adminPlatform },
-        ...(user?.superAdmin ? [{ title: t('sidebar.monitoring', 'Monitoring'), icon: 'isax isax-monitor', route: all_routes.adminMonitoring }] : []),
-        { title: t('sidebar.updates', 'Updates & notifications'), icon: 'isax isax-notification-bing', route: all_routes.adminUpdates },
-        { title: t('sidebar.instagram', 'Instagram'),             icon: 'isax isax-instagram',      route: all_routes.adminInstagram },
-        { title: t('sidebar.challengeAdmin', 'Cake Challenge'),   icon: 'isax isax-cake',             route: all_routes.adminChallenge },
-        { title: t('sidebar.coupons', 'Coupons'),                icon: 'isax isax-discount-shape',   route: all_routes.adminCoupons },
-        { title: t('sidebar.siteSettings', 'Site Settings'),     icon: 'isax isax-setting-2',        route: all_routes.adminSettings },
+        { title: t('sidebar.transactions', 'Transactions'),   icon: 'isax isax-card',          route: all_routes.adminTransactions },
+        { title: t('sidebar.subscriptions', 'Subscriptions'), icon: 'isax isax-crown',         route: all_routes.adminSubscriptions },
+        { title: t('adminInvoices.nav', 'Invoices'),           icon: 'isax isax-receipt-2',     route: all_routes.adminInvoices },
+        { title: t('sidebar.boutique', 'Boutique & brands'),   icon: 'isax isax-shopping-cart', route: all_routes.adminBoutique },
       ],
     },
+    ...superAdminGroups,
   ];
 
   /* ─── Brand navigation (boutique brand logins) ── */
@@ -207,7 +218,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
   };
 
   const getRoleLabel = () => {
-    if (user?.role === 'ADMIN')      return t('common.admin', 'Administrator');
+    if (user?.role === 'ADMIN')      return user.superAdmin ? t('common.superAdmin', 'Super admin') : t('common.admin', 'Administrator');
     if (user?.role === 'INSTRUCTOR') return t('common.instructor', 'Instructor');
     if (user?.role === 'BRAND')      return t('common.brand', 'Brand');
     return t('common.student', 'Student');

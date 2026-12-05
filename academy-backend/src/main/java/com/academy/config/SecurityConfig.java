@@ -172,6 +172,14 @@ public class SecurityConfig {
                             })
                         // Admin endpoints
                         .requestMatchers("/api/v1/superadmin/**").hasRole("SUPERADMIN")
+                        // Setup and technical pages: super admins only. Normal admins keep the daily work.
+                        .requestMatchers("/api/v1/admin/settings/**", "/api/v1/admin/analytics/**", "/api/v1/admin/reports/**",
+                                "/api/v1/admin/coupons/**", "/api/v1/admin/captures/**", "/api/v1/admin/instagram/**",
+                                "/api/v1/admin/updates/**", "/api/v1/admin/platform/**", "/api/v1/admin/challenges/**",
+                                "/api/v1/admin/campaigns/**", "/api/v1/admin/translations/**").hasRole("SUPERADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/categories/**").hasRole("SUPERADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/categories/**").hasRole("SUPERADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/categories/**").hasRole("SUPERADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         // Boutique brand space: brand logins, and the admin naming a brand
                         .requestMatchers("/api/v1/brand/**").hasAnyRole("BRAND", "ADMIN")
