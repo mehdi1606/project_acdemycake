@@ -56,6 +56,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
         { title: t('sidebar.wishlist', 'Wishlist'),      icon: 'isax isax-heart',         route: all_routes.studentWishlist },
         { title: t('sidebar.reviews', 'Reviews'),        icon: 'isax isax-star',          route: all_routes.studentReviews },
         { title: t('sidebar.challenge', 'New Year Challenge'), icon: 'isax isax-cake',     route: all_routes.challenge },
+        { title: t('sidebar.lives', 'Lives'),           icon: 'isax isax-video',         route: all_routes.lives },
       ],
     },
     {
@@ -88,6 +89,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
         { title: t('sidebar.myCourses', 'My Courses'),       icon: 'isax isax-book',           route: all_routes.instructorCourse },
         { title: t('sidebar.createCourse', 'Create Course'), icon: 'isax isax-add-circle',     route: all_routes.addNewCourse },
         { title: t('sidebar.challenge', 'New Year Challenge'), icon: 'isax isax-cake',        route: all_routes.challenge },
+        { title: t('sidebar.lives', 'Lives'),               icon: 'isax isax-video',          route: all_routes.lives },
         { title: t('sidebar.announcements', 'Announcements'),icon: 'isax isax-volume-high',   route: all_routes.instructorAnnouncements },
         { title: t('sidebar.assignments', 'Assignments'),    icon: 'isax isax-clipboard-text', route: all_routes.instructorAssignment },
       ],
@@ -176,6 +178,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
     {
       label: t('sidebar.communityGroup', 'Community'),
       items: [
+        { title: t('sidebar.livesAdmin', 'Lives'),                   icon: 'isax isax-video',            route: all_routes.adminLives },
         { title: t('sidebar.challengeAdmin', 'Cake Challenge'),      icon: 'isax isax-cake',             route: all_routes.adminChallenge },
         { title: t('sidebar.updates', 'Updates & notifications'),    icon: 'isax isax-notification-bing', route: all_routes.adminUpdates },
       ],

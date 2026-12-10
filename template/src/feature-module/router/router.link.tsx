@@ -63,6 +63,9 @@ const EbooksPage                    = lazy(() => import("../Ebooks/ebooksPage"))
 const ChallengePage                 = lazy(() => import("../Challenge/ChallengePage"));
 const CakePage                      = lazy(() => import("../Challenge/CakePage"));
 const AdminChallenge                = lazy(() => import("../admin/challenge/adminChallenge"));
+const LivesPage                     = lazy(() => import("../lives/LivesPage"));
+const LiveRoomPage                  = lazy(() => import("../lives/LiveRoomPage"));
+const AdminLives                    = lazy(() => import("../admin/lives/adminLives"));
 const EbookDetail                   = lazy(() => import("../Ebooks/ebookDetail"));
 const EbookReader                   = lazy(() => import("../Ebooks/ebookReader"));
 const StudentEbooks                 = lazy(() => import("../student/student-ebooks/studentEbooks"));
@@ -529,6 +532,17 @@ export const publicRoutes = [
     route: Route,
   },
   {
+    // Premium lives: members book a seat; the server checks membership, seats and timing.
+    path: routes.lives,
+    element: <ProtectedRoute><LivesPage /></ProtectedRoute>,
+    route: Route,
+  },
+  {
+    path: routes.liveRoom,
+    element: <ProtectedRoute><LiveRoomPage /></ProtectedRoute>,
+    route: Route,
+  },
+  {
     // The New Year Cake Challenge: public page, actions need an account.
     path: routes.challenge,
     element: <ChallengePage />,
@@ -661,6 +675,11 @@ export const publicRoutes = [
   {
     path: routes.adminReports,
     element: <RoleGuard allowedRoles={['ADMIN']}><AdminReports /></RoleGuard>,
+    route: Route,
+  },
+  {
+    path: routes.adminLives,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminLives /></RoleGuard>,
     route: Route,
   },
   {
