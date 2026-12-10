@@ -2938,7 +2938,8 @@
       "overview": "Overview",
       "curriculum": "Curriculum",
       "instructor": "Instructor",
-      "reviews": "Reviews"
+      "reviews": "Reviews",
+      "comments": "Questions"
     },
     "moduleCount": "{{count}} modules",
     "lessonCount": "{{count}} lessons",
@@ -3043,7 +3044,8 @@
     "pdfErrorHint": "Check your connection and try again.",
     "tryAgain": "Try again",
     "contactUs": "Contact us",
-    "loadingPdf": "Loading PDF…"
+    "loadingPdf": "Loading PDF…",
+    "questions": "Questions"
   },
   "courseList": {
     "byCategory": "By category",
@@ -5758,5 +5760,36 @@
     "holdOff": "Open: customers can order.",
     "seeBoutique": "See the boutique",
     "manageBrands": "Manage the brands"
+  },
+  "courseComments": {
+    "title": "Questions & comments",
+    "privacy": "Only members who have this course can see this discussion. Ask your questions about the course here rather than in the community.",
+    "filterLabel": "Which comments to show",
+    "thisLesson": "This lesson",
+    "wholeCourse": "Whole course",
+    "placeholder": "Ask a question or share a tip about this course… type @ to tag someone",
+    "placeholderLesson": "A question about this lesson? Write it here…",
+    "post": "Post",
+    "empty": "No questions yet. Be the first to ask!",
+    "emptyLesson": "No questions about this lesson yet. Be the first to ask!",
+    "loadMore": "Show more questions",
+    "loadError": "The comments could not be loaded.",
+    "retry": "Try again",
+    "sendError": "Your comment could not be sent. Please try again.",
+    "lockedTitle": "A private discussion for this course",
+    "lockedCount_one": "{{count}} comment or question from the members of this course.",
+    "lockedCount_other": "{{count}} comments and questions from the members of this course.",
+    "lockedEmpty": "The members of this course ask their questions here.",
+    "lockedJoin": "Get the course to read them and ask your own.",
+    "loginToRead": "Log in to read the questions and comments of this course.",
+    "login": "Log in",
+    "pinnedTag": "Pinned",
+    "instructorTag": "Instructor",
+    "pin": "Pin to the top",
+    "unpin": "Unpin",
+    "pinned": "Pinned to the top",
+    "unpinned": "Unpinned",
+    "pinError": "This could not be changed. Please try again.",
+    "removeHelp": "The author will be told that their comment was removed."
   }
 }

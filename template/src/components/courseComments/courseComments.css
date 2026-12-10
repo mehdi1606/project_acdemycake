@@ -1,0 +1,45 @@
+/* A course's own discussion: same look as the community comments (comments.css), in a luxury card. */
+.ccm { display: flex; flex-direction: column; gap: 16px; }
+.ccm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ccm-title { margin: 0; font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 800; color: #2C1810; }
+.ccm-count { margin-inline-start: 8px; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 20px; background: rgba(107, 29, 42, 0.08); color: #6B1D2A; vertical-align: middle; }
+.ccm-sub { margin: 4px 0 0; font-size: 12.5px; color: #9A8080; line-height: 1.6; }
+.ccm-sub i { color: #C5973E; margin-inline-end: 6px; }
+
+.ccm-filter { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(107, 29, 42, 0.06); }
+.ccm-filter button { border: 0; background: transparent; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #7A6060; cursor: pointer; }
+.ccm-filter button.is-on { background: linear-gradient(135deg, #651C32, #8B2335); color: #fff; box-shadow: 0 3px 10px rgba(101, 28, 50, 0.22); }
+
+.ccm-compose { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 14px; background: linear-gradient(135deg, rgba(197, 145, 62, 0.06) 0%, #FAFAF8 70%); border: 1px solid rgba(197, 145, 44, 0.16); }
+.ccm-compose__main { flex: 1; min-width: 0; }
+.ccm-compose__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.ccm-compose .cm-textarea { background: #fff; border-color: rgba(197, 145, 44, 0.25); }
+.ccm-send { border: 0; border-radius: 10px; padding: 8px 20px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; background: linear-gradient(135deg, #651C32, #8B2335); box-shadow: 0 4px 14px rgba(101, 28, 50, 0.25); }
+.ccm-send:disabled { background: rgba(107, 29, 42, 0.08); color: #9ca3af; box-shadow: none; cursor: not-allowed; }
+
+.ccm-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; background: rgba(197, 145, 44, 0.12); color: #855A0E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ccm-chip--pin { background: rgba(101, 28, 50, 0.08); color: #651C32; }
+.ccm-chip--teacher { background: linear-gradient(135deg, #C5973E, #E3BF6E); color: #fff; }
+.ccm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+
+.ccm-thread { padding: 14px 0; border-bottom: 1px solid rgba(197, 145, 44, 0.08); }
+.ccm-thread:last-child { border-bottom: 0; }
+.ccm-thread.is-pinned { padding: 14px; margin: 0 -14px; border-radius: 14px; background: rgba(101, 28, 50, 0.03); border-bottom: 0; }
+.ccm-thread.is-target, .cm-item.is-target { animation: ccm-flash 2.4s ease-out; border-radius: 12px; }
+@keyframes ccm-flash { 0% { background: rgba(197, 145, 44, 0.28); } 100% { background: transparent; } }
+
+.ccm-empty, .ccm-locked { text-align: center; padding: 34px 18px; color: #9ca3af; }
+.ccm-empty i, .ccm-locked i { display: block; font-size: 38px; margin-bottom: 12px; opacity: 0.45; }
+.ccm-locked i { color: #C5973E; opacity: 0.8; }
+.ccm-locked strong { display: block; font-size: 15px; color: #2C1810; margin-bottom: 6px; }
+.ccm-locked p, .ccm-empty p { margin: 0; font-size: 13.5px; line-height: 1.7; }
+.ccm-more { align-self: center; border: 1px solid rgba(101, 28, 50, 0.2); background: #fff; color: #651C32; border-radius: 999px; padding: 7px 20px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+/* Lesson player: a lighter card under the video */
+.ccm--player { padding: 22px; border-radius: 16px; background: #fff; border: 1px solid rgba(197, 145, 44, 0.12); box-shadow: 0 2px 20px rgba(78, 20, 32, 0.06); }
+
+@media (max-width: 575px) {
+  .ccm-compose { padding: 10px; }
+  .ccm-compose > .ccm-avatar { display: none; }
+  .ccm--player { padding: 16px; }
+}

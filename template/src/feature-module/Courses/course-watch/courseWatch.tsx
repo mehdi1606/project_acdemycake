@@ -7,6 +7,8 @@ import ChristmasLights from '../../../components/season/ChristmasLights';
 import PdfCanvasViewer from '../../../components/PdfCanvasViewer';
 import ContentShield from '../../../components/ContentShield';
 import AssignmentLockedNotice from '../../../components/AssignmentLockedNotice';
+import CourseComments from '../../../components/courseComments/CourseComments';
+import { courseCommentService } from '../../../services/api/courseComment.service';
 import courseService from '../../../services/api/course.service';
 import quizService from '../../../services/api/quiz.service';
 import {
@@ -148,7 +150,17 @@ const CourseWatch: React.FC = () => {
   const [completedIds,    setCompletedIds]    = useState<Set<string>>(new Set());
   const [openModuleIds,   setOpenModuleIds]   = useState<Set<string>>(new Set());
   const [markingDone,     setMarkingDone]     = useState(false);
-  const [activeTab,       setActiveTab]       = useState<'overview'|'resources'|'assignments'>('overview');
+  const [activeTab,       setActiveTab]       = useState<'overview'|'resources'|'assignments'|'questions'>('overview');
+  const [commentCount,    setCommentCount]    = useState(0);
+  // the number on the Questions tab, before it is opened
+  useEffect(() => {
+    if (!course?.id) return;
+    let off = false;
+    courseCommentService.list(course.id, { size: 1 })
+      .then((r) => { if (!off) setCommentCount(r.totalCount ?? 0); })
+      .catch(() => {});
+    return () => { off = true; };
+  }, [course?.id]);
   const [assignments,     setAssignments]     = useState<Assignment[]>([]);
   const [courseComplete,  setCourseComplete]  = useState(false);
   /**
@@ -659,6 +671,8 @@ const CourseWatch: React.FC = () => {
   const canStart      = !quizPassed && attLeft > 0;
 
   // ── Loading screen ────────────────────────────────────────────────────────
+  const lessonTitles = Object.fromEntries(modules.flatMap((m) => (m.lessons ?? []).map((l) => [l.id, l.title] as [string, string])));
+
   if (loading) return (
     <div style={{ display:'flex', minHeight:'100vh', background:SIDEBAR_BG, alignItems:'center', justifyContent:'center', flexDirection:'column', gap:16 }}>
       <div style={{ width:52, height:52, borderRadius:'50%', border:`4px solid rgba(197,151,62,0.15)`, borderTopColor:GOLD, animation:'spin 0.9s linear infinite' }} />
@@ -1140,7 +1154,7 @@ const CourseWatch: React.FC = () => {
               {/* ── Tabs ── */}
               <div style={{ background:IVORY, padding: isPhone ? '14px 12px 0' : '18px 28px 0', flexShrink:0, borderBottom:`1px solid rgba(197,151,62,0.08)` }}>
                 <div style={{ display: isPhone ? 'flex' : 'inline-flex', gap:3, background:WHITE, borderRadius:10, padding:4, boxShadow:'0 2px 14px rgba(78,20,32,0.06)', border:`1px solid rgba(197,151,62,0.1)` }}>
-                  {(['overview','resources','assignments'] as const).map(tab => (
+                  {(['overview','resources','assignments','questions'] as const).map(tab => (
                     <button key={tab} onClick={() => setActiveTab(tab)} style={{
                       padding: isPhone ? '10px 6px' : '8px 22px', flex: isPhone ? 1 : undefined, border:'none', borderRadius:7, cursor:'pointer',
                       fontWeight:700, fontSize: isPhone ? 12.5 : 13, textTransform:'capitalize',
@@ -1153,6 +1167,11 @@ const CourseWatch: React.FC = () => {
                       {tab==='resources' && (lessonDetail?.resources?.length??0)>0 && (
                         <span style={{ position:'absolute', top:-6, right:-4, background:GOLD, color:WHITE, fontSize:9, fontWeight:800, borderRadius:20, padding:'1px 5px', lineHeight:1.4 }}>
                           {lessonDetail!.resources.length}
+                        </span>
+                      )}
+                      {tab==='questions' && commentCount>0 && (
+                        <span style={{ position:'absolute', top:-6, insetInlineEnd:-4, background:GOLD, color:WHITE, fontSize:9, fontWeight:800, borderRadius:20, padding:'1px 5px', lineHeight:1.4 }}>
+                          {commentCount}
                         </span>
                       )}
                       {tab==='assignments' && assignments.length>0 && (
@@ -1325,6 +1344,19 @@ const CourseWatch: React.FC = () => {
                         })}
                       </div>
                     )}
+                  </div>
+                )}
+
+                {/* QUESTIONS: the course's private discussion, new comments linked to this lesson */}
+                {activeTab === 'questions' && course && (
+                  <div style={{ maxWidth:780 }}>
+                    <CourseComments
+                      variant="player"
+                      courseId={course.id}
+                      lessonId={selectedLesson?.id ?? null}
+                      lessonTitles={lessonTitles}
+                      onCount={setCommentCount}
+                    />
                   </div>
                 )}
 
