@@ -18,8 +18,11 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const location = useLocation();
   const { isAuthenticated, user, isLoading } = useAppSelector((state) => state.auth);
 
-  // Show loading spinner while checking auth status
-  if (isLoading) {
+  // Show the spinner only while we don't know yet whether anyone is signed in.
+  // A background refresh of an already signed-in user (LuxuryDashboardLayout does
+  // one on mount) must not unmount the page: that remounts the layout, which
+  // refreshes again, and the page loops forever on "Loading...".
+  if (isLoading && !isAuthenticated) {
     return (
       <div className="d-flex justify-content-center align-items-center min-vh-100">
         <div className="spinner-border text-primary" role="status">
