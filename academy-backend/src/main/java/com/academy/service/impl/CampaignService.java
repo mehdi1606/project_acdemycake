@@ -34,6 +34,8 @@ public class CampaignService {
 
     public static final String UPDATE = "platform-update-2026-11";
     public static final String CHALLENGE = "challenge-open-2027";
+    /** Arabic-only offer to members without an active membership: coupon SARALOWE30, 30% until 5 January 2027. */
+    public static final String OFFER = "new-year-offer-2027";
     private static final int DAILY_CAP = 380;
     private static final int BATCH = 25;
 
@@ -52,6 +54,60 @@ public class CampaignService {
     public record Feature(String icon, String title, String text) {}
     public record Side(String eyebrow, String title, String intro, List<Feature> features, String notice, String ctaLabel) {}
     public record Mail(String subject, String preheader, String ctaUrl, Side en, Side ar, String footEn, String footAr) {}
+
+    public record Offer(String subject, String preheader, String eyebrow, String title, List<String> intro,
+                        String code, String validity, String priceLabel, String oldPrice, String newPrice, String perMonth,
+                        String featuresTitle, List<Feature> features, String warning, String howTitle, List<String> steps,
+                        String ctaLabel, String ctaUrl, String signature, String foot) {}
+
+    public Offer offer() {
+        return new Offer(
+                "✦ هديتكم لرأس السنة: خصم 30% على الاشتراك في أكاديمية SARALÖWE",
+                "الكود SARALOWE30 صالح حتى 5 يناير فقط، وبعده يرتفع ثمن الاشتراك.",
+                "عرض رأس السنة · لمدة محدودة",
+                "على اشتراككم في أكاديمية SARALÖWE",
+                List.of(
+                        "أنتم معنا في عائلة أكاديمية SARALÖWE، لكن أجمل ما في الأكاديمية ما زال مغلقًا أمامكم: الدروس الكاملة، الماستركلاسات، والأسرار التي نشتغل بها كل يوم في الأتيليه.",
+                        "بمناسبة السنة الجديدة، قررنا أن نفتح لكم الباب بهدية خاصة: <strong>خصم 30% على الاشتراك</strong>، لتبدؤوا 2027 بمهارات تصنعون بها كعكات يتحدّث عنها الجميع."),
+                "SARALOWE30",
+                "صالح حتى 5 يناير 2027 على الساعة 23:59، ولن يتكرّر",
+                "الاشتراك السنوي",
+                "1899 درهم",
+                "1329 درهم",
+                "أي أقل من 111 درهم في الشهر، لسنة كاملة من التعلّم",
+                "ماذا ينتظركم بعد الاشتراك",
+                List.of(
+                        new Feature("✓", "كل الدروس مفتوحة", "تعلّموا خطوة بخطوة، بالفيديو وبالتفاصيل الدقيقة، وبالسرعة التي تناسبكم."),
+                        new Feature("✓", "كل الماستركلاسات", "الاشتراك السنوي يشمل جميع الماستركلاسات، بلا أي مصاريف إضافية."),
+                        new Feature("✓", "تواصل مباشر مع المدرّبين", "اطرحوا أسئلتكم وأرسلوا صور أعمالكم، واحصلوا على جواب من أهل الحرفة."),
+                        new Feature("✓", "شهادات ومجتمع", "شهادة عند إتمام كل دورة، ومجتمع من عشّاق الحلويات يشارككم الشغف."),
+                        new Feature("✓", "دروس جديدة باستمرار", "نضيف دورات جديدة طوال السنة، وكلها مفتوحة لكم ما دام اشتراككم ساريًا.")),
+                "<strong>تنبيه مهم:</strong> ابتداءً من 6 يناير 2027 سيرتفع ثمن الاشتراك، وسيصبح أغلى من ثمنه الحالي. "
+                        + "هذا يعني أن هذه آخر فرصة للاشتراك بأقل ثمن على الإطلاق: 1329 درهم بدل 1899 درهم اليوم، وبدل ثمن أعلى بعد العطلة. "
+                        + "لا تتركوا القرار للحظة الأخيرة.",
+                "كيف تستعملون الكود",
+                List.of(
+                        "ادخلوا إلى حسابكم في <strong>saralowe.ma</strong> وافتحوا صفحة الاشتراك.",
+                        "اختاروا <strong>الاشتراك السنوي</strong>.",
+                        "اكتبوا الكود <strong dir=\"ltr\">SARALOWE30</strong> في خانة كود الخصم، وسيظهر لكم الثمن الجديد مباشرة."),
+                "اشتركوا الآن بخصم 30%",
+                site() + "/pages/pricing-plan",
+                "نتمنّى لكم سنة حلوة ومليئة بالإبداع،<br><strong style=\"color:#651C32;\">فريق أكاديمية SARALÖWE</strong>",
+                "تصلكم هذه الرسالة لأن لديكم حسابًا في أكاديمية SARALÖWE. يمكنكم إيقاف العروض من الإعدادات › الإشعارات.");
+    }
+
+    private String subject(String key) {
+        return OFFER.equals(key) ? offer().subject() : mail(key).subject();
+    }
+
+    /** Who a campaign goes to: everyone, or (the offer) students without an active membership. */
+    private static String audience(String key) {
+        String base = "u.is_email_verified AND NOT u.is_deleted AND NOT u.is_banned";
+        if (OFFER.equals(key)) {
+            base += " AND u.role = 'STUDENT' AND NOT (u.subscription_status = 'ACTIVE' AND u.subscription_end_date > now())";
+        }
+        return base;
+    }
 
     private static final String FOOT_EN = "You receive this email because you have a SARALÖWE Academy account. You can turn off announcements in Settings › Notifications.";
     private static final String FOOT_AR = "تصلكم هذه الرسالة لأن لديكم حسابًا في أكاديمية SARALÖWE. يمكنكم إيقاف الإعلانات من الإعدادات › الإشعارات.";
@@ -115,22 +171,23 @@ public class CampaignService {
 
     public String render(String key, String name) {
         Context ctx = new Context(Locale.ENGLISH);
-        ctx.setVariable("m", mail(key));
+        if (OFFER.equals(key)) ctx.setVariable("o", offer());
+        else ctx.setVariable("m", mail(key));
         ctx.setVariable("name", name == null || name.isBlank() ? null : name.trim().split("\\s+")[0]);
         ctx.setVariable("logo", (logoUrl == null || logoUrl.isBlank()) ? site() + "/assets/img/email/logo-gold.png" : logoUrl);
         ctx.setVariable("site", site());
         ctx.setVariable("year", LocalDate.now().getYear());
-        return templateEngine.process("email/campaign", ctx);
+        return templateEngine.process(OFFER.equals(key) ? "email/campaign-offer" : "email/campaign", ctx);
     }
 
     // ── admin actions ───────────────────────────────────────────────────────
 
     public void sendTest(String key, String to, String name) {
-        deliver(to, mail(key).subject() + " [test]", render(key, name));
+        deliver(to, subject(key) + " [test]", render(key, name));
     }
 
     public Map<String, Object> launch(String key) {
-        mail(key); // unknown key -> error
+        subject(key); // unknown key -> error
         jdbc.update("UPDATE email_campaigns SET status = 'SENDING', launched_at = COALESCE(launched_at, now()), updated_at = now() WHERE key = ? AND status <> 'DONE'", key);
         return status(key);
     }
@@ -140,7 +197,7 @@ public class CampaignService {
         s.put("key", key);
         s.put("status", jdbc.queryForObject("SELECT status FROM email_campaigns WHERE key = ?", String.class, key));
         s.put("audience", jdbc.queryForObject(
-                "SELECT count(*) FROM users WHERE is_email_verified AND NOT is_deleted AND NOT is_banned", Long.class));
+                "SELECT count(*) FROM users u WHERE " + audience(key), Long.class));
         for (String st : List.of("SENT", "FAILED", "SKIPPED")) {
             s.put(st.toLowerCase(Locale.ROOT), jdbc.queryForObject(
                     "SELECT count(*) FROM email_campaign_sends WHERE campaign = ? AND status = ?", Long.class, key, st));
@@ -166,7 +223,7 @@ public class CampaignService {
                 if (room <= 0) return; // carry on tomorrow
                 List<Map<String, Object>> batch = jdbc.queryForList(
                         "SELECT u.id, u.email, u.full_name, u.notification_preferences FROM users u " +
-                        "WHERE u.is_email_verified AND NOT u.is_deleted AND NOT u.is_banned " +
+                        "WHERE " + audience(key) + " " +
                         "AND NOT EXISTS (SELECT 1 FROM email_campaign_sends s WHERE s.campaign = ? AND s.user_id = u.id) " +
                         "ORDER BY u.created_at LIMIT ?", key, (int) Math.min(BATCH, room));
                 if (batch.isEmpty()) {
@@ -182,7 +239,7 @@ public class CampaignService {
                         status = "SKIPPED";
                     } else {
                         try {
-                            deliver((String) u.get("email"), mail(key).subject(), render(key, (String) u.get("full_name")));
+                            deliver((String) u.get("email"), subject(key), render(key, (String) u.get("full_name")));
                             Thread.sleep(1200); // gentle on the SMTP server
                         } catch (InterruptedException ie) {
                             Thread.currentThread().interrupt();

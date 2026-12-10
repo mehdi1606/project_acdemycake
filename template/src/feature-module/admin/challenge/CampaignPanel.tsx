@@ -1,5 +1,5 @@
 /**
- * Admin: the two announcement emails. Preview, send yourself a test, then
+ * Admin: the announcement emails. Preview, send yourself a test, then
  * launch: the server sends in the background (about 380 a day, Gmail's limit),
  * never twice to the same person, skipping members who turned announcements off.
  */
@@ -11,6 +11,7 @@ import { CampaignStatus, challengeService } from '../../../services/api/challeng
 const KEYS: { key: string; titleKey: string; title: string }[] = [
   { key: 'platform-update-2026-11', titleKey: 'campaigns.update', title: 'The winter update (all members)' },
   { key: 'challenge-open-2027', titleKey: 'campaigns.challenge', title: 'The challenge is open (all members)' },
+  { key: 'new-year-offer-2027', titleKey: 'campaigns.offer', title: 'New Year offer: 30% off with SARALOWE30 (Arabic, members without a membership)' },
 ];
 
 const CampaignPanel: React.FC = () => {

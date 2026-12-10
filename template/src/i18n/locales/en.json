@@ -4929,6 +4929,7 @@
   "campaigns": {
     "update": "The winter update (all members)",
     "challenge": "The challenge is open (all members)",
+    "offer": "New Year offer: 30% off with SARALOWE30 (Arabic, members without a membership)",
     "title": "Announcement emails",
     "sub": "Bilingual luxury emails to every verified member. Sent in the background, about 380 a day (Gmail’s limit), never twice to the same person.",
     "sending": "Sending…",

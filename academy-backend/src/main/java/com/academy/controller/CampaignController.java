@@ -23,7 +23,7 @@ import java.util.Set;
 @Tag(name = "Campaigns", description = "Announcement emails")
 public class CampaignController {
 
-    private static final Set<String> KEYS = Set.of(CampaignService.UPDATE, CampaignService.CHALLENGE);
+    private static final Set<String> KEYS = Set.of(CampaignService.UPDATE, CampaignService.CHALLENGE, CampaignService.OFFER);
     private final CampaignService campaigns;
     private final UserService users;
 
