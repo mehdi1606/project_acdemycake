@@ -1,0 +1,28 @@
+# LiveKit server for SARALÖWE premium lives (self-hosted, open source, Apache 2.0).
+# API key and secret are NOT here: they come from LIVEKIT_KEYS in the server's .env
+# (format "key: secret"), the same pair the backend uses to sign join tokens.
+#
+# Browser signalling goes through nginx (wss://saralowe.ma/livekit -> livekit:7880).
+# Media goes straight to the server: UDP 7882 (one port for everyone), TCP 7881 fallback
+# for networks that block UDP. Both ports must be open in the Hetzner firewall.
+port: 7880
+log_level: info
+
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  # Find the server's public IP via STUN, so browsers get the right address
+  # even though the container sits on a Docker bridge network.
+  use_external_ip: true
+
+room:
+  # Rooms are created on first join (the backend names them; tokens are per room).
+  auto_create: true
+  empty_timeout: 600
+  departure_timeout: 60
+  # Safety net above the backend's capacity check (registrations are capped first).
+  max_participants: 450
+
+limit:
+  # Stop accepting new tracks before the 1 Gbit/s link saturates (~800 Mbit/s).
+  bytes_per_sec: 100000000

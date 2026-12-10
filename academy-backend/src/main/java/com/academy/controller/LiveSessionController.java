@@ -1,0 +1,111 @@
+package com.academy.controller;
+
+import com.academy.dto.LiveDtos.*;
+import com.academy.dto.response.ApiResponse;
+import com.academy.entity.User;
+import com.academy.security.UserPrincipal;
+import com.academy.service.UserService;
+import com.academy.service.impl.LiveSessionService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+/** Premium live sessions: members register and join; the host starts and ends; admins schedule. */
+@RestController
+@RequiredArgsConstructor
+@Tag(name = "Lives", description = "Premium live sessions (LiveKit)")
+public class LiveSessionController {
+
+    private final LiveSessionService service;
+    private final UserService users;
+
+    // ── signed-in members, hosts and staff ─────────────────────────────────────
+
+    @GetMapping("/api/v1/lives")
+    public ResponseEntity<ApiResponse<LivesPage>> page(@AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.page(user(p))));
+    }
+
+    @GetMapping("/api/v1/lives/{id}")
+    public ResponseEntity<ApiResponse<LiveCard>> get(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.get(id, user(p))));
+    }
+
+    @PostMapping("/api/v1/lives/{id}/register")
+    public ResponseEntity<ApiResponse<LiveCard>> register(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success("Registered", service.register(id, user(p))));
+    }
+
+    @DeleteMapping("/api/v1/lives/{id}/register")
+    public ResponseEntity<ApiResponse<LiveCard>> unregister(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success("Unregistered", service.unregister(id, user(p))));
+    }
+
+    /** Short-lived LiveKit token, issued only to the host, staff and registered premium members. */
+    @PostMapping("/api/v1/lives/{id}/join")
+    public ResponseEntity<ApiResponse<JoinInfo>> join(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.join(id, user(p))));
+    }
+
+    @PostMapping("/api/v1/lives/{id}/go-live")
+    public ResponseEntity<ApiResponse<LiveCard>> goLive(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.goLive(id, user(p))));
+    }
+
+    @PostMapping("/api/v1/lives/{id}/end")
+    public ResponseEntity<ApiResponse<LiveCard>> end(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.endLive(id, user(p))));
+    }
+
+    // ── admin (secured by /api/v1/admin/** -> ADMIN) ───────────────────────────
+
+    @GetMapping("/api/v1/admin/lives/config")
+    public ResponseEntity<ApiResponse<LiveConfig>> config() {
+        return ResponseEntity.ok(ApiResponse.success(service.config()));
+    }
+
+    @GetMapping("/api/v1/admin/lives/hosts")
+    public ResponseEntity<ApiResponse<List<HostOption>>> hosts() {
+        return ResponseEntity.ok(ApiResponse.success(service.hosts()));
+    }
+
+    @GetMapping("/api/v1/admin/lives")
+    public ResponseEntity<ApiResponse<List<AdminLive>>> adminList() {
+        return ResponseEntity.ok(ApiResponse.success(service.adminList()));
+    }
+
+    @PostMapping("/api/v1/admin/lives")
+    public ResponseEntity<ApiResponse<AdminLive>> create(@RequestBody LiveRequest body) {
+        return ResponseEntity.ok(ApiResponse.success("Live scheduled", service.create(body)));
+    }
+
+    @PutMapping("/api/v1/admin/lives/{id}")
+    public ResponseEntity<ApiResponse<AdminLive>> update(@PathVariable UUID id, @RequestBody LiveRequest body) {
+        return ResponseEntity.ok(ApiResponse.success("Live saved", service.update(id, body)));
+    }
+
+    @PutMapping("/api/v1/admin/lives/{id}/status")
+    public ResponseEntity<ApiResponse<AdminLive>> status(@PathVariable UUID id, @RequestBody StatusRequest body) {
+        return ResponseEntity.ok(ApiResponse.success(service.setStatus(id, body == null ? null : body.status())));
+    }
+
+    @DeleteMapping("/api/v1/admin/lives/{id}")
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable UUID id) {
+        service.delete(id);
+        return ResponseEntity.ok(ApiResponse.success("Deleted"));
+    }
+
+    @GetMapping("/api/v1/admin/lives/{id}/registrations")
+    public ResponseEntity<ApiResponse<List<AdminRegistrant>>> registrations(@PathVariable UUID id) {
+        return ResponseEntity.ok(ApiResponse.success(service.adminRegistrants(id)));
+    }
+
+    private User user(UserPrincipal p) {
+        return users.findById(p.getId());
+    }
+}

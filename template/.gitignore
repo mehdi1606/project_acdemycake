@@ -29,3 +29,7 @@ tmp_*.js
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# LiveKit browser bundle, copied from node_modules before start/build
+/public/vendor/livekit-client.umd.js
+/public/vendor/livekit-client.version.json

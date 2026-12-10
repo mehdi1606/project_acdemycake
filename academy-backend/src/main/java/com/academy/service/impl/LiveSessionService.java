@@ -1,0 +1,476 @@
+package com.academy.service.impl;
+
+import com.academy.dto.LiveDtos.*;
+import com.academy.entity.LiveRegistration;
+import com.academy.entity.LiveSession;
+import com.academy.entity.User;
+import com.academy.entity.enums.NotificationType;
+import com.academy.entity.enums.UserRole;
+import com.academy.exception.BadRequestException;
+import com.academy.exception.ConflictException;
+import com.academy.exception.ForbiddenException;
+import com.academy.exception.ResourceNotFoundException;
+import com.academy.repository.LiveRegistrationRepository;
+import com.academy.repository.LiveSessionRepository;
+import com.academy.repository.UserRepository;
+import com.academy.service.NotificationService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/**
+ * Premium live sessions. Every rule is decided here, never in the browser:
+ *  - only an admin creates, schedules or cancels a live and picks its host (an instructor or admin);
+ *  - only members with an active membership register, one seat each, up to the live's capacity
+ *    (checked under a row lock, so the last seat cannot be taken twice);
+ *  - a join token is issued only to the host, to staff, or to a registered member whose membership
+ *    is still active, and only from shortly before the start until the end;
+ *  - the token is for that one room and person; viewers can watch and chat, only the host publishes.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class LiveSessionService {
+
+    /** Viewers may enter the waiting room this long before the start. */
+    public static final Duration VIEWER_EARLY = Duration.ofMinutes(15);
+    /** The host may open the studio this long before the start, to test camera and sound. */
+    public static final Duration HOST_EARLY = Duration.ofMinutes(60);
+    /** A live that runs a bit long can still be joined this long after its planned end. */
+    public static final Duration LATE_GRACE = Duration.ofMinutes(30);
+    public static final Duration MAX_LENGTH = Duration.ofHours(6);
+    public static final int DEFAULT_CAPACITY = 300;
+
+    private static final ZoneId MOROCCO = ZoneId.of("Africa/Casablanca");
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+    private final LiveSessionRepository sessions;
+    private final LiveRegistrationRepository registrations;
+    private final UserRepository users;
+    private final NotificationService notifications;
+    private final LiveKitTokenService livekit;
+    private final ObjectMapper json;
+
+    /** Most viewers the server is allowed to carry in one live (bandwidth bound). */
+    @Value("${app.livekit.max-capacity:400}")
+    private int maxCapacity;
+
+    // ── lookups ────────────────────────────────────────────────────────────────
+
+    private LiveSession byId(UUID id) {
+        return sessions.findById(id).orElseThrow(() -> new ResourceNotFoundException("Live not found"));
+    }
+
+    private static boolean isStaff(User u) {
+        return u.getRole() == UserRole.ADMIN || u.getRole() == UserRole.INSTRUCTOR;
+    }
+
+    private static boolean isHost(LiveSession s, User u) {
+        return s.getHost() != null && s.getHost().getId().equals(u.getId());
+    }
+
+    /** Planned end, plus the grace period, or earlier when the live was ended. */
+    private static boolean isOver(LiveSession s, Instant now) {
+        return s.isClosed() || now.isAfter(s.getEndAt().plus(LATE_GRACE));
+    }
+
+    // ── members ────────────────────────────────────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public LivesPage page(User me) {
+        Instant now = Instant.now();
+        List<LiveSession> open = sessions.findOpen(now.minus(LATE_GRACE));
+        List<LiveSession> past = sessions.findPast(now.minus(LATE_GRACE), now.minus(Duration.ofDays(60)));
+        past = past.subList(0, Math.min(past.size(), 12));
+        Map<UUID, Long> counts = counts(Stream.concat(open.stream(), past.stream()).map(LiveSession::getId).toList());
+        Set<UUID> mine = mine(me, Stream.concat(open.stream(), past.stream()).map(LiveSession::getId).toList());
+        return new LivesPage(now, me.hasActiveSubscription(), isStaff(me),
+                open.stream().map(s -> card(s, me, counts, mine)).toList(),
+                past.stream().map(s -> card(s, me, counts, mine)).toList());
+    }
+
+    @Transactional(readOnly = true)
+    public LiveCard get(UUID id, User me) {
+        LiveSession s = byId(id);
+        return card(s, me, counts(List.of(id)), mine(me, List.of(id)));
+    }
+
+    @Transactional
+    public LiveCard register(UUID id, User me) {
+        if (isStaff(me)) {
+            throw new BadRequestException("Staff join without registering.");
+        }
+        if (!me.hasActiveSubscription()) {
+            throw new ForbiddenException("Lives are for members with an active membership.");
+        }
+        LiveSession s = sessions.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Live not found"));
+        Instant now = Instant.now();
+        if (s.isClosed() || !now.isBefore(s.getEndAt())) {
+            throw new BadRequestException("Registration for this live is closed.");
+        }
+        if (registrations.existsBySessionIdAndUserId(id, me.getId())) {
+            return get(id, me);
+        }
+        if (registrations.countBySessionId(id) >= s.getCapacity()) {
+            throw new ConflictException("This live is full.");
+        }
+        LiveRegistration r = new LiveRegistration();
+        r.setSession(s);
+        r.setUser(me);
+        registrations.saveAndFlush(r);
+        String when = WHEN.format(s.getStartAt().atZone(MOROCCO));
+        notifications.notify(me,
+                "Your seat is booked: " + s.getTitle(),
+                "See you live on " + when + " (Morocco time). We will remind you one hour before.",
+                "تم حجز مقعدك: " + arTitle(s),
+                "نلتقي في البث المباشر يوم " + when + " (بتوقيت المغرب). سنذكرك قبل ساعة من البداية.",
+                NotificationType.SYSTEM, "/lives", "live-registered-" + id, false);
+        return get(id, me);
+    }
+
+    @Transactional
+    public LiveCard unregister(UUID id, User me) {
+        LiveSession s = sessions.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Live not found"));
+        registrations.findBySessionIdAndUserId(s.getId(), me.getId()).ifPresent(r -> {
+            registrations.delete(r);
+            registrations.flush();
+        });
+        return get(id, me);
+    }
+
+    /** A LiveKit token for this person, if they may be in the room right now. */
+    @Transactional
+    public JoinInfo join(UUID id, User me) {
+        LiveSession s = byId(id);
+        Instant now = Instant.now();
+        if (isOver(s, now)) {
+            throw new BadRequestException("This live has ended.");
+        }
+        String role;
+        if (isHost(s, me)) {
+            role = "HOST";
+            if (now.isBefore(s.getStartAt().minus(HOST_EARLY))) {
+                throw new BadRequestException("The studio opens one hour before the start.");
+            }
+        } else if (me.getRole() == UserRole.ADMIN || me.getRole() == UserRole.INSTRUCTOR) {
+            role = "STAFF";
+            if (now.isBefore(s.getStartAt().minus(VIEWER_EARLY))) {
+                throw new BadRequestException("The room opens 15 minutes before the start.");
+            }
+        } else {
+            role = "VIEWER";
+            LiveRegistration r = registrations.findBySessionIdAndUserId(id, me.getId())
+                    .orElseThrow(() -> new ForbiddenException("Register for this live first."));
+            if (!me.hasActiveSubscription()) {
+                throw new ForbiddenException("Your membership has ended. Renew it to join the live.");
+            }
+            if (now.isBefore(s.getStartAt().minus(VIEWER_EARLY))) {
+                throw new BadRequestException("The room opens 15 minutes before the start.");
+            }
+            if (r.getFirstJoinedAt() == null) {
+                r.setFirstJoinedAt(now);
+                registrations.save(r);
+            }
+        }
+        boolean host = "HOST".equals(role);
+        // Admins can also host-moderate (remove a disruptive viewer); they never publish.
+        boolean roomAdmin = host || me.getRole() == UserRole.ADMIN;
+        Instant expires = now.plus(LiveKitTokenService.TOKEN_TTL);
+        String metadata = metadata(role, me);
+        String token = livekit.token(s.getRoomName(), me.getId().toString(), displayName(me), metadata,
+                host, roomAdmin, expires);
+        return new JoinInfo(livekit.url(), token, s.getRoomName(), role, expires,
+                card(s, me, counts(List.of(id)), mine(me, List.of(id))));
+    }
+
+    /** The host (or an admin) starts the broadcast: registrants are told it is live. */
+    @Transactional
+    public LiveCard goLive(UUID id, User me) {
+        LiveSession s = byId(id);
+        assertHostOrAdmin(s, me);
+        if (s.isClosed()) throw new BadRequestException("This live is closed.");
+        Instant now = Instant.now();
+        if (now.isBefore(s.getStartAt().minus(HOST_EARLY))) {
+            throw new BadRequestException("It is too early to go live.");
+        }
+        if (!LiveSession.LIVE.equals(s.getStatus())) {
+            s.setStatus(LiveSession.LIVE);
+            s.setWentLiveAt(now);
+        }
+        if (s.getLiveNotifiedAt() == null) {
+            s.setLiveNotifiedAt(now);
+            for (LiveRegistration r : registrations.findAllWithUser(id)) {
+                notifications.notify(r.getUser(),
+                        "We are live: " + s.getTitle(),
+                        "The live has started. Join now.",
+                        "البث المباشر بدأ: " + arTitle(s),
+                        "البث المباشر بدأ الآن. انضم إلينا.",
+                        NotificationType.SYSTEM, "/lives/" + id + "/watch", "live-now-" + id, true);
+            }
+        }
+        sessions.save(s);
+        return get(id, me);
+    }
+
+    @Transactional
+    public LiveCard endLive(UUID id, User me) {
+        LiveSession s = byId(id);
+        assertHostOrAdmin(s, me);
+        if (!s.isClosed()) {
+            s.setStatus(LiveSession.ENDED);
+            s.setEndedAt(Instant.now());
+            sessions.save(s);
+        }
+        return get(id, me);
+    }
+
+    private void assertHostOrAdmin(LiveSession s, User me) {
+        if (!isHost(s, me) && me.getRole() != UserRole.ADMIN) {
+            throw new ForbiddenException("Only the host can do this.");
+        }
+    }
+
+    // ── admin ──────────────────────────────────────────────────────────────────
+
+    public LiveConfig config() {
+        return new LiveConfig(maxCapacity, Math.min(DEFAULT_CAPACITY, maxCapacity), livekit.isConfigured());
+    }
+
+    @Transactional(readOnly = true)
+    public List<HostOption> hosts() {
+        return Stream.concat(
+                        users.findByRoleAndIsDeletedFalse(UserRole.INSTRUCTOR).stream(),
+                        users.findByRoleAndIsDeletedFalse(UserRole.ADMIN).stream())
+                .filter(u -> !Boolean.TRUE.equals(u.getIsBanned()))
+                .sorted(Comparator.comparing(u -> Optional.ofNullable(u.getFullName()).orElse("")))
+                .map(u -> new HostOption(u.getId(), displayName(u), u.getRole().name(), u.getAvatarUrl()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminLive> adminList() {
+        List<LiveSession> all = sessions.findAllForAdmin();
+        List<UUID> ids = all.stream().map(LiveSession::getId).toList();
+        Map<UUID, Long> counts = counts(ids);
+        return all.stream().map(s -> adminView(s, counts.getOrDefault(s.getId(), 0L), joinedCount(s.getId()))).toList();
+    }
+
+    @Transactional
+    public AdminLive create(LiveRequest req) {
+        LiveSession s = new LiveSession();
+        s.setRoomName("live-" + UUID.randomUUID());
+        apply(s, req, 0);
+        sessions.save(s);
+        return adminView(s, 0, 0);
+    }
+
+    @Transactional
+    public AdminLive update(UUID id, LiveRequest req) {
+        LiveSession s = sessions.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Live not found"));
+        if (s.isClosed()) throw new BadRequestException("A finished or cancelled live cannot be edited.");
+        long registered = registrations.countBySessionId(id);
+        Instant oldStart = s.getStartAt();
+        apply(s, req, registered);
+        boolean moved = !oldStart.equals(s.getStartAt());
+        if (moved) {
+            // The one-hour reminder goes out again for the new time.
+            if (s.getStartAt().isAfter(Instant.now().plus(Duration.ofMinutes(60)))) {
+                s.setReminderSentAt(null);
+            }
+            String when = WHEN.format(s.getStartAt().atZone(MOROCCO));
+            for (LiveRegistration r : registrations.findAllWithUser(id)) {
+                notifications.notify(r.getUser(),
+                        "New time for " + s.getTitle(),
+                        "The live now starts on " + when + " (Morocco time). Your seat is kept.",
+                        "موعد جديد: " + arTitle(s),
+                        "البث المباشر سيبدأ يوم " + when + " (بتوقيت المغرب). مقعدك محجوز.",
+                        NotificationType.SYSTEM, "/lives", "live-moved-" + id + "-" + s.getStartAt().getEpochSecond(), true);
+            }
+        }
+        sessions.save(s);
+        return adminView(s, registered, joinedCount(id));
+    }
+
+    /** SCHEDULED, LIVE, ENDED or CANCELLED. Cancelling tells every registrant. */
+    @Transactional
+    public AdminLive setStatus(UUID id, String status) {
+        LiveSession s = byId(id);
+        String next = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+        if (!Set.of(LiveSession.SCHEDULED, LiveSession.LIVE, LiveSession.ENDED, LiveSession.CANCELLED).contains(next)) {
+            throw new BadRequestException("Unknown status.");
+        }
+        if (next.equals(s.getStatus())) return adminView(s, registrations.countBySessionId(id), joinedCount(id));
+        Instant now = Instant.now();
+        switch (next) {
+            case LiveSession.LIVE -> {
+                s.setStatus(LiveSession.LIVE);
+                if (s.getWentLiveAt() == null) s.setWentLiveAt(now);
+            }
+            case LiveSession.ENDED -> {
+                s.setStatus(LiveSession.ENDED);
+                s.setEndedAt(now);
+            }
+            case LiveSession.CANCELLED -> {
+                s.setStatus(LiveSession.CANCELLED);
+                for (LiveRegistration r : registrations.findAllWithUser(id)) {
+                    notifications.notify(r.getUser(),
+                            "Live cancelled: " + s.getTitle(),
+                            "This live will not take place. We will announce the next one soon.",
+                            "تم إلغاء البث المباشر: " + arTitle(s),
+                            "هذا البث المباشر لن يقام. سنعلن عن الموعد القادم قريبا.",
+                            NotificationType.SYSTEM, "/lives", "live-cancelled-" + id, true);
+                }
+            }
+            default -> {
+                if (!s.getEndAt().isAfter(now)) throw new BadRequestException("Move the end time first: it is already past.");
+                s.setStatus(LiveSession.SCHEDULED);
+                s.setEndedAt(null);
+            }
+        }
+        sessions.save(s);
+        return adminView(s, registrations.countBySessionId(id), joinedCount(id));
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        LiveSession s = byId(id);
+        if (!s.isClosed() && registrations.countBySessionId(id) > 0) {
+            throw new BadRequestException("Members are registered: cancel the live first (they are told), then delete it.");
+        }
+        sessions.delete(s);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminRegistrant> adminRegistrants(UUID id) {
+        byId(id);
+        return registrations.findAllWithUser(id).stream().map(r -> new AdminRegistrant(
+                r.getUser().getId(), displayName(r.getUser()), r.getUser().getEmail(), r.getUser().getPhone(),
+                r.getCreatedAt(), r.getFirstJoinedAt(), r.getUser().hasActiveSubscription())).toList();
+    }
+
+    private void apply(LiveSession s, LiveRequest req, long registered) {
+        if (req == null) throw new BadRequestException("Missing live details.");
+        String title = trim(req.title());
+        if (title == null) throw new BadRequestException("A title is required.");
+        if (title.length() > 200 || length(req.titleAr()) > 200) throw new BadRequestException("The title is too long.");
+        if (req.startAt() == null || req.endAt() == null) throw new BadRequestException("Start and end times are required.");
+        if (!req.endAt().isAfter(req.startAt())) throw new BadRequestException("The end must be after the start.");
+        if (Duration.between(req.startAt(), req.endAt()).compareTo(MAX_LENGTH) > 0) {
+            throw new BadRequestException("A live lasts at most 6 hours.");
+        }
+        if (s.getId() == null && !req.endAt().isAfter(Instant.now())) {
+            throw new BadRequestException("The live must end in the future.");
+        }
+        int capacity = req.capacity() == null ? Math.min(DEFAULT_CAPACITY, maxCapacity) : req.capacity();
+        if (capacity < 1 || capacity > maxCapacity) {
+            throw new BadRequestException("Capacity must be between 1 and " + maxCapacity + " (what the server can carry smoothly).");
+        }
+        if (capacity < registered) {
+            throw new BadRequestException(registered + " members are already registered: capacity cannot be lower.");
+        }
+        if (req.hostId() == null) throw new BadRequestException("Choose who hosts the live.");
+        User host = users.findById(req.hostId()).orElseThrow(() -> new BadRequestException("Host not found."));
+        if (!(host.getRole() == UserRole.INSTRUCTOR || host.getRole() == UserRole.ADMIN)
+                || Boolean.TRUE.equals(host.getIsDeleted()) || Boolean.TRUE.equals(host.getIsBanned())) {
+            throw new BadRequestException("The host must be an active instructor or admin.");
+        }
+        String cover = trim(req.coverUrl());
+        if (cover != null && (cover.length() > 500 || !(cover.startsWith("/") || cover.startsWith("https://")))) {
+            throw new BadRequestException("The cover must be an https:// address or a site path.");
+        }
+        s.setTitle(title);
+        s.setTitleAr(trim(req.titleAr()));
+        s.setDescription(trim(req.description()));
+        s.setDescriptionAr(trim(req.descriptionAr()));
+        s.setCoverUrl(cover);
+        s.setHost(host);
+        s.setStartAt(req.startAt().truncatedTo(ChronoUnit.SECONDS));
+        s.setEndAt(req.endAt().truncatedTo(ChronoUnit.SECONDS));
+        s.setCapacity(capacity);
+    }
+
+    // ── views ──────────────────────────────────────────────────────────────────
+
+    private LiveCard card(LiveSession s, User me, Map<UUID, Long> counts, Set<UUID> mine) {
+        long registered = counts.getOrDefault(s.getId(), 0L);
+        User h = s.getHost();
+        boolean host = isHost(s, me);
+        Instant opens = s.getStartAt().minus(host ? HOST_EARLY : VIEWER_EARLY);
+        return new LiveCard(s.getId(), s.getTitle(), s.getTitleAr(), s.getDescription(), s.getDescriptionAr(), s.getCoverUrl(),
+                h.getId(), displayName(h), h.getAvatarUrl(),
+                s.getStartAt(), s.getEndAt(), effectiveStatus(s),
+                s.getCapacity(), registered, Math.max(0, s.getCapacity() - registered),
+                mine.contains(s.getId()), host, opens);
+    }
+
+    /** A live whose planned end (plus grace) has passed shows as ended even before the job closes it. */
+    private static String effectiveStatus(LiveSession s) {
+        if (!s.isClosed() && isOver(s, Instant.now())) return LiveSession.ENDED;
+        return s.getStatus();
+    }
+
+    private AdminLive adminView(LiveSession s, long registered, long joined) {
+        User h = s.getHost();
+        return new AdminLive(s.getId(), s.getTitle(), s.getTitleAr(), s.getDescription(), s.getDescriptionAr(), s.getCoverUrl(),
+                h.getId(), displayName(h), s.getStartAt(), s.getEndAt(), effectiveStatus(s),
+                s.getCapacity(), registered, joined,
+                s.getAnnouncedAt(), s.getReminderSentAt(), s.getWentLiveAt(), s.getEndedAt());
+    }
+
+    private long joinedCount(UUID sessionId) {
+        return registrations.countBySessionIdAndFirstJoinedAtIsNotNull(sessionId);
+    }
+
+    private Map<UUID, Long> counts(Collection<UUID> ids) {
+        if (ids.isEmpty()) return Map.of();
+        return registrations.countBySessionIds(ids).stream()
+                .collect(Collectors.toMap(r -> (UUID) r[0], r -> ((Number) r[1]).longValue()));
+    }
+
+    private Set<UUID> mine(User me, Collection<UUID> ids) {
+        if (ids.isEmpty()) return Set.of();
+        return new HashSet<>(registrations.findRegisteredSessionIds(me.getId(), ids));
+    }
+
+    private String metadata(String role, User me) {
+        try {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("role", role);
+            if (me.getAvatarUrl() != null) m.put("avatar", me.getAvatarUrl());
+            return json.writeValueAsString(m);
+        } catch (Exception e) {
+            return "{\"role\":\"" + role + "\"}";
+        }
+    }
+
+    static String displayName(User u) {
+        String n = u.getFullName();
+        return n == null || n.isBlank() ? "SARALÖWE" : n.trim();
+    }
+
+    static String arTitle(LiveSession s) {
+        return s.getTitleAr() == null || s.getTitleAr().isBlank() ? s.getTitle() : s.getTitleAr();
+    }
+
+    private static String trim(String s) {
+        if (s == null) return null;
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
+    }
+
+    private static int length(String s) {
+        return s == null ? 0 : s.trim().length();
+    }
+}

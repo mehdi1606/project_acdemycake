@@ -154,6 +154,12 @@ services:
       INVOICE_SELLER_PHONE:   ${INVOICE_SELLER_PHONE:-}
       INVOICE_VAT_RATE:       ${INVOICE_VAT_RATE:-20}
 
+      # Premium lives (LiveKit). Empty key/secret = lives can be scheduled but not joined yet.
+      LIVEKIT_URL:          ${LIVEKIT_URL:-/livekit}
+      LIVEKIT_API_KEY:      ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET:   ${LIVEKIT_API_SECRET:-}
+      LIVEKIT_MAX_CAPACITY: ${LIVEKIT_MAX_CAPACITY:-400}
+
     volumes:
       - uploads_data:/app/uploads   # Persistent file storage
       # Ebook PDFs must survive rebuilds — without this volume every
@@ -196,6 +202,33 @@ services:
       # the host, nginx serves them. Needed for issuing/renewing without
       # stopping the container (nginx holds ports 80/443).
       - /var/www/certbot:/var/www/certbot:ro
+    networks:
+      - academy-net
+
+  # ── LiveKit: premium live streaming (WebRTC SFU) ────────────────
+  # Opt-in: starts only with the "live" profile (COMPOSE_PROFILES=live in .env),
+  # after LIVEKIT_API_KEY / LIVEKIT_API_SECRET are set and ports 7881/tcp + 7882/udp
+  # are open in the Hetzner firewall. nginx proxies wss://<site>/livekit/ to it.
+  livekit:
+    image: livekit/livekit-server:v1.13.11
+    container_name: academy-livekit
+    profiles: ["live"]
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-}: ${LIVEKIT_API_SECRET:-}"
+    volumes:
+      - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7881:7881/tcp"
+      - "7882:7882/udp"
+    expose:
+      - "7880"
     networks:
       - academy-net
 
