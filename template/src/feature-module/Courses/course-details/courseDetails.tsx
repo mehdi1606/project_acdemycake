@@ -23,6 +23,8 @@ import { getLocalizedCategory } from '../../../hooks/useLocalizedCategory';
 import { assignmentService } from '../../../services/api/assignment.service';
 import LiveMasterclassBooking, { liveSeatInfo, formatSessionDate, formatSessionTimeRange, useLiveBookingActions } from './LiveMasterclassBooking';
 import ReactPlayer from 'react-player';
+import CourseComments from '../../../components/courseComments/CourseComments';
+import { courseCommentService } from '../../../services/api/courseComment.service';
 
 const { Panel } = Collapse;
 const route = all_routes;
@@ -85,7 +87,23 @@ const CourseDetails = () => {
   const [loading,      setLoading]      = useState(true);
   const [enrolling,    setEnrolling]    = useState(false);
   const [wishlistBusy, setWishlistBusy] = useState(false);
-  const [activeTab,    setActiveTab]    = useState<'overview'|'curriculum'|'instructor'|'reviews'>('overview');
+  // ?tab=comments (from a notification) opens the course's discussion directly.
+  const [activeTab,    setActiveTab]    = useState<'overview'|'curriculum'|'comments'|'instructor'|'reviews'>(
+    () => (new URLSearchParams(location.search).get('tab') === 'comments' ? 'comments' : 'overview'));
+  const [commentCount, setCommentCount] = useState(0);
+  // a notification link opened while already on this page
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('tab') === 'comments') setActiveTab('comments');
+  }, [location.search]);
+  // the number on the Questions tab, before it is opened
+  useEffect(() => {
+    if (!course?.id || !isAuthenticated) { setCommentCount(0); return; }
+    let off = false;
+    courseCommentService.list(course.id, { size: 1 })
+      .then((r) => { if (!off) setCommentCount(r.totalCount ?? 0); })
+      .catch(() => {});
+    return () => { off = true; };
+  }, [course?.id, isAuthenticated]);
   const [promoPlaying, setPromoPlaying] = useState(false);
 
   /** Hero play button: show the Overview tab, scroll to the video and start it. */
@@ -304,7 +322,8 @@ const CourseDetails = () => {
     return { star, count: Math.round(c.ratingCount * pct / 100), pct };
   });
 
-  const ALL_TABS = ['overview', 'curriculum', 'instructor', 'reviews'] as const;
+  const ALL_TABS = ['overview', 'curriculum', 'comments', 'instructor', 'reviews'] as const;
+  const lessonTitles = Object.fromEntries(curriculum.flatMap((m) => (m.lessons ?? []).map((l) => [l.id, l.title] as [string, string])));
   // A LIVE masterclass has no recorded lessons, so its Curriculum tab is hidden.
   const TABS = ALL_TABS.filter((tab) => !(isLiveMasterclass && tab === 'curriculum'));
 
@@ -490,7 +509,7 @@ const CourseDetails = () => {
 
             {/* Tab nav */}
             <div style={{
-              display: 'flex', gap: 4, marginBottom: 32,
+              display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 32,
               background: '#fff', borderRadius: 14, padding: 6,
               boxShadow: '0 2px 20px rgba(78,20,32,0.06)',
               border: '1px solid rgba(197,145,44,0.1)',
@@ -511,9 +530,20 @@ const CourseDetails = () => {
                   {{
                     overview: t('courseDetails.tab.overview', 'Overview'),
                     curriculum: t('courseDetails.tab.curriculum', 'Curriculum'),
+                    comments: t('courseDetails.tab.comments', 'Questions'),
                     instructor: t('courseDetails.tab.instructor', 'Instructor'),
                     reviews: t('courseDetails.tab.reviews', 'Reviews'),
                   }[tab]}
+                  {tab === 'comments' && commentCount > 0 && (
+                    <span style={{
+                      marginInlineStart: 5, fontSize: 10, fontWeight: 800,
+                      background: activeTab === tab ? 'rgba(255,255,255,0.25)' : 'rgba(107,29,42,0.08)',
+                      color: activeTab === tab ? '#fff' : '#6B1D2A',
+                      padding: '1px 6px', borderRadius: 10,
+                    }}>
+                      {commentCount}
+                    </span>
+                  )}
                   {tab === 'reviews' && c.ratingCount > 0 && (
                     <span style={{
                       marginLeft: 5, fontSize: 10, fontWeight: 800,
@@ -779,6 +809,13 @@ const CourseDetails = () => {
                     </div>
                   )}
                 </div>
+              </div>
+            )}
+
+            {/* QUESTIONS & COMMENTS: the course's private discussion */}
+            {activeTab === 'comments' && (
+              <div style={{ ...cardStyle, overflow: 'visible' }}>
+                <CourseComments courseId={c.id} lessonTitles={lessonTitles} onCount={setCommentCount} />
               </div>
             )}
 
