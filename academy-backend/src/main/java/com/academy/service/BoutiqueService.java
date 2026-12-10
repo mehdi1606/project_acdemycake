@@ -111,7 +111,7 @@ public class BoutiqueService {
         out.put("products", jdbc.query("""
                 SELECT p.*, b.name AS brand_name, b.slug AS brand_slug, b.logo_url AS brand_logo
                 FROM shop_products p JOIN shop_brands b ON b.id = p.brand_id
-                WHERE """ + where + " ORDER BY p.created_at DESC", p, (rs, i) -> productRow(rs, true)));
+                WHERE\s""" + where + " ORDER BY p.created_at DESC", p, (rs, i) -> productRow(rs, true)));
         return out;
     }
 
@@ -426,6 +426,8 @@ public class BoutiqueService {
             create.setRole(UserRole.BRAND);
             UserResponse created = userService.adminCreateUser(create);
             userId = created.getId();
+            // The user is saved through JPA; write it to the database now so the plain SQL link below can see it.
+            userRepository.flush();
         }
         jdbc.update("""
                 INSERT INTO shop_brand_accounts (user_id, brand_id) VALUES (:u, :b)
