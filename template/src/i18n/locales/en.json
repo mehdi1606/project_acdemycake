@@ -5815,7 +5815,7 @@
     "premiumText": "With an active membership you book your seat in every live, ask the chef your questions and watch as many lives as you like.",
     "seePlans": "See the membership",
     "hosting": "Lives you host",
-    "hostNote": "Your studio opens one hour before the start: test your camera and sound, then press Go live. Members are told the moment you go live.",
+    "hostNote": "Your studio opens one hour before the start: test your camera and sound, then press Go live. Every member is told the moment you go live.",
     "upcoming": "Upcoming lives",
     "none": "No live is planned right now.",
     "noneText": "You will get a notification as soon as the next one is announced.",
@@ -5839,7 +5839,7 @@
       "errorTitle": "You cannot enter right now",
       "retry": "Try again",
       "studioTitle": "Your studio",
-      "studioText": "Turn on your camera and microphone to check them. Members already in the room see you as soon as your camera is on. Press Go live at the start: everyone registered is told.",
+      "studioText": "Turn on your camera and microphone to check them. Members already in the room see you as soon as your camera is on. Press Go live at the start: every member is told (staff only for a test live).",
       "hostSoon": "{{name}} arrives soon",
       "hostSoonText": "The live starts on the planned time. Stay here: the picture appears by itself.",
       "leave": "Leave",
@@ -5881,12 +5881,13 @@
       "cancelled": "Cancelled"
     },
     "seatsLeft_one": "{{count}} seat left",
-    "seatsLeft_other": "{{count}} seats left"
+    "seatsLeft_other": "{{count}} seats left",
+    "testBadge": "Test · staff only"
   },
   "livesAdmin": {
     "needStart": "Choose the start date and time.",
     "saved": "Saved. Registered members are told if the time changed.",
-    "created": "Live scheduled. Members with a membership are told in about 5 minutes.",
+    "created": "Live scheduled. For everyone: members with a membership are told in about 5 minutes. Test lives tell nobody.",
     "cancelConfirm": "Cancel this live? Every registered member is told.",
     "endConfirm": "Close this live now? Nobody can join any more.",
     "deleteConfirm": "Delete this live and its registrations for good?",
@@ -5910,8 +5911,8 @@
     "minutes": "{{count}} minutes",
     "fCapacity": "Seats",
     "capacityHelp": "At most {{max}}: what the server carries smoothly.",
-    "fCover": "Cover image address (optional)",
-    "coverHelp": "An https:// link or a site path such as /files/...",
+    "fCover": "Cover picture (optional)",
+    "coverHelp": "JPG, PNG or WebP. Wide pictures (16:9) look best.",
     "close": "Close",
     "save": "Save",
     "schedule": "Schedule",
@@ -5934,6 +5935,16 @@
     "colContact": "Contact",
     "colRegistered": "Registered on",
     "colCame": "Came in",
-    "membershipEnded": "Membership ended"
+    "membershipEnded": "Membership ended",
+    "capacityRange": "Seats must be between 1 and {{max}}.",
+    "fAudience": "Who is this live for?",
+    "audEveryone": "Everyone",
+    "audEveryoneHelp": "Members with an active membership. They are told when it is announced and when it starts.",
+    "audStaff": "Test (staff only)",
+    "audStaffHelp": "Only instructors and admins see, book and join it. Students never see it and get no notification.",
+    "uploading": "Uploading…",
+    "changeCover": "Change the picture",
+    "uploadCover": "Upload a picture",
+    "removeCover": "Remove"
   }
 }

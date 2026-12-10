@@ -37,8 +37,8 @@ public interface LiveSessionRepository extends JpaRepository<LiveSession, UUID> 
     @Query("SELECT s FROM LiveSession s WHERE s.status = 'SCHEDULED' AND s.reminderSentAt IS NULL AND s.startAt <= :before AND s.startAt > :now")
     List<LiveSession> findNeedingReminder(@Param("now") Instant now, @Param("before") Instant before);
 
-    /** Lives that were never announced to premium members (job). */
-    @Query("SELECT s FROM LiveSession s WHERE s.status = 'SCHEDULED' AND s.announcedAt IS NULL AND s.startAt > :now")
+    /** Lives for everyone that were never announced to premium members (job). Test lives are never announced. */
+    @Query("SELECT s FROM LiveSession s WHERE s.status = 'SCHEDULED' AND s.audience = 'EVERYONE' AND s.announcedAt IS NULL AND s.startAt > :now")
     List<LiveSession> findNeedingAnnouncement(@Param("now") Instant now);
 
     /** Lives left running or scheduled long after their end (job closes them). */

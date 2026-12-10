@@ -58,11 +58,17 @@ const LivesPage: React.FC = () => {
     const started = serverNowMs() >= new Date(l.startAt).getTime() || l.status === 'LIVE';
     const full = l.seatsLeft <= 0;
     const canEnter = l.isHost || page?.staff || l.isRegistered;
+    const test = l.audience === 'STAFF';
+    // Test lives: staff book to try the flow. Other lives: members with an active membership.
+    const canBook = !l.isHost && !l.isRegistered && (test ? !!page?.staff : !page?.staff && !!page?.premium);
     return (
       <article key={l.id} className="lv-card">
         <div className="lv-card__cover">
           {l.coverUrl ? <img src={l.coverUrl} alt="" loading="lazy" /> : <span className="lv-card__cover-mark">SARALÖWE · LIVE</span>}
-          <span className="lv-card__badge"><StatusPill status={l.status} /></span>
+          <span className="lv-card__badge">
+            <StatusPill status={l.status} />
+            {test && <> <span className="lv-pill lv-pill--test">{t('lives.testBadge', 'Test · staff only')}</span></>}
+          </span>
         </div>
         <div className="lv-card__body">
           <h3>{txt.title}</h3>
@@ -90,7 +96,7 @@ const LivesPage: React.FC = () => {
                   : open ? t('lives.enterRoom', 'Enter the room') : t('lives.roomOpensSoon', 'Room opens 15 min before')}
               </button>
             )}
-            {!l.isHost && !page?.staff && !l.isRegistered && page?.premium && (
+            {canBook && (
               <button type="button" className="lv-btn lv-btn--gold" disabled={full || busy === l.id}
                       onClick={() => act(l.id, liveService.register)}>
                 {full ? t('lives.full', 'Full') : t('lives.register', 'Book my seat')}

@@ -149,13 +149,13 @@ app:
 
   # Premium lives (self-hosted LiveKit). url = the public WebSocket address the browser
   # connects to (through nginx: wss://saralowe.ma/livekit). Empty = lives can be scheduled
-  # but nobody can join yet. max-capacity = most seats one live may have (bandwidth bound:
+  # but nobody can join yet. max-capacity = most seats one live may have, never above 300 (bandwidth bound:
   # ~1.5 Mbit/s per 720p viewer on the server's 1 Gbit/s link).
   livekit:
     url: ${LIVEKIT_URL:}
     api-key: ${LIVEKIT_API_KEY:}
     api-secret: ${LIVEKIT_API_SECRET:}
-    max-capacity: ${LIVEKIT_MAX_CAPACITY:400}
+    max-capacity: ${LIVEKIT_MAX_CAPACITY:300}
 
 # MUX Configuration
 mux:

@@ -20,6 +20,11 @@ public class LiveSession extends BaseEntity {
     public static final String ENDED = "ENDED";
     public static final String CANCELLED = "CANCELLED";
 
+    /** Members with an active membership. */
+    public static final String AUDIENCE_EVERYONE = "EVERYONE";
+    /** A test live: only instructors and admins see, book and join it; members are never told. */
+    public static final String AUDIENCE_STAFF = "STAFF";
+
     @Column(nullable = false, length = 200)
     private String title;
 
@@ -52,6 +57,9 @@ public class LiveSession extends BaseEntity {
     @Column(name = "room_name", nullable = false, unique = true, length = 80)
     private String roomName;
 
+    @Column(nullable = false, length = 20)
+    private String audience = AUDIENCE_EVERYONE;
+
     @Column(name = "cover_url", length = 500)
     private String coverUrl;
 
@@ -69,6 +77,10 @@ public class LiveSession extends BaseEntity {
 
     @Column(name = "ended_at")
     private Instant endedAt;
+
+    public boolean isStaffOnly() {
+        return AUDIENCE_STAFF.equals(audience);
+    }
 
     /** Finished or cancelled: nobody can register or join any more. */
     public boolean isClosed() {

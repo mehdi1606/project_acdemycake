@@ -8,9 +8,11 @@ import com.academy.service.UserService;
 import com.academy.service.impl.LiveSessionService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -72,6 +74,12 @@ public class LiveSessionController {
     @GetMapping("/api/v1/admin/lives/hosts")
     public ResponseEntity<ApiResponse<List<HostOption>>> hosts() {
         return ResponseEntity.ok(ApiResponse.success(service.hosts()));
+    }
+
+    /** Cover picture upload (JPG, PNG or WebP, 8 MB max); returns its address for the live form. */
+    @PostMapping(value = "/api/v1/admin/lives/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<String>> cover(@RequestParam("file") MultipartFile file) {
+        return ResponseEntity.ok(ApiResponse.success("Picture uploaded", service.uploadCover(file)));
     }
 
     @GetMapping("/api/v1/admin/lives")

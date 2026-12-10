@@ -6,12 +6,17 @@ join token only to the host, staff, or a registered member whose membership is s
 and only from shortly before the start (host: 60 min, members: 15 min) until the end
 (+30 min grace). Chat and questions travel inside the LiveKit room.
 
+Each live has an audience: **Everyone** (members with an active membership) or **Test (staff
+only)**: only instructors and admins see, book and join it, and members are never notified.
+Any admin (not only super admins) manages lives at `/admin/lives`; the cover picture is uploaded
+(`POST /api/v1/admin/lives/cover`, JPG/PNG/WebP, 8 MB, stored under `/files/lives/`).
+
 ## Pieces
 
 | Piece | Where |
 |---|---|
-| Tables `live_sessions`, `live_registrations` | `academy-backend/.../db/migration/V58__live_sessions.sql` |
-| Rules, tokens, notices | `LiveSessionService`, `LiveKitTokenService`, `LiveNoticeJob` |
+| Tables `live_sessions`, `live_registrations` | `V58__live_sessions.sql`; audience + 300 cap in `V60__live_audience.sql` |
+| Rules, tokens, notices | `LiveSessionService`, `LiveKitTokenService`, `LiveNoticeJob`, `LiveBroadcastNotifier` |
 | API | `LiveSessionController`: `/api/v1/lives/**` (signed in), `/api/v1/admin/lives/**` (admin) |
 | Pages | `/lives` (members), `/lives/:id/watch` (room / host studio), `/admin/lives` |
 | Browser SDK | `livekit-client`, copied to `public/vendor/` by `scripts/copy-livekit.js` before start/build |
@@ -20,14 +25,16 @@ and only from shortly before the start (host: 60 min, members: 15 min) until the
 
 Notifications (English + Arabic, bell and phone): new live announced to every member with an
 active membership ~5 min after the admin's last edit; booking confirmation; new time; cancelled;
-one hour before (registrants and host); "we are live" when the host presses Go live.
+one hour before (registrants and host); "we are live" when the host presses Go live, sent in the
+background to every member with an active membership (test lives: instructors and admins only).
 
 ## Capacity
 
 The server has a 1 Gbit/s link. One 720p viewer takes about 1.5 Mbit/s (phones on 360p take less,
-thanks to simulcast), so ~450 viewers is the ceiling and 300 is a comfortable default.
-`LIVEKIT_MAX_CAPACITY` (default 400) is the most seats an admin can give one live;
-`room.max_participants: 450` in `livekit.yaml` is a safety net above it.
+thanks to simulcast), so ~450 viewers is the theoretical ceiling. A live has at most **300 seats**:
+a hard cap in the server (`LiveSessionService.HARD_CAP`) and in the form. `LIVEKIT_MAX_CAPACITY`
+(default 300) can only lower it. `room.max_participants: 350` in `livekit.yaml` is a safety net
+above it (staff and the host do not take seats).
 
 ## Switching it on (server, needs the owner's OK first)
 

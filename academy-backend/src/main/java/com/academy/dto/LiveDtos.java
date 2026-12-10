@@ -16,6 +16,8 @@ public final class LiveDtos {
             UUID id, String title, String titleAr, String description, String descriptionAr, String coverUrl,
             UUID hostId, String hostName, String hostAvatar,
             Instant startAt, Instant endAt, String status,
+            /** EVERYONE, or STAFF for a test live (only staff ever receive those). */
+            String audience,
             int capacity, long registered, long seatsLeft,
             /** This member holds a seat. */
             @JsonProperty("isRegistered") boolean isRegistered,
@@ -38,7 +40,9 @@ public final class LiveDtos {
     /** Admin create / edit. */
     public record LiveRequest(
             String title, String titleAr, String description, String descriptionAr, String coverUrl,
-            UUID hostId, Instant startAt, Instant endAt, Integer capacity) {}
+            UUID hostId, Instant startAt, Instant endAt, Integer capacity,
+            /** EVERYONE (default) or STAFF (test live). */
+            String audience) {}
 
     public record StatusRequest(String status) {}
 
@@ -46,7 +50,7 @@ public final class LiveDtos {
     public record AdminLive(
             UUID id, String title, String titleAr, String description, String descriptionAr, String coverUrl,
             UUID hostId, String hostName,
-            Instant startAt, Instant endAt, String status,
+            Instant startAt, Instant endAt, String status, String audience,
             int capacity, long registered, long joined,
             Instant announcedAt, Instant reminderSentAt, Instant wentLiveAt, Instant endedAt) {}
 

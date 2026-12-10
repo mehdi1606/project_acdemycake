@@ -9,7 +9,7 @@ import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
 import LxEmptyState from '../../../components/LxEmptyState';
 import { extractApiError } from '../../../services/api/error.utils';
 import {
-  AdminLive, AdminRegistrant, HostOption, LiveConfig, LiveRequest, LiveStatus, liveService,
+  AdminLive, AdminRegistrant, HostOption, LIVE_HARD_CAP, LiveAudience, LiveConfig, LiveRequest, LiveStatus, liveService,
 } from '../../../services/api/live.service';
 import { all_routes } from '../../router/all_routes';
 import { fmtWhen, StatusPill, useIsArabic } from '../../lives/LiveParts';
@@ -25,7 +25,30 @@ interface FormState {
   start: string;
   minutes: number;
   capacity: number;
+  audience: LiveAudience;
 }
+
+/** Big photos are shrunk in the browser (max 1920 px wide, JPEG) before they are sent. */
+const shrinkImage = (file: File): Promise<File> => new Promise((resolve) => {
+  if (file.size <= 1.5 * 1024 * 1024 || !/^image\/(jpe?g|png|webp)$/i.test(file.type)) { resolve(file); return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 1920 / img.naturalWidth);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { URL.revokeObjectURL(url); resolve(file); return; }
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => {
+      URL.revokeObjectURL(url);
+      resolve(blob && blob.size < file.size ? new File([blob], 'cover.jpg', { type: 'image/jpeg' }) : file);
+    }, 'image/jpeg', 0.85);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+  img.src = url;
+});
 
 /** "2026-12-20T19:00" in the admin's own time zone, for <input type="datetime-local">. */
 const toLocalInput = (iso: string) => {
@@ -36,6 +59,7 @@ const toLocalInput = (iso: string) => {
 
 const empty = (cap: number): FormState => ({
   title: '', titleAr: '', description: '', descriptionAr: '', coverUrl: '', hostId: '', start: '', minutes: 90, capacity: cap,
+  audience: 'EVERYONE',
 });
 
 const AdminLives: React.FC = () => {
@@ -49,6 +73,7 @@ const AdminLives: React.FC = () => {
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [regsFor, setRegsFor] = useState<AdminLive | null>(null);
   const [regs, setRegs] = useState<AdminRegistrant[]>([]);
 
@@ -62,7 +87,7 @@ const AdminLives: React.FC = () => {
 
   const openNew = () => {
     setEditing(null);
-    setForm(empty(config?.defaultCapacity ?? 300));
+    setForm(empty(Math.min(config?.defaultCapacity ?? LIVE_HARD_CAP, LIVE_HARD_CAP)));
     setMsg('');
   };
   const openEdit = (l: AdminLive) => {
@@ -71,6 +96,7 @@ const AdminLives: React.FC = () => {
       title: l.title, titleAr: l.titleAr ?? '', description: l.description ?? '', descriptionAr: l.descriptionAr ?? '',
       coverUrl: l.coverUrl ?? '', hostId: l.hostId, start: toLocalInput(l.startAt),
       minutes: Math.round((new Date(l.endAt).getTime() - new Date(l.startAt).getTime()) / 60000), capacity: l.capacity,
+      audience: l.audience ?? 'EVERYONE',
     });
     setMsg('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -82,6 +108,10 @@ const AdminLives: React.FC = () => {
     e.preventDefault();
     if (!form) return;
     if (!form.start) { setErr(t('livesAdmin.needStart', 'Choose the start date and time.')); return; }
+    if (!(form.capacity >= 1 && form.capacity <= max)) {
+      setErr(t('livesAdmin.capacityRange', { max, defaultValue: 'Seats must be between 1 and {{max}}.' }));
+      return;
+    }
     const start = new Date(form.start);
     const body: LiveRequest = {
       title: form.title.trim(),
@@ -93,13 +123,14 @@ const AdminLives: React.FC = () => {
       startAt: start.toISOString(),
       endAt: new Date(start.getTime() + form.minutes * 60000).toISOString(),
       capacity: Number(form.capacity),
+      audience: form.audience,
     };
     setBusy(true); setErr('');
     try {
       if (editing) await liveService.adminUpdate(editing, body);
       else await liveService.adminCreate(body);
       setMsg(editing ? t('livesAdmin.saved', 'Saved. Registered members are told if the time changed.')
-        : t('livesAdmin.created', 'Live scheduled. Members with a membership are told in about 5 minutes.'));
+        : t('livesAdmin.created', 'Live scheduled. For everyone: members with a membership are told in about 5 minutes. Test lives tell nobody.'));
       setForm(null); setEditing(null);
       await load();
     } catch (e2) { setErr(extractApiError(e2)); } finally { setBusy(false); }
@@ -125,12 +156,21 @@ const AdminLives: React.FC = () => {
     catch (e) { setErr(extractApiError(e)); }
   };
 
+  const uploadCover = async (file?: File) => {
+    if (!file) return;
+    setUploading(true); setErr('');
+    try {
+      const url = await liveService.adminUploadCover(await shrinkImage(file));
+      set('coverUrl', url);
+    } catch (e) { setErr(extractApiError(e)); } finally { setUploading(false); }
+  };
+
   const openRegs = async (l: AdminLive) => {
     setRegsFor(l); setRegs([]);
     try { setRegs(await liveService.adminRegistrants(l.id)); } catch (e) { setErr(extractApiError(e)); }
   };
 
-  const max = config?.maxCapacity ?? 400;
+  const max = Math.min(config?.maxCapacity ?? LIVE_HARD_CAP, LIVE_HARD_CAP);
 
   return (
     <LuxuryDashboardLayout>
@@ -188,12 +228,38 @@ const AdminLives: React.FC = () => {
             <label>{t('livesAdmin.fCapacity', 'Seats')} <small>{t('livesAdmin.capacityHelp', { max, defaultValue: 'At most {{max}}: what the server carries smoothly.' })}</small>
               <input type="number" min={1} max={max} required value={form.capacity} onChange={(e) => set('capacity', Number(e.target.value))} />
             </label>
-            <label className="is-wide">{t('livesAdmin.fCover', 'Cover image address (optional)')} <small>{t('livesAdmin.coverHelp', 'An https:// link or a site path such as /files/...')}</small>
-              <input value={form.coverUrl} onChange={(e) => set('coverUrl', e.target.value)} />
-            </label>
+            <fieldset className="is-wide lv-audience">
+              <legend>{t('livesAdmin.fAudience', 'Who is this live for?')}</legend>
+              <label className={form.audience === 'EVERYONE' ? 'is-on' : ''}>
+                <input type="radio" name="audience" value="EVERYONE" checked={form.audience === 'EVERYONE'} onChange={() => set('audience', 'EVERYONE')} />
+                <span><b>{t('livesAdmin.audEveryone', 'Everyone')}</b><small>{t('livesAdmin.audEveryoneHelp', 'Members with an active membership. They are told when it is announced and when it starts.')}</small></span>
+              </label>
+              <label className={form.audience === 'STAFF' ? 'is-on' : ''}>
+                <input type="radio" name="audience" value="STAFF" checked={form.audience === 'STAFF'} onChange={() => set('audience', 'STAFF')} />
+                <span><b>{t('livesAdmin.audStaff', 'Test (staff only)')}</b><small>{t('livesAdmin.audStaffHelp', 'Only instructors and admins see, book and join it. Students never see it and get no notification.')}</small></span>
+              </label>
+            </fieldset>
+            <div className="is-wide lv-cover">
+              <span className="lv-cover__label">{t('livesAdmin.fCover', 'Cover picture (optional)')} <small>{t('livesAdmin.coverHelp', 'JPG, PNG or WebP. Wide pictures (16:9) look best.')}</small></span>
+              <div className="lv-cover__row">
+                <div className="lv-cover__preview">
+                  {form.coverUrl ? <img src={form.coverUrl} alt="" /> : <span>SARALÖWE · LIVE</span>}
+                </div>
+                <div className="lv-cover__actions">
+                  <label className="lv-btn lv-btn--line">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={uploading}
+                           onChange={(e) => { uploadCover(e.target.files?.[0]); e.target.value = ''; }} />
+                    {uploading ? t('livesAdmin.uploading', 'Uploading…') : form.coverUrl ? t('livesAdmin.changeCover', 'Change the picture') : t('livesAdmin.uploadCover', 'Upload a picture')}
+                  </label>
+                  {form.coverUrl && !uploading && (
+                    <button type="button" className="lv-btn lv-btn--line" onClick={() => set('coverUrl', '')}>{t('livesAdmin.removeCover', 'Remove')}</button>
+                  )}
+                </div>
+              </div>
+            </div>
             <div className="lv-form__actions">
               <button type="button" className="lv-btn lv-btn--line" onClick={() => { setForm(null); setEditing(null); }}>{t('livesAdmin.close', 'Close')}</button>
-              <button type="submit" className="lv-btn lv-btn--gold" disabled={busy}>{editing ? t('livesAdmin.save', 'Save') : t('livesAdmin.schedule', 'Schedule')}</button>
+              <button type="submit" className="lv-btn lv-btn--gold" disabled={busy || uploading}>{editing ? t('livesAdmin.save', 'Save') : t('livesAdmin.schedule', 'Schedule')}</button>
             </div>
           </form>
         )}
@@ -217,7 +283,7 @@ const AdminLives: React.FC = () => {
                   const closed = l.status === 'ENDED' || l.status === 'CANCELLED';
                   return (
                     <tr key={l.id}>
-                      <td><b>{(ar && l.titleAr) || l.title}</b><div style={{ fontSize: 12.5 }}>{t('lives.withHost', { name: l.hostName, defaultValue: 'With {{name}}' })}</div></td>
+                      <td><b>{(ar && l.titleAr) || l.title}</b>{l.audience === 'STAFF' && <> <span className="lv-pill lv-pill--test">{t('lives.testBadge', 'Test · staff only')}</span></>}<div style={{ fontSize: 12.5 }}>{t('lives.withHost', { name: l.hostName, defaultValue: 'With {{name}}' })}</div></td>
                       <td style={{ whiteSpace: 'nowrap' }}>{fmtWhen(l.startAt, ar)}</td>
                       <td>
                         <b>{l.registered}</b> / {l.capacity}

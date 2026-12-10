@@ -362,7 +362,7 @@ const LiveRoomPage: React.FC = () => {
         return (
           <>
             <h2>{t('lives.room.studioTitle', 'Your studio')}</h2>
-            <p>{t('lives.room.studioText', 'Turn on your camera and microphone to check them. Members already in the room see you as soon as your camera is on. Press Go live at the start: everyone registered is told.')}</p>
+            <p>{t('lives.room.studioText', 'Turn on your camera and microphone to check them. Members already in the room see you as soon as your camera is on. Press Go live at the start: every member is told (staff only for a test live).')}</p>
           </>
         );
       }
@@ -388,6 +388,7 @@ const LiveRoomPage: React.FC = () => {
             {live && <p>{t('lives.withHost', { name: live.hostName, defaultValue: 'With {{name}}' })} · {fmtWhen(live.startAt, ar)}</p>}
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            {live?.audience === 'STAFF' && <span className="lv-pill lv-pill--test">{t('lives.testBadge', 'Test · staff only')}</span>}
             {live && <StatusPill status={live.status} />}
             <button type="button" className="lv-btn lv-btn--line" onClick={() => { leave(); navigate(all_routes.lives); }}>
               {t('lives.room.leave', 'Leave')}

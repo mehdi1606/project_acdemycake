@@ -1,8 +1,13 @@
-import api from './axios.config';
+import api, { apiMultipart } from './axios.config';
 
 /** SCHEDULED → LIVE → ENDED, or CANCELLED. Decided by the server. */
 export type LiveStatus = 'SCHEDULED' | 'LIVE' | 'ENDED' | 'CANCELLED';
 export type LiveRole = 'HOST' | 'STAFF' | 'VIEWER';
+/** EVERYONE = members with an active membership; STAFF = a test live for instructors and admins only. */
+export type LiveAudience = 'EVERYONE' | 'STAFF';
+
+/** Most seats one live can have (server bandwidth). The server enforces it too. */
+export const LIVE_HARD_CAP = 300;
 
 export interface LiveCard {
   id: string;
@@ -17,6 +22,7 @@ export interface LiveCard {
   startAt: string;
   endAt: string;
   status: LiveStatus;
+  audience: LiveAudience;
   capacity: number;
   registered: number;
   seatsLeft: number;
@@ -53,6 +59,7 @@ export interface LiveRequest {
   startAt: string;
   endAt: string;
   capacity: number;
+  audience: LiveAudience;
 }
 
 export interface AdminLive {
@@ -67,6 +74,7 @@ export interface AdminLive {
   startAt: string;
   endAt: string;
   status: LiveStatus;
+  audience: LiveAudience;
   capacity: number;
   registered: number;
   joined: number;
@@ -118,6 +126,11 @@ export const liveService = {
   adminUpdate: (id: string, body: LiveRequest) => d<AdminLive>(api.put(`/admin/lives/${id}`, body)),
   adminStatus: (id: string, status: LiveStatus) => d<AdminLive>(api.put(`/admin/lives/${id}/status`, { status })),
   adminDelete: (id: string) => d<void>(api.delete(`/admin/lives/${id}`)),
+  adminUploadCover: (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return apiMultipart.post<string>('/admin/lives/cover', fd).then((r) => r.data);
+  },
   adminRegistrants: (id: string) => d<AdminRegistrant[]>(api.get(`/admin/lives/${id}/registrations`)),
 };
 

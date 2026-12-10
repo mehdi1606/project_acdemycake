@@ -13,6 +13,7 @@ import com.academy.exception.ResourceNotFoundException;
 import com.academy.repository.LiveRegistrationRepository;
 import com.academy.repository.LiveSessionRepository;
 import com.academy.repository.UserRepository;
+import com.academy.service.FileStorageService;
 import com.academy.service.NotificationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +21,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -51,7 +56,12 @@ public class LiveSessionService {
     /** A live that runs a bit long can still be joined this long after its planned end. */
     public static final Duration LATE_GRACE = Duration.ofMinutes(30);
     public static final Duration MAX_LENGTH = Duration.ofHours(6);
+    /** Hard ceiling on seats per live, whatever the configuration says (1 Gbit/s link, ~1.5 Mbit/s per viewer, with headroom). */
+    public static final int HARD_CAP = 300;
     public static final int DEFAULT_CAPACITY = 300;
+    private static final Set<String> AUDIENCES = Set.of(LiveSession.AUDIENCE_EVERYONE, LiveSession.AUDIENCE_STAFF);
+    private static final Set<String> IMAGE_TYPES = Set.of("image/jpeg", "image/jpg", "image/png", "image/webp");
+    private static final long MAX_COVER_BYTES = 8L * 1024 * 1024;
 
     private static final ZoneId MOROCCO = ZoneId.of("Africa/Casablanca");
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -62,15 +72,27 @@ public class LiveSessionService {
     private final NotificationService notifications;
     private final LiveKitTokenService livekit;
     private final ObjectMapper json;
+    private final FileStorageService files;
+    private final LiveBroadcastNotifier broadcast;
 
-    /** Most viewers the server is allowed to carry in one live (bandwidth bound). */
-    @Value("${app.livekit.max-capacity:400}")
-    private int maxCapacity;
+    /** Most viewers the server is allowed to carry in one live (bandwidth bound), never above HARD_CAP. */
+    @Value("${app.livekit.max-capacity:300}")
+    private int configuredMaxCapacity;
+
+    private int maxCapacity() {
+        return Math.max(1, Math.min(configuredMaxCapacity, HARD_CAP));
+    }
 
     // ── lookups ────────────────────────────────────────────────────────────────
 
     private LiveSession byId(UUID id) {
         return sessions.findById(id).orElseThrow(() -> new ResourceNotFoundException("Live not found"));
+    }
+
+    /** A test live does not exist for members: same answer as an unknown id. */
+    private LiveSession visibleTo(LiveSession s, User me) {
+        if (s.isStaffOnly() && !isStaff(me)) throw new ResourceNotFoundException("Live not found");
+        return s;
     }
 
     private static boolean isStaff(User u) {
@@ -93,6 +115,10 @@ public class LiveSessionService {
         Instant now = Instant.now();
         List<LiveSession> open = sessions.findOpen(now.minus(LATE_GRACE));
         List<LiveSession> past = sessions.findPast(now.minus(LATE_GRACE), now.minus(Duration.ofDays(60)));
+        if (!isStaff(me)) {
+            open = open.stream().filter(s -> !s.isStaffOnly()).toList();
+            past = past.stream().filter(s -> !s.isStaffOnly()).toList();
+        }
         past = past.subList(0, Math.min(past.size(), 12));
         Map<UUID, Long> counts = counts(Stream.concat(open.stream(), past.stream()).map(LiveSession::getId).toList());
         Set<UUID> mine = mine(me, Stream.concat(open.stream(), past.stream()).map(LiveSession::getId).toList());
@@ -103,19 +129,20 @@ public class LiveSessionService {
 
     @Transactional(readOnly = true)
     public LiveCard get(UUID id, User me) {
-        LiveSession s = byId(id);
+        LiveSession s = visibleTo(byId(id), me);
         return card(s, me, counts(List.of(id)), mine(me, List.of(id)));
     }
 
     @Transactional
     public LiveCard register(UUID id, User me) {
-        if (isStaff(me)) {
+        LiveSession s = visibleTo(sessions.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Live not found")), me);
+        if (s.isStaffOnly()) {
+            // Test live: instructors and admins book a seat to try the whole flow (visibleTo already refused members).
+        } else if (isStaff(me)) {
             throw new BadRequestException("Staff join without registering.");
-        }
-        if (!me.hasActiveSubscription()) {
+        } else if (!me.hasActiveSubscription()) {
             throw new ForbiddenException("Lives are for members with an active membership.");
         }
-        LiveSession s = sessions.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Live not found"));
         Instant now = Instant.now();
         if (s.isClosed() || !now.isBefore(s.getEndAt())) {
             throw new BadRequestException("Registration for this live is closed.");
@@ -153,7 +180,7 @@ public class LiveSessionService {
     /** A LiveKit token for this person, if they may be in the room right now. */
     @Transactional
     public JoinInfo join(UUID id, User me) {
-        LiveSession s = byId(id);
+        LiveSession s = visibleTo(byId(id), me);
         Instant now = Instant.now();
         if (isOver(s, now)) {
             throw new BadRequestException("This live has ended.");
@@ -169,6 +196,13 @@ public class LiveSessionService {
             if (now.isBefore(s.getStartAt().minus(VIEWER_EARLY))) {
                 throw new BadRequestException("The room opens 15 minutes before the start.");
             }
+            // On a test live staff may have booked a seat: count them as came in.
+            registrations.findBySessionIdAndUserId(id, me.getId()).ifPresent(r -> {
+                if (r.getFirstJoinedAt() == null) {
+                    r.setFirstJoinedAt(now);
+                    registrations.save(r);
+                }
+            });
         } else {
             role = "VIEWER";
             LiveRegistration r = registrations.findBySessionIdAndUserId(id, me.getId())
@@ -195,7 +229,11 @@ public class LiveSessionService {
                 card(s, me, counts(List.of(id)), mine(me, List.of(id))));
     }
 
-    /** The host (or an admin) starts the broadcast: registrants are told it is live. */
+    /**
+     * The host (or an admin) starts the broadcast. Everyone who may watch is told, once:
+     * every member with an active membership for a live open to everyone, staff only for a test live.
+     * Sent in the background after this transaction commits, so the button answers at once.
+     */
     @Transactional
     public LiveCard goLive(UUID id, User me) {
         LiveSession s = byId(id);
@@ -209,18 +247,17 @@ public class LiveSessionService {
             s.setStatus(LiveSession.LIVE);
             s.setWentLiveAt(now);
         }
-        if (s.getLiveNotifiedAt() == null) {
-            s.setLiveNotifiedAt(now);
-            for (LiveRegistration r : registrations.findAllWithUser(id)) {
-                notifications.notify(r.getUser(),
-                        "We are live: " + s.getTitle(),
-                        "The live has started. Join now.",
-                        "البث المباشر بدأ: " + arTitle(s),
-                        "البث المباشر بدأ الآن. انضم إلينا.",
-                        NotificationType.SYSTEM, "/lives/" + id + "/watch", "live-now-" + id, true);
-            }
-        }
+        boolean tell = s.getLiveNotifiedAt() == null;
+        if (tell) s.setLiveNotifiedAt(now);
         sessions.save(s);
+        if (tell) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    broadcast.liveStarted(id);
+                }
+            });
+        }
         return get(id, me);
     }
 
@@ -245,7 +282,7 @@ public class LiveSessionService {
     // ── admin ──────────────────────────────────────────────────────────────────
 
     public LiveConfig config() {
-        return new LiveConfig(maxCapacity, Math.min(DEFAULT_CAPACITY, maxCapacity), livekit.isConfigured());
+        return new LiveConfig(maxCapacity(), Math.min(DEFAULT_CAPACITY, maxCapacity()), livekit.isConfigured());
     }
 
     @Transactional(readOnly = true)
@@ -373,9 +410,16 @@ public class LiveSessionService {
         if (s.getId() == null && !req.endAt().isAfter(Instant.now())) {
             throw new BadRequestException("The live must end in the future.");
         }
-        int capacity = req.capacity() == null ? Math.min(DEFAULT_CAPACITY, maxCapacity) : req.capacity();
-        if (capacity < 1 || capacity > maxCapacity) {
-            throw new BadRequestException("Capacity must be between 1 and " + maxCapacity + " (what the server can carry smoothly).");
+        int max = maxCapacity();
+        int capacity = req.capacity() == null ? Math.min(DEFAULT_CAPACITY, max) : req.capacity();
+        if (capacity < 1 || capacity > max) {
+            throw new BadRequestException("Seats must be between 1 and " + max + " (what the server can carry smoothly).");
+        }
+        String audience = req.audience() == null || req.audience().isBlank()
+                ? LiveSession.AUDIENCE_EVERYONE : req.audience().trim().toUpperCase(Locale.ROOT);
+        if (!AUDIENCES.contains(audience)) throw new BadRequestException("Choose who the live is for.");
+        if (s.getId() != null && !audience.equals(s.getAudience()) && registered > 0) {
+            throw new BadRequestException("Members are already registered: the audience can no longer change.");
         }
         if (capacity < registered) {
             throw new BadRequestException(registered + " members are already registered: capacity cannot be lower.");
@@ -387,8 +431,9 @@ public class LiveSessionService {
             throw new BadRequestException("The host must be an active instructor or admin.");
         }
         String cover = trim(req.coverUrl());
-        if (cover != null && (cover.length() > 500 || !(cover.startsWith("/") || cover.startsWith("https://")))) {
-            throw new BadRequestException("The cover must be an https:// address or a site path.");
+        if (cover != null && (cover.length() > 500
+                || !(cover.startsWith("/") || cover.startsWith("https://") || cover.startsWith("http://")))) {
+            throw new BadRequestException("Upload the cover picture again.");
         }
         s.setTitle(title);
         s.setTitleAr(trim(req.titleAr()));
@@ -399,6 +444,26 @@ public class LiveSessionService {
         s.setStartAt(req.startAt().truncatedTo(ChronoUnit.SECONDS));
         s.setEndAt(req.endAt().truncatedTo(ChronoUnit.SECONDS));
         s.setCapacity(capacity);
+        s.setAudience(audience);
+    }
+
+    /** Stores a cover picture (JPG, PNG or WebP, checked by its bytes) and returns its public address. */
+    public String uploadCover(MultipartFile file) {
+        if (file == null || file.isEmpty()) throw new BadRequestException("Choose a picture.");
+        if (file.getSize() > MAX_COVER_BYTES) throw new BadRequestException("The picture must be 8 MB or less.");
+        byte[] bytes;
+        try { bytes = file.getBytes(); } catch (IOException e) { throw new BadRequestException("The picture could not be read."); }
+        String ext = imageType(bytes);
+        if (ext == null) throw new BadRequestException("Use a JPG, PNG or WebP picture.");
+        return files.getFileUrl(files.storeBytes(bytes, "lives", ext));
+    }
+
+    private static String imageType(byte[] b) {
+        if (b.length > 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) return "jpg";
+        if (b.length > 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') return "png";
+        if (b.length > 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F'
+                && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P') return "webp";
+        return null;
     }
 
     // ── views ──────────────────────────────────────────────────────────────────
@@ -410,7 +475,7 @@ public class LiveSessionService {
         Instant opens = s.getStartAt().minus(host ? HOST_EARLY : VIEWER_EARLY);
         return new LiveCard(s.getId(), s.getTitle(), s.getTitleAr(), s.getDescription(), s.getDescriptionAr(), s.getCoverUrl(),
                 h.getId(), displayName(h), h.getAvatarUrl(),
-                s.getStartAt(), s.getEndAt(), effectiveStatus(s),
+                s.getStartAt(), s.getEndAt(), effectiveStatus(s), s.getAudience(),
                 s.getCapacity(), registered, Math.max(0, s.getCapacity() - registered),
                 mine.contains(s.getId()), host, opens);
     }
@@ -424,7 +489,7 @@ public class LiveSessionService {
     private AdminLive adminView(LiveSession s, long registered, long joined) {
         User h = s.getHost();
         return new AdminLive(s.getId(), s.getTitle(), s.getTitleAr(), s.getDescription(), s.getDescriptionAr(), s.getCoverUrl(),
-                h.getId(), displayName(h), s.getStartAt(), s.getEndAt(), effectiveStatus(s),
+                h.getId(), displayName(h), s.getStartAt(), s.getEndAt(), effectiveStatus(s), s.getAudience(),
                 s.getCapacity(), registered, joined,
                 s.getAnnouncedAt(), s.getReminderSentAt(), s.getWentLiveAt(), s.getEndedAt());
     }

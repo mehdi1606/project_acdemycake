@@ -21,7 +21,7 @@ room:
   empty_timeout: 600
   departure_timeout: 60
   # Safety net above the backend's capacity check (registrations are capped first).
-  max_participants: 450
+  max_participants: 350
 
 limit:
   # Stop accepting new tracks before the 1 Gbit/s link saturates (~800 Mbit/s).
