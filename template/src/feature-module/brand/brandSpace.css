@@ -107,3 +107,10 @@ textarea.bs-input { resize: vertical; }
 .ab-login--new .bs-input { width: auto; flex: 1 1 180px; padding: 8px 12px; }
 .ab-logo-pick { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
 .ab-logo-pick .cha-drawer__help { margin: 6px 0 0; }
+
+/* Product options: name + price rows. */
+.bs-options { margin-top: 16px; }
+.bs-options__row { display: grid; grid-template-columns: 1fr 120px 36px; gap: 8px; margin-bottom: 8px; }
+.bs-options__del { border: none; border-radius: 8px; background: #F7F0EE; color: var(--lib-burg, #5C1A2E); cursor: pointer; }
+.bs-options__add { margin-top: 4px; }
+.bs-options__note { margin: 0; padding: 10px 0; font-size: 13px; color: rgba(43, 15, 30, 0.55); }

@@ -126,7 +126,25 @@ public class BoutiqueService {
     }
 
     public record OrderRequest(UUID productId, Integer quantity, String name, String phone, String city,
-                               String address, String note) {}
+                               String address, String note, String option) {}
+
+    /** One choice of a product (a size, a thickness...) with its own price. */
+    public record ProductOption(String label, BigDecimal price) {}
+
+    /** The chosen option of a product, or null when the product has none. Throws when one must be chosen. */
+    private ProductOption chosenOption(String json, String label) {
+        List<ProductOption> options = options(json);
+        if (options.isEmpty()) return null;
+        String wanted = label == null ? "" : label.trim();
+        return options.stream().filter(o -> o.label().equalsIgnoreCase(wanted)).findFirst()
+                .orElseThrow(() -> new BadRequestException("Choose an option"));
+    }
+
+    private static String withOption(String name, ProductOption option) {
+        if (option == null) return name;
+        String full = name + " · " + option.label();
+        return full.length() > 160 ? full.substring(0, 160) : full;
+    }
 
     @Transactional
     public Map<String, Object> placeOrder(OrderRequest req, UserPrincipal me, String ip) {
@@ -139,15 +157,16 @@ public class BoutiqueService {
             throw new BadRequestException("Too many orders in a short time. Please try again later or call the brand.");
         }
         List<Map<String, Object>> found = jdbc.queryForList("""
-                SELECT p.id, p.brand_id, p.name, p.reference, p.price, p.sale_mode
+                SELECT p.id, p.brand_id, p.name, p.reference, p.price, p.sale_mode, p.options
                 FROM shop_products p JOIN shop_brands b ON b.id = p.brand_id
                 WHERE p.id = :id AND p.active AND b.active""", Map.of("id", req.productId()));
         if (found.isEmpty()) throw new BadRequestException("This product is no longer available");
         Map<String, Object> prod = found.get(0);
+        ProductOption option = chosenOption((String) prod.get("options"), req.option());
         Customer c = customer(req.name(), req.phone(), req.city(), req.address(), req.note());
         int qty = quantity(req.quantity());
-        return insertOrder((UUID) prod.get("brand_id"), (UUID) prod.get("id"), (String) prod.get("name"),
-                (String) prod.get("reference"), (BigDecimal) prod.get("price"), qty, (String) prod.get("sale_mode"),
+        return insertOrder((UUID) prod.get("brand_id"), (UUID) prod.get("id"), withOption((String) prod.get("name"), option),
+                (String) prod.get("reference"), option != null ? option.price() : (BigDecimal) prod.get("price"), qty, (String) prod.get("sale_mode"),
                 c, "WEB", me == null || me.getRole() != UserRole.STUDENT && me.getRole() != UserRole.INSTRUCTOR ? null : me.getId(),
                 null, ip, true);
     }
@@ -239,7 +258,8 @@ public class BoutiqueService {
     }
 
     public record ManualOrderRequest(UUID productId, String productName, BigDecimal unitPrice, Integer quantity,
-                                     String mode, String name, String phone, String city, String address, String note) {}
+                                     String mode, String name, String phone, String city, String address, String note,
+                                     String option) {}
 
     /** An order the brand took by phone, Instagram or in person. */
     @Transactional
@@ -248,13 +268,14 @@ public class BoutiqueService {
         String name; String reference = null; BigDecimal price; String mode;
         if (req.productId() != null) {
             List<Map<String, Object>> found = jdbc.queryForList(
-                    "SELECT name, reference, price, sale_mode FROM shop_products WHERE id = :id AND brand_id = :b",
+                    "SELECT name, reference, price, sale_mode, options FROM shop_products WHERE id = :id AND brand_id = :b",
                     Map.of("id", req.productId(), "b", brandId));
             if (found.isEmpty()) throw new BadRequestException("This product is not one of yours");
             Map<String, Object> p = found.get(0);
-            name = (String) p.get("name");
+            ProductOption option = chosenOption((String) p.get("options"), req.option());
+            name = withOption((String) p.get("name"), option);
             reference = (String) p.get("reference");
-            price = req.unitPrice() != null ? req.unitPrice() : (BigDecimal) p.get("price");
+            price = req.unitPrice() != null ? req.unitPrice() : option != null ? option.price() : (BigDecimal) p.get("price");
             mode = req.mode() != null && MODES.contains(req.mode().toUpperCase()) ? req.mode().toUpperCase() : (String) p.get("sale_mode");
         } else {
             name = text(req.productName(), "Product", 2, 160);
@@ -279,7 +300,9 @@ public class BoutiqueService {
     }
 
     public record ProductRequest(String name, String reference, String description, BigDecimal price,
-                                 String mode, List<String> images, Boolean active) {}
+                                 String mode, List<String> images, Boolean active, List<ProductOption> options) {}
+
+    private static final int MAX_OPTIONS = 10;
 
     @Transactional
     public Map<String, Object> saveProduct(UUID brandId, UUID productId, ProductRequest req) {
@@ -287,7 +310,21 @@ public class BoutiqueService {
         String name = text(req.name(), "Name", 2, 160);
         String reference = optional(req.reference(), 80);
         String description = text(req.description(), "Description", 5, 4000);
-        BigDecimal price = price(req.price());
+        // Options: none, or two and more, each with a label and its own price. The product price is then the lowest one.
+        List<ProductOption> options = new ArrayList<>();
+        Set<String> labels = new HashSet<>();
+        for (ProductOption o : req.options() == null ? List.<ProductOption>of() : req.options()) {
+            if (o == null || (o.label() == null || o.label().isBlank()) && o.price() == null) continue;
+            String label = text(o.label(), "Option name", 1, 40);
+            if (!labels.add(label.toLowerCase())) throw new BadRequestException("Two options have the same name");
+            options.add(new ProductOption(label, price(o.price())));
+        }
+        if (options.size() == 1) throw new BadRequestException("Add at least two options, or none");
+        if (options.size() > MAX_OPTIONS) throw new BadRequestException("Ten options at most");
+        BigDecimal price = options.isEmpty() ? price(req.price())
+                : options.stream().map(ProductOption::price).min(BigDecimal::compareTo).orElseThrow();
+        String optionsJson;
+        try { optionsJson = mapper.writeValueAsString(options); } catch (IOException e) { throw new BadRequestException("Options could not be saved"); }
         String mode = req.mode() == null ? "" : req.mode().trim().toUpperCase();
         if (!MODES.contains(mode)) throw new BadRequestException("Choose cash on delivery or reservation");
         List<String> images = req.images() == null ? List.of() : req.images().stream()
@@ -300,20 +337,21 @@ public class BoutiqueService {
         MapSqlParameterSource p = new MapSqlParameterSource()
                 .addValue("b", brandId).addValue("name", name).addValue("ref", reference)
                 .addValue("desc", description).addValue("price", price).addValue("mode", mode)
-                .addValue("img", json).addValue("active", req.active() == null || req.active());
+                .addValue("img", json).addValue("active", req.active() == null || req.active())
+                .addValue("opts", optionsJson);
         UUID id;
         if (productId == null) {
             id = UUID.randomUUID();
             p.addValue("id", id);
             jdbc.update("""
-                    INSERT INTO shop_products (id, brand_id, name, reference, description, price, sale_mode, images, active)
-                    VALUES (:id, :b, :name, :ref, :desc, :price, :mode, :img, :active)""", p);
+                    INSERT INTO shop_products (id, brand_id, name, reference, description, price, sale_mode, images, active, options)
+                    VALUES (:id, :b, :name, :ref, :desc, :price, :mode, :img, :active, :opts)""", p);
         } else {
             id = productId;
             p.addValue("id", id);
             int n = jdbc.update("""
                     UPDATE shop_products SET name = :name, reference = :ref, description = :desc, price = :price,
-                      sale_mode = :mode, images = :img, active = :active, updated_at = NOW()
+                      sale_mode = :mode, images = :img, active = :active, options = :opts, updated_at = NOW()
                     WHERE id = :id AND brand_id = :b""", p);
             if (n == 0) throw new ResourceNotFoundException("Product", "id", productId);
         }
@@ -626,6 +664,14 @@ public class BoutiqueService {
         }
     }
 
+    private List<ProductOption> options(String json) {
+        try {
+            return json == null || json.isBlank() ? List.of() : mapper.readValue(json, new TypeReference<List<ProductOption>>() {});
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
     private static String iso(Timestamp t) {
         return t == null ? null : t.toLocalDateTime().toString();
     }
@@ -656,6 +702,7 @@ public class BoutiqueService {
         m.put("price", rs.getBigDecimal("price"));
         m.put("mode", rs.getString("sale_mode"));
         m.put("images", images(rs.getString("images")));
+        m.put("options", options(rs.getString("options")));
         m.put("active", rs.getBoolean("active"));
         m.put("createdAt", iso(rs.getTimestamp("created_at")));
         if (withBrand) {

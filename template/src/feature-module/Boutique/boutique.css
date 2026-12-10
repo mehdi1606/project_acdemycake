@@ -261,3 +261,15 @@ a.bq-brand:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px 
   .bq-opening__line span { animation: none; }
   .bq-brand, .bq-card, .bq-card__img img { transition: none; }
 }
+
+/* Product options (a size, a thickness...): one card per choice, like choosing a phone's storage. */
+.bq-from { margin-inline-end: 4px; font-size: 11px; font-weight: 600; }
+.bq-options { margin: 4px 0 16px; }
+.bq-options__title { display: block; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; color: rgba(43, 15, 30, 0.7); }
+.bq-options__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.bq-option { display: grid; gap: 2px; min-width: 112px; padding: 12px 16px; border: 1.5px solid rgba(43, 15, 30, 0.12); border-radius: 12px; background: #fff; color: var(--lib-burg); text-align: start; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.bq-option b { font-size: 15px; }
+.bq-option span { font-size: 13px; color: rgba(43, 15, 30, 0.6); font-variant-numeric: tabular-nums; }
+.bq-option:hover { border-color: rgba(197, 145, 44, 0.6); }
+.bq-option.is-on { border-color: #C5912C; box-shadow: 0 0 0 3px rgba(197, 145, 44, 0.18); background: #FFFBF3; }
+.bq-option:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(197, 145, 44, 0.35); }

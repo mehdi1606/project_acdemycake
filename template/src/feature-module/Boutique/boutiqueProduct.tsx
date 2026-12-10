@@ -25,6 +25,7 @@ const BoutiqueProduct: React.FC = () => {
   const [shown, setShown] = useState(0);
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState(1);
+  const [option, setOption] = useState('');
   const [form, setForm] = useState({ name: '', phone: '', city: '', address: '', note: '' });
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState('');
@@ -34,7 +35,7 @@ const BoutiqueProduct: React.FC = () => {
     let cancelled = false;
     setLoading(true);
     boutiqueService.product(id)
-      .then((d) => { if (!cancelled) { setP(d); setShown(0); } })
+      .then((d) => { if (!cancelled) { setP(d); setShown(0); setOption(d.options?.[0]?.label || ''); } })
       .catch(() => { if (!cancelled) navigate(all_routes.boutique, { replace: true }); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
@@ -49,7 +50,10 @@ const BoutiqueProduct: React.FC = () => {
   }
 
   const reservation = p.mode === 'RESERVATION';
-  const total = Number(p.price) * qty;
+  const options = p.options || [];
+  const chosen = options.find((o) => o.label === option);
+  const unitPrice = Number(chosen ? chosen.price : p.price);
+  const total = unitPrice * qty;
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
 
   const submit = async (e: React.FormEvent) => {
@@ -58,7 +62,7 @@ const BoutiqueProduct: React.FC = () => {
     if (form.phone.replace(/[^0-9]/g, '').length < 9) { setErr(t('boutique.errPhone', 'Check your phone number.')); return; }
     setSending(true);
     try {
-      const r = await boutiqueService.order({ productId: p.id, quantity: qty, ...form });
+      const r = await boutiqueService.order({ productId: p.id, quantity: qty, ...form, option: chosen?.label });
       setDone({ ref: r.ref, reservation: r.mode === 'RESERVATION' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (ex) {
@@ -104,9 +108,23 @@ const BoutiqueProduct: React.FC = () => {
           <h1>{p.name}</h1>
           {p.reference && <p className="bq-info__ref">{t('boutique.reference', 'Reference')}: {p.reference}</p>}
           <div className="bq-info__price">
-            <span className="lib-price lib-price--lg">{formatPrice(p.price)}<small>DH</small></span>
+            <span className="lib-price lib-price--lg">{formatPrice(unitPrice)}<small>DH</small></span>
             <ModeBadge mode={p.mode} />
           </div>
+          {options.length > 0 && !done && (
+            <div className="bq-options" role="radiogroup" aria-label={t('boutique.chooseOption', 'Choose an option')}>
+              <span className="bq-options__title">{t('boutique.chooseOption', 'Choose an option')}</span>
+              <div className="bq-options__list">
+                {options.map((o) => (
+                  <button key={o.label} type="button" role="radio" aria-checked={o.label === option}
+                          className={`bq-option${o.label === option ? ' is-on' : ''}`} onClick={() => setOption(o.label)}>
+                    <b dir="auto">{o.label}</b>
+                    <span>{formatPrice(o.price)} DH</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="bq-info__desc">{p.description}</p>
 
           {done ? (

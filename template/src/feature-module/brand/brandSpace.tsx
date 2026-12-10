@@ -101,16 +101,21 @@ const OrderRow: React.FC<{ o: ShopOrder; busy: boolean; onStatus: (o: ShopOrder,
 };
 
 // ── product editor ─────────────────────────────────────────────────────────
-const emptyProduct: ProductForm = { name: '', reference: '', description: '', price: 0, mode: 'COD', images: [], active: true };
+const emptyProduct: ProductForm = { name: '', reference: '', description: '', price: 0, mode: 'COD', images: [], active: true, options: [] };
 
 const ProductEditor: React.FC<{ initial?: ShopProduct | null; brandId?: string; onClose: () => void; onSaved: () => void }> = ({ initial, brandId, onClose, onSaved }) => {
   const { t } = useTranslation();
   const imgError = useImageError();
   const [f, setF] = useState<ProductForm>(initial ? {
     name: initial.name, reference: initial.reference || '', description: initial.description, price: Number(initial.price),
-    mode: initial.mode, images: initial.images, active: initial.active,
+    mode: initial.mode, images: initial.images, active: initial.active, options: initial.options || [],
   } : emptyProduct);
   const [priceText, setPriceText] = useState(initial ? String(initial.price) : '');
+  // Options are edited as text so a half-typed price ("12,") stays as typed.
+  const [opts, setOpts] = useState<{ label: string; price: string }[]>(
+    (initial?.options || []).map((o) => ({ label: o.label, price: String(o.price) })));
+  const hasOptions = opts.length > 0;
+  const setOpt = (i: number, k: 'label' | 'price', v: string) => setOpts((cur) => cur.map((o, j) => (j === i ? { ...o, [k]: v } : o)));
   const [uploading, setUploading] = useState(0);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
@@ -147,12 +152,15 @@ const ProductEditor: React.FC<{ initial?: ShopProduct | null; brandId?: string; 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
-    const price = Number(priceText.replace(',', '.'));
+    const options = opts.map((o) => ({ label: o.label.trim(), price: Number(o.price.replace(',', '.')) }));
+    if (options.length === 1) { setErr(t('brandSpace.errOptionsTwo', 'Add at least two options, or none.')); return; }
+    if (options.some((o) => !o.label || !Number.isFinite(o.price) || o.price < 0)) { setErr(t('brandSpace.errOptions', 'Each option needs a name and a price.')); return; }
+    const price = hasOptions ? Math.min(...options.map((o) => o.price)) : Number(priceText.replace(',', '.'));
     if (!Number.isFinite(price) || price < 0) { setErr(t('brandSpace.errPrice', 'Check the price.')); return; }
     if (f.images.length === 0) { setErr(t('brandSpace.errPictures', 'Add at least one picture.')); return; }
     setSaving(true);
     try {
-      await boutiqueService.saveProduct({ ...f, price }, initial?.id, brandId);
+      await boutiqueService.saveProduct({ ...f, price, options }, initial?.id, brandId);
       onSaved();
     } catch (ex) {
       setErr(extractApiError(ex));
@@ -174,10 +182,38 @@ const ProductEditor: React.FC<{ initial?: ShopProduct | null; brandId?: string; 
             <input className="bs-input" required minLength={2} maxLength={160} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
           <label className="bs-field"><span>{t('brandSpace.fReference', 'Reference (optional)')}</span>
             <input className="bs-input" maxLength={80} value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} /></label>
-          <label className="bs-field"><span>{t('brandSpace.fPrice', 'Price (DH)')} *</span>
-            <input className="bs-input" required inputMode="decimal" value={priceText} onChange={(e) => setPriceText(e.target.value)} dir="ltr" /></label>
+          {hasOptions ? (
+            <div className="bs-field"><span>{t('brandSpace.fPrice', 'Price (DH)')}</span>
+              <p className="bs-options__note">{t('brandSpace.priceFromOptions', 'Set by the options below.')}</p></div>
+          ) : (
+            <label className="bs-field"><span>{t('brandSpace.fPrice', 'Price (DH)')} *</span>
+              <input className="bs-input" required inputMode="decimal" value={priceText} onChange={(e) => setPriceText(e.target.value)} dir="ltr" /></label>
+          )}
           <label className="bs-field bs-field--wide"><span>{t('brandSpace.fDescription', 'Description')} *</span>
             <textarea className="bs-input" required minLength={5} maxLength={4000} rows={5} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
+        </div>
+
+        <div className="bs-options">
+          <p className="bs-pictures__title">
+            {t('brandSpace.fOptions', 'Options (optional)')}
+            <small>{t('brandSpace.optionsHelp', 'Sizes or types the customer chooses from, each with its own price. For example 0.3 mm and 0.6 mm.')}</small>
+          </p>
+          {opts.map((o, i) => (
+            <div key={i} className="bs-options__row">
+              <input className="bs-input" maxLength={40} placeholder={t('brandSpace.optionName', 'Option name')} value={o.label}
+                     onChange={(e) => setOpt(i, 'label', e.target.value)} aria-label={t('brandSpace.optionName', 'Option name')} />
+              <input className="bs-input" inputMode="decimal" placeholder={t('brandSpace.optionPrice', 'Price (DH)')} value={o.price} dir="ltr"
+                     onChange={(e) => setOpt(i, 'price', e.target.value)} aria-label={t('brandSpace.optionPrice', 'Price (DH)')} />
+              <button type="button" className="bs-options__del" aria-label={t('brandSpace.removeOption', 'Remove the option')}
+                      onClick={() => setOpts((cur) => cur.filter((_, j) => j !== i))}><i className="isax isax-trash" /></button>
+            </div>
+          ))}
+          {opts.length < 10 && (
+            <button type="button" className="cha-btn cha-btn--line bs-options__add"
+                    onClick={() => setOpts((cur) => (cur.length === 0 ? [{ label: '', price: priceText }, { label: '', price: '' }] : [...cur, { label: '', price: '' }]))}>
+              <i className="isax isax-add" /> {t('brandSpace.addOption', 'Add an option')}
+            </button>
+          )}
         </div>
 
         <fieldset className="bs-modes">
@@ -246,8 +282,9 @@ const NewOrder: React.FC<{ products: ShopProduct[]; brandId?: string; onDone: (o
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const chosen = products.find((p) => p.id === productId);
+  const [option, setOption] = useState('');
 
-  useEffect(() => { if (chosen) setMode(chosen.mode); }, [chosen]);
+  useEffect(() => { if (chosen) setMode(chosen.mode); setOption(chosen?.options?.[0]?.label || ''); }, [chosen]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -259,6 +296,7 @@ const NewOrder: React.FC<{ products: ShopProduct[]; brandId?: string; onDone: (o
         productName: productId ? undefined : other.name,
         unitPrice: productId ? undefined : Number(other.price.replace(',', '.')),
         quantity: qty, mode, ...c,
+        option: productId && option ? option : undefined,
       }, brandId);
       setC({ name: '', phone: '', city: '', address: '', note: '' });
       setQty(1);
@@ -284,6 +322,12 @@ const NewOrder: React.FC<{ products: ShopProduct[]; brandId?: string; onDone: (o
             <option value="">{t('brandSpace.otherProduct', 'Another product (type it below)')}</option>
             {products.map((p) => <option key={p.id} value={p.id}>{p.name} — {money(p.price)}</option>)}
           </select></label>
+        {chosen?.options && chosen.options.length > 0 && (
+          <label className="bs-field bs-field--wide"><span>{t('brandSpace.fOption', 'Option')}</span>
+            <select className="bs-input" value={option} onChange={(e) => setOption(e.target.value)}>
+              {chosen.options.map((o) => <option key={o.label} value={o.label}>{o.label} — {money(o.price)}</option>)}
+            </select></label>
+        )}
         {!productId && (
           <>
             <label className="bs-field"><span>{t('brandSpace.fName', 'Product name')} *</span>

@@ -35,7 +35,10 @@ export const ProductCard: React.FC<{ p: ShopProduct; showBrand?: boolean }> = ({
         {showBrand && p.brandName && <span className="bq-card__brand">{p.brandName}</span>}
         <h3>{p.name}</h3>
         <span className="bq-card__foot">
-          <span className="lib-price">{formatPrice(p.price)}<small>DH</small></span>
+          <span className="lib-price">
+            {p.options && p.options.length > 0 && <small className="bq-from">{t('boutique.from', 'From')}</small>}
+            {formatPrice(p.price)}<small>DH</small>
+          </span>
           <span className="bq-card__cta">
             {p.mode === 'RESERVATION' ? t('boutique.reserve', 'Reserve') : t('boutique.order', 'Order')}
             <i className="isax isax-arrow-right-3 lib-flip" />

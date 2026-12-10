@@ -29,6 +29,8 @@ export interface ShopProduct {
   price: number;
   mode: SaleMode;
   images: string[];
+  /** Choices with their own price (a size, a thickness...). Empty: one price. */
+  options?: ProductOption[];
   active: boolean;
   createdAt?: string;
   brandName?: string;
@@ -36,6 +38,8 @@ export interface ShopProduct {
   brandLogo?: string | null;
   orderCount?: number;
 }
+
+export interface ProductOption { label: string; price: number }
 
 export interface ShopOrder {
   id: string;
@@ -75,6 +79,7 @@ export interface OrderForm {
   city: string;
   address: string;
   note?: string;
+  option?: string;
 }
 
 export interface ManualOrderForm {
@@ -88,6 +93,7 @@ export interface ManualOrderForm {
   city: string;
   address: string;
   note?: string;
+  option?: string;
 }
 
 export interface ProductForm {
@@ -98,6 +104,7 @@ export interface ProductForm {
   mode: SaleMode;
   images: string[];
   active: boolean;
+  options: ProductOption[];
 }
 
 export const MAX_PRODUCT_IMAGES = 5;

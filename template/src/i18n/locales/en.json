@@ -5411,6 +5411,8 @@
     "hint": "Your courses, progress and purchases are safe."
   },
   "boutique": {
+    "from": "From",
+    "chooseOption": "Choose an option",
     "p1Title": "Cash on delivery",
     "p1Text": "No card needed. You pay when your order arrives.",
     "p2Title": "1 to 5 working days",
@@ -5484,6 +5486,16 @@
     "previewNote": "The boutique is on hold: only admins and brands see the products."
   },
   "brandSpace": {
+    "fOptions": "Options (optional)",
+    "optionsHelp": "Sizes or types the customer chooses from, each with its own price. For example 0.3 mm and 0.6 mm.",
+    "optionName": "Option name",
+    "optionPrice": "Price (DH)",
+    "removeOption": "Remove the option",
+    "addOption": "Add an option",
+    "priceFromOptions": "Set by the options below.",
+    "errOptionsTwo": "Add at least two options, or none.",
+    "errOptions": "Each option needs a name and a price.",
+    "fOption": "Option",
     "imgUnreadable": "This picture could not be read.",
     "saving": "Saving…",
     "imgNotImage": "This file is not a picture.",
