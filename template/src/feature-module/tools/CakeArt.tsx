@@ -124,7 +124,7 @@ export const Cake3D: React.FC<Cake3DProps> = ({ shape, size, length, height, lab
   const showLength = shape === 'rectangle' || shape === 'heart';
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="ck-cake3d" role="img" aria-label={`${labels.size} ${fmt(size)}, ${labels.height} ${fmt(height)}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="ck-cake3d" direction="ltr" style={{ direction: 'ltr' }} role="img" aria-label={`${labels.size} ${fmt(size)}, ${labels.height} ${fmt(height)}`}>
       <defs>
         <linearGradient id="ckTop" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFFFFF" />

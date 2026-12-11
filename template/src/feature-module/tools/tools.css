@@ -218,23 +218,61 @@ a.ck-tool:hover { transform: translateY(-4px); color: var(--ck-ink); box-shadow:
 .ck-verdict i { color: var(--ck-gold-lt); font-size: 20px; }
 .ck-verdict.is-short { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(243, 213, 142, 0.5); }
 
+/* live count under the sliders: only when the results box is below (stacked layout) */
+.ck-live {
+  display: none; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding: 12px 16px;
+  border-radius: 16px; background: var(--ck-burg); color: #fff; font-size: 14px;
+}
+.ck-live__count b { font-family: var(--ck-serif); font-size: 1.6rem; color: var(--ck-gold-lt); margin-inline-end: 4px; font-variant-numeric: tabular-nums; }
+.ck-live__state { font-weight: 700; font-size: 13px; color: var(--ck-gold-lt); white-space: nowrap; }
+.ck-live.is-short { background: #fff; color: var(--ck-burg); box-shadow: inset 0 0 0 1.5px var(--ck-burg); }
+.ck-live.is-short .ck-live__count b, .ck-live.is-short .ck-live__state { color: var(--ck-burg); }
+
 /* responsive */
 @media (max-width: 1199.98px) {
   .ck-grid { grid-template-columns: 1fr; }
+  .ck-live { display: flex; }
 }
 @media (max-width: 767.98px) {
-  .ck-hero { padding: 22px 20px; border-radius: 22px; }
-  .ck-hero__swan { height: 130px; }
-  .ck-card { padding: 18px 16px; border-radius: 20px; }
-  .ck-shapes__list { grid-template-columns: repeat(5, minmax(64px, 1fr)); overflow-x: auto; padding-bottom: 4px; gap: 8px; }
-  .ck-shape { padding: 12px 4px 10px; font-size: 12.5px; border-radius: 16px; }
-  .ck-shape__icon { width: 40px; height: 40px; }
-  .ck-results { padding: 20px 16px; border-radius: 22px; }
-  .ck-result { grid-template-columns: 70px minmax(0, 1fr) auto; gap: 10px; padding: 8px 12px 8px 6px; }
-  .ck-slice { width: 70px; height: 64px; }
+  .ck-hero { padding: 20px 18px; border-radius: 22px; margin-bottom: 14px; }
+  .ck-hero__text h1 { font-size: 1.65rem; }
+  .ck-hero__text p { font-size: 14px; }
+  .ck-hero__swan { height: 120px; opacity: 0.1; }
+  .ck-card { padding: 18px 14px; border-radius: 20px; }
+  .ck-card h2, .ck-results h2 { font-size: 1.12rem; margin-bottom: 14px; }
+  .ck-guests, .ck-shapes { margin-bottom: 14px; }
+  .ck-grid { gap: 14px; }
+
+  /* guests: big field on its own line, portion sizes as three equal buttons */
+  .ck-guests__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .ck-guests__field, .ck-guests__portion { min-width: 0; }
+  .ck-guests__field input { flex: 1 1 0; width: 0; min-width: 0; height: 58px; }
+  .ck-guests__portion > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ck-chip { padding: 9px 4px; border-radius: 14px; text-align: center; font-size: 13px; }
+  .ck-chip small { display: block; margin: 2px 0 0; font-size: 10.5px; }
+
+  /* five shapes on one line, no sideways scrolling */
+  .ck-shapes__list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .ck-shape { padding: 10px 2px 8px; gap: 6px; font-size: 11px; border-radius: 14px; }
+  .ck-shape:hover { transform: none; }
+  .ck-shape__icon { width: 30px; height: 30px; }
+
+  /* sliders: bigger tap targets */
+  .ck-measure__art { margin: -4px -4px 6px; }
+  .ck-cake3d { max-height: 210px; }
+  .ck-slider__btn { width: 42px; height: 42px; font-size: 20px; }
+  .ck-slider__scale { margin: 4px 52px 0; }
+  .ck-slider__value b { font-size: 1.5rem; }
+
+  .ck-results { padding: 20px 14px; border-radius: 22px; }
+  .ck-result { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; padding: 8px 12px 8px 6px; }
+  [dir='rtl'] .ck-result { padding: 8px 6px 8px 12px; }
+  .ck-slice { width: 64px; height: 58px; }
+  .ck-verdict { font-size: 13.5px; }
+  .ck-actions .ck-btn { flex: 1; padding: 13px 12px; }
+
   .ck-admin__fields { grid-template-columns: 1fr; }
-  .ck-guests__field input { width: 110px; height: 56px; }
-  .ck-actions .ck-btn { flex: 1; }
+  .ck-admin__fields input { font-size: 16px; } /* no iOS zoom on focus */
   .ck-lock { inset: 140px 0 0; padding: 30px 14px 0; }
 }
 @media (prefers-reduced-motion: reduce) {

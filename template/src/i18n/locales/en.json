@@ -6070,7 +6070,9 @@
       "proposal": "Proposed for {{n}} guests. Move the sliders to try other sizes.",
       "enough": "Enough for your {{n}} guests ({{p}} portions).",
       "short": "{{m}} portions short for your {{n}} guests: make the cake a little bigger.",
-      "tooMany": "Even the biggest {{shape}} cake (60 cm) is {{m}} portions short: plan a tiered cake or several cakes."
+      "tooMany": "Even the biggest {{shape}} cake (60 cm) is {{m}} portions short: plan a tiered cake or several cakes.",
+      "liveShort": "{{m}} missing",
+      "liveOk": "Enough for {{n}}"
     }
   }
 }

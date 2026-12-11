@@ -217,6 +217,17 @@ const CakeServingCalculator: React.FC = () => {
                   </div>
                 );
               })}
+              {chosen && (
+                <div className={`ck-live${missing ? ' is-short' : ''}`}>
+                  <span className="ck-live__count"><b>{chosen.servings}</b> {t('tools.cake.servings', 'servings')}</span>
+                  <span className="ck-live__state">
+                    <i className={`isax ${missing ? 'isax-warning-2' : 'isax-tick-circle'}`} />{' '}
+                    {missing
+                      ? t('tools.cake.liveShort', '{{m}} missing', { m: missing })
+                      : t('tools.cake.liveOk', 'Enough for {{n}}', { n: guests })}
+                  </span>
+                </div>
+              )}
               {shape === 'hexagon' && (
                 <p className="ck-hint"><i className="isax isax-info-circle" /> {t('tools.cake.hexHint', 'Measure the hexagon between two opposite flat sides, not between two corners.')}</p>
               )}
