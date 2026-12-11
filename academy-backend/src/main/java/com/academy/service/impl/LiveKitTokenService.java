@@ -54,6 +54,19 @@ public class LiveKitTokenService {
      */
     public String token(String room, String identity, String name, String metadata,
                         boolean publish, boolean roomAdmin, Instant expiresAt) {
+        return token(room, identity, name, metadata,
+                publish ? HOST_SOURCES : new String[0], roomAdmin, expiresAt);
+    }
+
+    /** What the host may publish. */
+    public static final String[] HOST_SOURCES = {"camera", "microphone", "screen_share", "screen_share_audio"};
+    /** What a guest on stage may publish. */
+    public static final String[] GUEST_SOURCES = {"camera", "microphone"};
+
+    /** @param sources what this person may publish; empty = watch only */
+    public String token(String room, String identity, String name, String metadata,
+                        String[] sources, boolean roomAdmin, Instant expiresAt) {
+        boolean publish = sources.length > 0;
         if (!isConfigured()) {
             throw new ServiceUnavailableException("Live streaming is not set up yet.");
         }
@@ -66,7 +79,7 @@ public class LiveKitTokenService {
         video.put("canPublishData", true);
         video.put("canUpdateOwnMetadata", false);
         if (publish) {
-            video.put("canPublishSources", new String[]{"camera", "microphone", "screen_share", "screen_share_audio"});
+            video.put("canPublishSources", sources);
         }
         if (roomAdmin) {
             video.put("roomAdmin", true);
@@ -82,6 +95,27 @@ public class LiveKitTokenService {
                 .expiration(Date.from(expiresAt))
                 .claim("name", name)
                 .claim("metadata", metadata)
+                .claim("video", video)
+                .signWith(key, Jwts.SIG.HS256)
+                .compact();
+    }
+
+    /** Short token for our own calls to the LiveKit server API (room administration of one room). */
+    public String serverToken(String room) {
+        if (!isConfigured()) {
+            throw new ServiceUnavailableException("Live streaming is not set up yet.");
+        }
+        Map<String, Object> video = new LinkedHashMap<>();
+        video.put("room", room);
+        video.put("roomAdmin", true);
+        SecretKey key = Keys.hmacShaKeyFor(apiSecret.getBytes(StandardCharsets.UTF_8));
+        Instant now = Instant.now();
+        return Jwts.builder()
+                .header().add("typ", "JWT").and()
+                .issuer(apiKey)
+                .id(UUID.randomUUID().toString())
+                .notBefore(Date.from(now.minusSeconds(10)))
+                .expiration(Date.from(now.plusSeconds(60)))
                 .claim("video", video)
                 .signWith(key, Jwts.SIG.HS256)
                 .compact();

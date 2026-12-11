@@ -2,7 +2,7 @@ import api, { apiMultipart } from './axios.config';
 
 /** SCHEDULED → LIVE → ENDED, or CANCELLED. Decided by the server. */
 export type LiveStatus = 'SCHEDULED' | 'LIVE' | 'ENDED' | 'CANCELLED';
-export type LiveRole = 'HOST' | 'STAFF' | 'VIEWER';
+export type LiveRole = 'HOST' | 'STAFF' | 'VIEWER' | 'GUEST';
 /** EVERYONE = members with an active membership; STAFF = a test live for instructors and admins only. */
 export type LiveAudience = 'EVERYONE' | 'STAFF';
 
@@ -30,6 +30,8 @@ export interface LiveCard {
   isHost: boolean;
   /** From this moment the server issues a join token. */
   joinOpensAt: string;
+  /** The member the host brought on stage (user id = LiveKit identity), if any. */
+  stageGuestId?: string | null;
 }
 
 export interface LivesPage {
@@ -118,6 +120,10 @@ export const liveService = {
   join: (id: string) => d<JoinInfo>(api.post(`/lives/${id}/join`)),
   goLive: (id: string) => d<LiveCard>(api.post(`/lives/${id}/go-live`)),
   end: (id: string) => d<LiveCard>(api.post(`/lives/${id}/end`)),
+  /** Host: bring this member on stage (the server grants them camera and microphone). */
+  inviteToStage: (id: string, userId: string) => d<LiveCard>(api.post(`/lives/${id}/stage/${userId}`)),
+  /** Host: send the guest back to watching. Guest: leave the stage. */
+  leaveStage: (id: string) => d<LiveCard>(api.delete(`/lives/${id}/stage`)),
 
   adminConfig: () => d<LiveConfig>(api.get('/admin/lives/config')),
   adminHosts: () => d<HostOption[]>(api.get('/admin/lives/hosts')),

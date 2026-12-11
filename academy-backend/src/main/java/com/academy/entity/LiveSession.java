@@ -78,6 +78,10 @@ public class LiveSession extends BaseEntity {
     @Column(name = "ended_at")
     private Instant endedAt;
 
+    /** The one member the host brought on stage (may publish camera and microphone), or null. */
+    @Column(name = "stage_guest_id")
+    private java.util.UUID stageGuestId;
+
     public boolean isStaffOnly() {
         return AUDIENCE_STAFF.equals(audience);
     }

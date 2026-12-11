@@ -159,3 +159,155 @@
   .lv-stage { border-radius: 16px; }
   .lv-count span { min-width: 40px; }
 }
+
+/* ── Round 3: split stage, guest, quality, stage requests ─────────────────── */
+.lv-stage__tiles { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr; gap: 3px; background: #1a0911; }
+.lv-stage--split .lv-stage__tiles { grid-template-columns: 1fr 1fr; }
+.lv-tile { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.lv-tile[hidden] { display: none; }
+.lv-stage--split .lv-tile video { object-fit: cover; }
+.lv-tile__name {
+  position: absolute; inset-block-end: 10px; inset-inline-start: 10px; padding: 3px 10px; border-radius: 999px;
+  background: rgba(43, 15, 30, 0.62); color: #F3D58E; font-size: 12px; font-weight: 700; backdrop-filter: blur(6px);
+}
+.lv-tile__remove {
+  position: absolute; inset-block-start: 10px; inset-inline-end: 10px; border: 0; cursor: pointer; padding: 5px 12px;
+  border-radius: 999px; background: rgba(43, 15, 30, 0.72); color: #FBF6F0; font-size: 12px; font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(243, 213, 142, 0.5);
+}
+.lv-tile__remove:hover { background: #651C32; }
+.lv-quality { display: inline-flex; align-items: center; gap: 6px; color: rgba(251, 246, 240, 0.8); font-size: 12px; }
+.lv-quality select {
+  border: 0; border-radius: 999px; padding: 6px 10px; background: rgba(255, 255, 255, 0.1); color: #FBF6F0; font-size: 12px;
+  box-shadow: inset 0 0 0 1px rgba(243, 213, 142, 0.35);
+}
+.lv-quality option { color: #2B0F1E; }
+.lv-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.lv-req { display: grid; gap: 8px; }
+.lv-req__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: 14px; background: rgba(101, 28, 50, 0.05); }
+.lv-req__row--on { background: rgba(197, 145, 44, 0.12); margin-block-end: 8px; }
+.lv-req__who { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #4A1428; font-size: 14px; }
+.lv-req__btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.lv-req__btns .lv-btn { padding: 6px 12px; font-size: 12px; }
+.lv-req--compact .lv-req__row { background: rgba(43, 15, 30, 0.72); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(243, 213, 142, 0.35); }
+.lv-req--compact .lv-req__who { color: #FBF6F0; }
+.lv-req--compact small { color: rgba(251, 246, 240, 0.75); font-size: 11px; }
+
+/* Swan reaction button: the SARALÖWE toile swan painted in champagne gold. */
+.lv-swan-btn {
+  width: 42px; height: 42px; flex: none; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #F3D58E 0%, #D9AE52 45%, #B8841F 100%);
+  box-shadow: 0 6px 18px -6px rgba(184, 132, 31, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  transition: transform 0.15s ease;
+}
+.lv-swan-btn:active { transform: scale(0.9); }
+.lv-swan-btn__mark, .lv-swan {
+  display: block; -webkit-mask: var(--lv-swan) center / contain no-repeat; mask: var(--lv-swan) center / contain no-repeat;
+}
+.lv-swan-btn__mark { width: 28px; height: 22px; background: #651C32; }
+
+/* Floating swans rise from the swan button's corner, sway, and fade. */
+.lv-swans { position: absolute; inset-block-end: 70px; inset-inline-end: 22px; width: 90px; height: 70%; pointer-events: none; z-index: 4; }
+.lv-swan {
+  position: absolute; inset-block-end: 0; left: 50%; width: 46px; height: 34px;
+  background: linear-gradient(135deg, #F3D58E 0%, #D9AE52 50%, #B8841F 100%);
+  filter: drop-shadow(0 3px 6px rgba(43, 15, 30, 0.5));
+  animation: lv-swan-rise var(--dur, 3s) cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+  opacity: 0;
+}
+@keyframes lv-swan-rise {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(calc(var(--scale, 1) * 0.4)) rotate(0deg); }
+  12% { opacity: 1; transform: translate(-50%, -30px) scale(var(--scale, 1)) rotate(var(--tilt, 0deg)); }
+  40% { transform: translate(calc(-50% + var(--x, 0px)), -40%) scale(var(--scale, 1)) rotate(calc(var(--tilt, 0deg) * -1)); }
+  70% { opacity: 0.9; transform: translate(calc(-50% - var(--x, 0px) * 0.6), -75%) scale(var(--scale, 1)) rotate(var(--tilt, 0deg)); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x, 0px)), -105%) scale(calc(var(--scale, 1) * 0.85)) rotate(0deg); }
+}
+
+/* ── Full screen, Instagram Live style ────────────────────────────────────── */
+.lv-stage--immersive {
+  position: fixed; inset: 0; z-index: 2000; aspect-ratio: auto; width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none;
+}
+.lv-stage:fullscreen { aspect-ratio: auto; border-radius: 0; }
+.lv-stage--immersive .lv-stage__hud { inset-block-start: 58px; }
+.lv-stage--immersive .lv-swans { inset-block-end: 84px; inset-inline-end: 14px; }
+.lv-stage--immersive .lv-tile video { object-fit: cover; }
+@media (min-aspect-ratio: 4 / 3) { .lv-stage--immersive:not(.lv-stage--split) .lv-tile video { object-fit: contain; } }
+@media (max-aspect-ratio: 1 / 1) {
+  .lv-stage--immersive.lv-stage--split .lv-stage__tiles { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+}
+.lv-ig { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-end; }
+.lv-ig > * { pointer-events: auto; }
+.lv-ig::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(26, 9, 17, 0.55) 0%, transparent 18%, transparent 55%, rgba(26, 9, 17, 0.7) 100%);
+}
+.lv-ig__top {
+  position: absolute; inset-block-start: 0; inset-inline: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+}
+.lv-ig__title { display: flex; align-items: center; gap: 10px; min-width: 0; color: #FBF6F0; font-family: 'Playfair Display', Georgia, serif; font-size: 15px; }
+.lv-ig__title span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-ig__close {
+  width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; cursor: pointer; color: #FBF6F0; font-size: 16px;
+  background: rgba(43, 15, 30, 0.55); backdrop-filter: blur(6px);
+}
+.lv-ig__tools {
+  position: absolute; inset-block-start: 58px; inset-inline-end: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+}
+.lv-ig__tools > button:not(.lv-btn) {
+  width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer; color: #FBF6F0; font-size: 18px;
+  background: rgba(43, 15, 30, 0.55); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(243, 213, 142, 0.35);
+}
+.lv-ig__tools > button.is-off { color: #F3D58E; background: rgba(101, 28, 50, 0.85); }
+.lv-ig__requests { position: relative; margin: 0 14px 8px; max-width: 420px; }
+.lv-ig__note {
+  position: relative; margin: 0 14px 8px; max-width: 420px; padding: 8px 14px; border-radius: 14px; font-size: 13px;
+  color: #2B0F1E; background: linear-gradient(135deg, #F3D58E, #D9AE52);
+}
+.lv-ig__feed {
+  position: relative; list-style: none; margin: 0; padding: 0 14px; width: min(78%, 420px); display: flex; flex-direction: column; gap: 6px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%); mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
+}
+.lv-ig__feed li {
+  display: flex; align-items: flex-start; gap: 8px; color: #FBF6F0; font-size: 14px; line-height: 1.35;
+  opacity: calc(1 - var(--age, 0) * 0.16); animation: lv-ig-in 0.35s ease-out both;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.lv-ig__avatar {
+  width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  color: #2B0F1E; background: linear-gradient(135deg, #F3D58E, #B8841F); text-shadow: none;
+}
+.lv-ig__bubble { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.lv-ig__bubble b { font-size: 12.5px; font-weight: 800; color: #F3D58E; display: inline-flex; gap: 6px; align-items: center; }
+.lv-ig__bubble em {
+  font-style: normal; font-size: 10px; letter-spacing: 0.02em; padding: 1px 7px; border-radius: 999px; text-shadow: none;
+  color: #2B0F1E; background: #F3D58E;
+}
+.lv-ig__feed li.is-q .lv-ig__bubble {
+  padding: 6px 10px; border-radius: 14px; background: rgba(101, 28, 50, 0.78); box-shadow: inset 0 0 0 1px rgba(243, 213, 142, 0.45); text-shadow: none;
+}
+.lv-ig__feed li.is-host .lv-ig__avatar { box-shadow: 0 0 0 2px #651C32, 0 0 0 3px #F3D58E; }
+@keyframes lv-ig-in { from { opacity: 0; transform: translateY(10px); } }
+.lv-ig__bar {
+  position: relative; display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px max(14px, env(safe-area-inset-bottom));
+}
+.lv-ig__bar input {
+  flex: 1; min-width: 0; height: 42px; padding: 0 16px; border: 0; border-radius: 999px; color: #FBF6F0; font-size: 14px;
+  background: rgba(43, 15, 30, 0.35); box-shadow: inset 0 0 0 1px rgba(251, 246, 240, 0.55); backdrop-filter: blur(6px);
+}
+.lv-ig__bar input::placeholder { color: rgba(251, 246, 240, 0.75); }
+.lv-ig__bar input:focus { outline: none; box-shadow: inset 0 0 0 1.5px #F3D58E; }
+.lv-ig__q, .lv-ig__send {
+  height: 42px; flex: none; border: 0; border-radius: 999px; cursor: pointer; font-weight: 800; color: #FBF6F0;
+  background: rgba(43, 15, 30, 0.55); box-shadow: inset 0 0 0 1px rgba(251, 246, 240, 0.45);
+}
+.lv-ig__q { width: 42px; font-size: 18px; }
+.lv-ig__q.is-on { color: #2B0F1E; background: linear-gradient(135deg, #F3D58E, #D9AE52); }
+.lv-ig__send { padding: 0 16px; color: #2B0F1E; background: linear-gradient(135deg, #F3D58E, #D9AE52); }
+.lv-ig__bar .lv-btn { height: 42px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-swan { animation-duration: 1.2s; animation-timing-function: linear; }
+  .lv-ig__feed li { animation: none; }
+}

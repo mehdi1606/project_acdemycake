@@ -155,6 +155,8 @@ app:
     url: ${LIVEKIT_URL:}
     api-key: ${LIVEKIT_API_KEY:}
     api-secret: ${LIVEKIT_API_SECRET:}
+    # Internal address of the LiveKit server API (guest-on-stage permissions, host publish right)
+    api-url: ${LIVEKIT_API_URL:http://livekit:7880}
     max-capacity: ${LIVEKIT_MAX_CAPACITY:300}
 
 # MUX Configuration

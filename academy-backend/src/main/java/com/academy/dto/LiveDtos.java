@@ -24,7 +24,9 @@ public final class LiveDtos {
             /** The signed-in person hosts this live. */
             @JsonProperty("isHost") boolean isHost,
             /** From this moment the join button works (the server still checks). */
-            Instant joinOpensAt) {}
+            Instant joinOpensAt,
+            /** The member the host brought on stage, or null. */
+            UUID stageGuestId) {}
 
     /** The members' page: who is asking, and the lives. */
     public record LivesPage(

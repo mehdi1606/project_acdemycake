@@ -14,6 +14,16 @@ export interface LkTrack {
   detach(el?: HTMLMediaElement): HTMLMediaElement[];
 }
 
+export interface LkLocalTrack extends LkTrack {
+  stop(): void;
+}
+
+export interface LkVideoPreset {
+  width: number;
+  height: number;
+  encoding: { maxBitrate: number; maxFramerate?: number };
+}
+
 export interface LkTrackPublication {
   track?: LkTrack;
   kind: 'audio' | 'video';
@@ -26,17 +36,18 @@ export interface LkParticipant {
   name?: string;
   metadata?: string;
   isSpeaking: boolean;
+  permissions?: { canPublish: boolean };
   trackPublications: Map<string, LkTrackPublication>;
 }
 
 export interface LkLocalParticipant extends LkParticipant {
-  setCameraEnabled(enabled: boolean, options?: Record<string, unknown>): Promise<unknown>;
-  setMicrophoneEnabled(enabled: boolean): Promise<unknown>;
+  setCameraEnabled(enabled: boolean, options?: Record<string, unknown>, publishOptions?: Record<string, unknown>): Promise<unknown>;
+  setMicrophoneEnabled(enabled: boolean, options?: Record<string, unknown>, publishOptions?: Record<string, unknown>): Promise<unknown>;
   setScreenShareEnabled(enabled: boolean): Promise<unknown>;
   isCameraEnabled: boolean;
   isMicrophoneEnabled: boolean;
   isScreenShareEnabled: boolean;
-  publishData(data: Uint8Array, options?: { reliable?: boolean; topic?: string }): Promise<void>;
+  publishData(data: Uint8Array, options?: { reliable?: boolean; topic?: string; destinationIdentities?: string[] }): Promise<void>;
 }
 
 export interface LkRoom {
@@ -56,7 +67,8 @@ export interface LkRoom {
 export interface LivekitClientGlobal {
   Room: new (options?: Record<string, unknown>) => LkRoom;
   RoomEvent: Record<string, string>;
-  VideoPresets: Record<string, unknown>;
+  VideoPresets: Record<string, LkVideoPreset>;
+  createLocalVideoTrack(options?: Record<string, unknown>): Promise<LkLocalTrack>;
 }
 
 declare global {
@@ -89,6 +101,14 @@ export function resolveLiveKitUrl(url: string): string {
 }
 
 export const CHAT_TOPIC = 'saralowe-chat';
+/** Ask to join the stage (viewer → host) and the host's answer. */
+export const STAGE_TOPIC = 'saralowe-stage';
+/** Floating swans (everyone → everyone, best effort). */
+export const REACT_TOPIC = 'saralowe-react';
+
+export interface StagePayload {
+  kind: 'request' | 'cancel' | 'declined';
+}
 
 /** A chat line or question sent in the room. The sender's name comes from LiveKit, never from the payload. */
 export interface ChatPayload {

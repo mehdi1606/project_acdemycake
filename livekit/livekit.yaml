@@ -14,6 +14,11 @@ rtc:
   # Find the server's public IP via STUN, so browsers get the right address
   # even though the container sits on a Docker bridge network.
   use_external_ip: true
+  # Each viewer gets the simulcast layer their connection carries (360p/720p/1080p, 4K top layer
+  # when the host sends it); video pauses before audio on a very weak link.
+  congestion_control:
+    enabled: true
+    allow_pause: true
 
 room:
   # Rooms are created on first join (the backend names them; tokens are per room).

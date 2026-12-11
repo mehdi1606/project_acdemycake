@@ -74,6 +74,7 @@ public class LiveSessionService {
     private final ObjectMapper json;
     private final FileStorageService files;
     private final LiveBroadcastNotifier broadcast;
+    private final LiveKitRoomApi roomApi;
 
     /** Most viewers the server is allowed to carry in one live (bandwidth bound), never above HARD_CAP. */
     @Value("${app.livekit.max-capacity:300}")
@@ -219,12 +220,24 @@ public class LiveSessionService {
             }
         }
         boolean host = "HOST".equals(role);
-        // Admins can also host-moderate (remove a disruptive viewer); they never publish.
+        boolean live = LiveSession.LIVE.equals(s.getStatus());
+        // The host publishes only once the live has started (before that the studio is a local preview);
+        // a member publishes only while the host keeps them on stage.
+        String[] sources;
+        if (host) {
+            sources = live ? LiveKitTokenService.HOST_SOURCES : new String[0];
+        } else if (live && me.getId().equals(s.getStageGuestId())) {
+            role = "GUEST";
+            sources = LiveKitTokenService.GUEST_SOURCES;
+        } else {
+            sources = new String[0];
+        }
+        // Admins can also host-moderate (remove a disruptive viewer).
         boolean roomAdmin = host || me.getRole() == UserRole.ADMIN;
         Instant expires = now.plus(LiveKitTokenService.TOKEN_TTL);
         String metadata = metadata(role, me);
         String token = livekit.token(s.getRoomName(), me.getId().toString(), displayName(me), metadata,
-                host, roomAdmin, expires);
+                sources, roomAdmin, expires);
         return new JoinInfo(livekit.url(), token, s.getRoomName(), role, expires,
                 card(s, me, counts(List.of(id)), mine(me, List.of(id))));
     }
@@ -240,8 +253,9 @@ public class LiveSessionService {
         assertHostOrAdmin(s, me);
         if (s.isClosed()) throw new BadRequestException("This live is closed.");
         Instant now = Instant.now();
-        if (now.isBefore(s.getStartAt().minus(HOST_EARLY))) {
-            throw new BadRequestException("It is too early to go live.");
+        // The studio opens early for camera tests, but nothing reaches members before the start time.
+        if (now.isBefore(s.getStartAt())) {
+            throw new BadRequestException("You can go live at the start time.");
         }
         if (!LiveSession.LIVE.equals(s.getStatus())) {
             s.setStatus(LiveSession.LIVE);
@@ -250,6 +264,13 @@ public class LiveSessionService {
         boolean tell = s.getLiveNotifiedAt() == null;
         if (tell) s.setLiveNotifiedAt(now);
         sessions.save(s);
+        // Let the host publish now. If they are not connected (or the call fails), their next join token allows it.
+        try {
+            roomApi.setPublish(s.getRoomName(), s.getHost().getId().toString(),
+                    List.of("CAMERA", "MICROPHONE", "SCREEN_SHARE", "SCREEN_SHARE_AUDIO"), metadata("HOST", s.getHost()));
+        } catch (RuntimeException e) {
+            log.info("Live {}: host publish right will come with their next token ({})", id, e.getMessage());
+        }
         if (tell) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
@@ -268,9 +289,69 @@ public class LiveSessionService {
         if (!s.isClosed()) {
             s.setStatus(LiveSession.ENDED);
             s.setEndedAt(Instant.now());
+            s.setStageGuestId(null);
             sessions.save(s);
         }
         return get(id, me);
+    }
+
+    // ── guest on stage (one at a time) ─────────────────────────────────────────
+
+    /**
+     * The host (or an admin) brings one member on stage: the server lets that person publish
+     * camera and microphone. A guest already on stage goes back to watching first.
+     */
+    @Transactional(noRollbackFor = ConflictException.class)
+    public LiveCard inviteToStage(UUID id, UUID userId, User me) {
+        LiveSession s = sessions.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Live not found"));
+        assertHostOrAdmin(s, me);
+        if (!LiveSession.LIVE.equals(s.getStatus())) {
+            throw new BadRequestException("Go live first, then invite someone on stage.");
+        }
+        User guest = users.findById(userId).orElseThrow(() -> new ResourceNotFoundException("Member not found"));
+        if (isHost(s, guest)) throw new BadRequestException("You are already on stage.");
+        boolean allowed = isStaff(guest)
+                || (!s.isStaffOnly() && guest.hasActiveSubscription()
+                    && registrations.existsBySessionIdAndUserId(id, guest.getId()));
+        if (!allowed || Boolean.TRUE.equals(guest.getIsBanned())) {
+            throw new ForbiddenException("This person cannot join the stage.");
+        }
+        UUID previous = s.getStageGuestId();
+        if (previous != null && !previous.equals(userId)) {
+            revoke(s, previous);
+            s.setStageGuestId(null);
+            sessions.save(s);
+        }
+        // If the person already left the room this throws (409) and the stage stays empty.
+        roomApi.setPublish(s.getRoomName(), guest.getId().toString(), List.of("CAMERA", "MICROPHONE"),
+                metadata("GUEST", guest));
+        s.setStageGuestId(guest.getId());
+        sessions.save(s);
+        return get(id, me);
+    }
+
+    /** The host (or an admin) sends the guest back to watching, or the guest leaves the stage. */
+    @Transactional
+    public LiveCard leaveStage(UUID id, User me) {
+        LiveSession s = sessions.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Live not found"));
+        UUID guest = s.getStageGuestId();
+        if (guest == null) return get(id, me);
+        if (!guest.equals(me.getId())) assertHostOrAdmin(s, me);
+        revoke(s, guest);
+        s.setStageGuestId(null);
+        sessions.save(s);
+        return get(id, me);
+    }
+
+    /** Back to watch-only; ignores a guest who already left the room. */
+    private void revoke(LiveSession s, UUID userId) {
+        User u = users.findById(userId).orElse(null);
+        String role = u != null && isStaff(u) ? "STAFF" : "VIEWER";
+        try {
+            roomApi.setPublish(s.getRoomName(), userId.toString(), List.of(), u == null ? null : metadata(role, u));
+        } catch (ConflictException gone) {
+            // not in the room any more: nothing to take back
+        }
     }
 
     private void assertHostOrAdmin(LiveSession s, User me) {
@@ -352,15 +433,18 @@ public class LiveSessionService {
         Instant now = Instant.now();
         switch (next) {
             case LiveSession.LIVE -> {
+                if (now.isBefore(s.getStartAt())) throw new BadRequestException("A live cannot start before its start time.");
                 s.setStatus(LiveSession.LIVE);
                 if (s.getWentLiveAt() == null) s.setWentLiveAt(now);
             }
             case LiveSession.ENDED -> {
                 s.setStatus(LiveSession.ENDED);
                 s.setEndedAt(now);
+                s.setStageGuestId(null);
             }
             case LiveSession.CANCELLED -> {
                 s.setStatus(LiveSession.CANCELLED);
+                s.setStageGuestId(null);
                 for (LiveRegistration r : registrations.findAllWithUser(id)) {
                     notifications.notify(r.getUser(),
                             "Live cancelled: " + s.getTitle(),
@@ -477,7 +561,7 @@ public class LiveSessionService {
                 h.getId(), displayName(h), h.getAvatarUrl(),
                 s.getStartAt(), s.getEndAt(), effectiveStatus(s), s.getAudience(),
                 s.getCapacity(), registered, Math.max(0, s.getCapacity() - registered),
-                mine.contains(s.getId()), host, opens);
+                mine.contains(s.getId()), host, opens, s.getStageGuestId());
     }
 
     /** A live whose planned end (plus grace) has passed shows as ended even before the job closes it. */

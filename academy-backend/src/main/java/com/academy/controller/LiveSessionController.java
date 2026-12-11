@@ -59,6 +59,19 @@ public class LiveSessionController {
         return ResponseEntity.ok(ApiResponse.success(service.goLive(id, user(p))));
     }
 
+    /** Host (or admin) brings one member on stage: the server grants them camera and microphone. */
+    @PostMapping("/api/v1/lives/{id}/stage/{userId}")
+    public ResponseEntity<ApiResponse<LiveCard>> invite(@PathVariable UUID id, @PathVariable UUID userId,
+                                                        @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.inviteToStage(id, userId, user(p))));
+    }
+
+    /** Host (or admin) sends the guest back to watching, or the guest leaves the stage. */
+    @DeleteMapping("/api/v1/lives/{id}/stage")
+    public ResponseEntity<ApiResponse<LiveCard>> leaveStage(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.leaveStage(id, user(p))));
+    }
+
     @PostMapping("/api/v1/lives/{id}/end")
     public ResponseEntity<ApiResponse<LiveCard>> end(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
         return ResponseEntity.ok(ApiResponse.success(service.endLive(id, user(p))));
