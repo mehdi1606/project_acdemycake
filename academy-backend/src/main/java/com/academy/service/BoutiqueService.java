@@ -605,7 +605,9 @@ public class BoutiqueService {
                                             UUID userId, UUID createdBy, String ip, boolean alert, String itemsJson) {
         UUID id = UUID.randomUUID();
         String ref = newRef();
-        BigDecimal total = unitPrice.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP);
+        // A basket order of several products (itemsJson set) passes its whole total as unitPrice:
+        // qty is then the number of items, not a multiplier.
+        BigDecimal total = (itemsJson != null ? unitPrice : unitPrice.multiply(BigDecimal.valueOf(qty))).setScale(2, RoundingMode.HALF_UP);
         MapSqlParameterSource p = new MapSqlParameterSource()
                 .addValue("id", id).addValue("ref", ref).addValue("b", brandId).addValue("pid", productId)
                 .addValue("pname", productName).addValue("pref", reference).addValue("price", unitPrice)
