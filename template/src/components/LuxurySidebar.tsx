@@ -63,7 +63,8 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       label: t('sidebar.tools', 'Tools'),
       items: [
         { title: t('sidebar.cakeServings', 'Cake servings'), icon: 'isax isax-cake',       route: all_routes.toolCakeServings },
-        { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-calculator', route: all_routes.tools },
+        { title: t('sidebar.recipeScaling', 'Recipe scaling'), icon: 'isax isax-maximize-3', route: all_routes.toolRecipeScaling },
+        { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-element-3', route: all_routes.tools },
       ],
     },
     {
@@ -105,7 +106,8 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       label: t('sidebar.tools', 'Tools'),
       items: [
         { title: t('sidebar.cakeServings', 'Cake servings'), icon: 'isax isax-cake',       route: all_routes.toolCakeServings },
-        { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-calculator', route: all_routes.tools },
+        { title: t('sidebar.recipeScaling', 'Recipe scaling'), icon: 'isax isax-maximize-3', route: all_routes.toolRecipeScaling },
+        { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-element-3', route: all_routes.tools },
       ],
     },
     {
@@ -163,7 +165,8 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       label: t('sidebar.tools', 'Tools'),
       items: [
         { title: t('sidebar.cakeServings', 'Cake servings'), icon: 'isax isax-cake',       route: all_routes.toolCakeServings },
-        { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-calculator', route: all_routes.tools },
+        { title: t('sidebar.recipeScaling', 'Recipe scaling'), icon: 'isax isax-maximize-3', route: all_routes.toolRecipeScaling },
+        { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-element-3', route: all_routes.tools },
       ],
     },
     {

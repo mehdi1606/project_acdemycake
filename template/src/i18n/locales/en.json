@@ -365,7 +365,8 @@
     "livesAdmin": "Lives",
     "tools": "Tools",
     "cakeServings": "Cake servings",
-    "allTools": "All tools"
+    "allTools": "All tools",
+    "recipeScaling": "Recipe scaling"
   },
   "auth": {
     "comingSoon": {
@@ -6002,10 +6003,10 @@
   "tools": {
     "title": "Tools",
     "kicker": "For members",
-    "lead": "Pastry calculators made by SARALÖWE: quick answers for your orders, without maths.",
+    "lead": "Pastry calculators made by SARALÖWE: quick answers for your orders and recipes, without maths.",
     "membersOnly": "Members only",
     "soonTitle": "More tools are coming",
-    "soonText": "Recipe scaling, mould conversion, pricing… tell us which one you need first.",
+    "soonText": "Pricing, ganache ratios, chocolate tempering… tell us which one you need first.",
     "lockTitle": "A tool for our members",
     "lockText": "The pastry tools are included in the SARALÖWE membership, with every course, live and certificate.",
     "lockCta": "Become a member",
@@ -6073,6 +6074,88 @@
       "tooMany": "Even the biggest {{shape}} cake (60 cm) is {{m}} portions short: plan a tiered cake or several cakes.",
       "liveShort": "{{m}} missing",
       "liveOk": "Enough for {{n}}"
+    },
+    "recipe": {
+      "title": "Recipe Scaling Calculator",
+      "card": "Double a recipe, adapt it to your mould or to the eggs you have: every quantity, ready to weigh.",
+      "lead": "Write or paste your recipe, choose how to scale it, and get every quantity at once, ready to weigh.",
+      "yourRecipe": "Your recipe",
+      "paste": "Paste a recipe",
+      "clear": "Clear",
+      "pasteLabel": "Paste your ingredients, one per line",
+      "pastePlaceholder": "250 g flour\n4 eggs\n120 g sugar\n1/2 tsp salt",
+      "pasteUse": "Use these ingredients",
+      "pasteHint": "Your current list will be replaced.",
+      "pasteNone": "No quantities found. Put one ingredient per line, e.g. \"250 g flour\".",
+      "ingredient": "Ingredient",
+      "quantity": "Quantity",
+      "unitLabel": "Unit",
+      "namePlaceholder": "e.g. flour",
+      "remove": "Remove",
+      "add": "Add an ingredient",
+      "unnamed": "Ingredient",
+      "eggsName": "Eggs",
+      "how": "How do you want to scale it?",
+      "mode": {
+        "multiply": "Multiply",
+        "servings": "Servings",
+        "mould": "Another mould",
+        "ingredient": "What I have"
+      },
+      "modeSub": {
+        "multiply": "×2, half…",
+        "servings": "8 → 12 people",
+        "mould": "20 cm → 26 cm",
+        "ingredient": "I only have 3 eggs"
+      },
+      "customFactor": "Or type a number",
+      "servFrom": "The recipe serves",
+      "servTo": "I need",
+      "mouldFrom": "Mould in the recipe",
+      "mouldTo": "My mould",
+      "batterHeight": "Height",
+      "mouldSize": {
+        "round": "Diameter",
+        "square": "Side",
+        "rectangle": "Width",
+        "hexagon": "Width (flat to flat)",
+        "heart": "Maximum width"
+      },
+      "mouldHint": "Height is the height of batter or cake in the mould. Same height in both? Leave it equal.",
+      "refIngredient": "The ingredient I have",
+      "have": "How much I have",
+      "choose": "Choose…",
+      "needRecipe": "Write your recipe first (step 1), then choose the ingredient you have.",
+      "result": "Your new recipe",
+      "empty": "Your scaled quantities appear here as soon as your recipe has a quantity.",
+      "eggNote": "Half eggs: beat the eggs and weigh them. One egg without shell ≈ 50 g.",
+      "bakeNote": "Baking time and oven temperature do not scale like the recipe: watch the bake and test with a skewer.",
+      "typeHave": "Type how much you have to scale the whole recipe.",
+      "copy": "Copy the recipe",
+      "saved": "Your recipe stays on this device, so it is still here next time.",
+      "unit": {
+        "g": "g",
+        "kg": "kg",
+        "ml": "ml",
+        "cl": "cl",
+        "l": "L",
+        "egg": "eggs",
+        "pcs": "pcs",
+        "tsp": "tsp",
+        "tbsp": "tbsp",
+        "pinch": "pinch",
+        "egg1": "egg",
+        "pinches": "pinches"
+      },
+      "example": {
+        "button": "Try an example",
+        "eggs": "Eggs",
+        "sugar": "Sugar",
+        "flour": "Flour",
+        "butter": "Melted butter",
+        "vanilla": "Vanilla extract",
+        "salt": "Salt"
+      }
     }
   }
 }

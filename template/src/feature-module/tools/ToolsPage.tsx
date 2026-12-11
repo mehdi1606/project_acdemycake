@@ -35,7 +35,7 @@ const ToolsPage: React.FC = () => {
         <header className="ck-hero">
           <img src={SWAN} alt="" className="ck-hero__swan" aria-hidden="true" />
           <div className="ck-hero__text">
-            <span className="ck-hero__crumb"><i className="isax isax-calculator" /> {t('tools.kicker', 'For members')}</span>
+            <span className="ck-hero__crumb"><i className="isax isax-element-3" /> {t('tools.kicker', 'For members')}</span>
             <h1>{t('tools.title', 'Tools')}</h1>
             <p>{t('tools.lead', 'Pastry calculators made by SARALÖWE: quick answers for your orders, without maths.')}</p>
           </div>
@@ -51,6 +51,20 @@ const ToolsPage: React.FC = () => {
             <span className="ck-tool__body">
               <b>{t('tools.cake.title', 'Cake Serving Calculator')}</b>
               <span>{t('tools.cake.card', 'How many guests does my cake serve? Five shapes, three portion sizes, instant answer.')}</span>
+            </span>
+            <span className="ck-tool__go">
+              {!allowed && <i className="isax isax-lock-1" aria-label={t('tools.membersOnly', 'Members only')} />}
+              <i className="isax isax-arrow-right-3 ck-flip" />
+            </span>
+          </Link>
+
+          <Link to={all_routes.toolRecipeScaling} className="ck-tool">
+            <span className="ck-tool__art ck-tool__art--soon ck-tool__art--recipe">
+              <i className="isax isax-maximize-3" />
+            </span>
+            <span className="ck-tool__body">
+              <b>{t('tools.recipe.title', 'Recipe Scaling Calculator')}</b>
+              <span>{t('tools.recipe.card', 'Double a recipe, adapt it to your mould or to the eggs you have: every quantity, ready to weigh.')}</span>
             </span>
             <span className="ck-tool__go">
               {!allowed && <i className="isax isax-lock-1" aria-label={t('tools.membersOnly', 'Members only')} />}

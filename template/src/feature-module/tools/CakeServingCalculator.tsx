@@ -126,7 +126,7 @@ const CakeServingCalculator: React.FC = () => {
           <img src={SWAN} alt="" className="ck-hero__swan" aria-hidden="true" />
           <div className="ck-hero__text">
             <Link to={all_routes.tools} className="ck-hero__crumb">
-              <i className="isax isax-calculator" /> {t('tools.title', 'Tools')}
+              <i className="isax isax-element-3" /> {t('tools.title', 'Tools')}
             </Link>
             <h1>{t('tools.cake.title', 'Cake Serving Calculator')}</h1>
             <p>{t('tools.cake.lead', 'Choose the shape, slide to your cake size, and see at once how many guests it serves.')}</p>
@@ -270,14 +270,14 @@ const CakeServingCalculator: React.FC = () => {
 
               {(tall || shape === 'heart') && (
                 <div className="ck-notes">
-                  {tall && <p><i className="isax isax-arrow-up-3" /> {t('tools.cake.tallNote', 'This cake is taller than 15 cm: full-height portions will be larger.')}</p>}
+                  {tall && <p><i className="isax isax-arrow-up-2" /> {t('tools.cake.tallNote', 'This cake is taller than 15 cm: full-height portions will be larger.')}</p>}
                   {shape === 'heart' && <p><i className="isax isax-heart" /> {t('tools.cake.heartNote', 'Heart moulds vary: this count is an approximation.')}</p>}
                 </div>
               )}
 
               <div className="ck-actions">
                 <button type="button" className="ck-btn ck-btn--gold" onClick={copy} tabIndex={allowed ? 0 : -1}>
-                  <i className={`isax ${copied ? 'isax-tick-circle' : 'isax-copy'}`} /> {copied ? t('tools.cake.copied', 'Copied') : t('tools.cake.copy', 'Copy results')}
+                  <i className={`isax ${copied ? 'isax-tick-circle' : 'isax-document-text'}`} /> {copied ? t('tools.cake.copied', 'Copied') : t('tools.cake.copy', 'Copy results')}
                 </button>
                 <button type="button" className="ck-btn ck-btn--line" onClick={reset} tabIndex={allowed ? 0 : -1}>
                   <i className="isax isax-refresh" /> {t('tools.cake.reset', 'Reset')}

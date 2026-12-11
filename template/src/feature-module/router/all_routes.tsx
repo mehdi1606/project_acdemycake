@@ -106,6 +106,7 @@ export const all_routes = {
     boutiqueBasket: '/boutique/basket',
     tools: '/tools',
     toolCakeServings: '/tools/cake-servings',
+    toolRecipeScaling: '/tools/recipe-scaling',
     brandSpace: '/brand/space',
     adminTickets: '/admin/tickets',
     adminMessages: '/admin/messages',
