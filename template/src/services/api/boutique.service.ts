@@ -65,7 +65,7 @@ export interface ShopOrder {
   updatedAt?: string;
 }
 
-export interface PlatformStatus { maintenance: boolean; boutiqueOnHold: boolean }
+export interface PlatformStatus { maintenance: boolean; boutiqueOnHold: boolean; livesOpenToFree: boolean }
 
 export interface BrandOverview extends ShopBrand {
   counts: Record<string, number>;

@@ -109,6 +109,8 @@ public class SettingsService {
 
     public static final String KEY_MAINTENANCE     = "platform.maintenance";
     public static final String KEY_BOUTIQUE_ON_HOLD = "boutique.on_hold";
+    /** When on, free accounts may book a seat in a live and watch it, like members. */
+    public static final String KEY_LIVES_OPEN_TO_FREE = "lives.open_to_free";
 
     /** Read on every API request by the maintenance gate, so it is kept for a few seconds. */
     private volatile boolean cachedMaintenance;
@@ -129,15 +131,22 @@ public class SettingsService {
         return v == null || !"false".equalsIgnoreCase(v.trim());
     }
 
+    /** Lives open to free accounts: on until the admin switches it off. */
+    public boolean isLivesOpenToFree() {
+        String v = get(KEY_LIVES_OPEN_TO_FREE);
+        return v == null || !"false".equalsIgnoreCase(v.trim());
+    }
+
     @Transactional
-    public void updatePlatformSwitches(Boolean maintenance, Boolean boutiqueOnHold) {
+    public void updatePlatformSwitches(Boolean maintenance, Boolean boutiqueOnHold, Boolean livesOpenToFree) {
         if (maintenance != null) {
             upsert(KEY_MAINTENANCE, maintenance.toString());
             cachedMaintenance = maintenance;
             cachedMaintenanceAt = System.currentTimeMillis();
         }
         if (boutiqueOnHold != null) upsert(KEY_BOUTIQUE_ON_HOLD, boutiqueOnHold.toString());
-        log.info("Platform switches updated → maintenance={} boutiqueOnHold={}", maintenance, boutiqueOnHold);
+        if (livesOpenToFree != null) upsert(KEY_LIVES_OPEN_TO_FREE, livesOpenToFree.toString());
+        log.info("Platform switches updated → maintenance={} boutiqueOnHold={} livesOpenToFree={}", maintenance, boutiqueOnHold, livesOpenToFree);
     }
 
     // ── Tools: Cake Serving Calculator ────────────────────────────────────────

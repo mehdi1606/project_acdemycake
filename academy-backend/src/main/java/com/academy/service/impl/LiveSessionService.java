@@ -15,6 +15,7 @@ import com.academy.repository.LiveSessionRepository;
 import com.academy.repository.UserRepository;
 import com.academy.service.FileStorageService;
 import com.academy.service.NotificationService;
+import com.academy.service.SettingsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,10 +39,11 @@ import java.util.stream.Stream;
 /**
  * Premium live sessions. Every rule is decided here, never in the browser:
  *  - only an admin creates, schedules or cancels a live and picks its host (an instructor or admin);
- *  - only members with an active membership register, one seat each, up to the live's capacity
+ *  - only members with an active membership register (free accounts too while the admin keeps
+ *    "lives open to free accounts" on), one seat each, up to the live's capacity
  *    (checked under a row lock, so the last seat cannot be taken twice);
- *  - a join token is issued only to the host, to staff, or to a registered member whose membership
- *    is still active, and only from shortly before the start until the end;
+ *  - a join token is issued only to the host, to staff, or to a registered member who may still
+ *    watch (active membership, or lives open to free accounts), and only from shortly before the start until the end;
  *  - the token is for that one room and person; viewers can watch and chat, only the host publishes.
  */
 @Slf4j
@@ -75,6 +77,7 @@ public class LiveSessionService {
     private final FileStorageService files;
     private final LiveBroadcastNotifier broadcast;
     private final LiveKitRoomApi roomApi;
+    private final SettingsService settings;
 
     /** Most viewers the server is allowed to carry in one live (bandwidth bound), never above HARD_CAP. */
     @Value("${app.livekit.max-capacity:300}")
@@ -94,6 +97,11 @@ public class LiveSessionService {
     private LiveSession visibleTo(LiveSession s, User me) {
         if (s.isStaffOnly() && !isStaff(me)) throw new ResourceNotFoundException("Live not found");
         return s;
+    }
+
+    /** A member with an active membership, or any account while lives are open to free accounts. */
+    private boolean mayWatch(User u) {
+        return u.hasActiveSubscription() || settings.isLivesOpenToFree();
     }
 
     private static boolean isStaff(User u) {
@@ -123,7 +131,7 @@ public class LiveSessionService {
         past = past.subList(0, Math.min(past.size(), 12));
         Map<UUID, Long> counts = counts(Stream.concat(open.stream(), past.stream()).map(LiveSession::getId).toList());
         Set<UUID> mine = mine(me, Stream.concat(open.stream(), past.stream()).map(LiveSession::getId).toList());
-        return new LivesPage(now, me.hasActiveSubscription(), isStaff(me),
+        return new LivesPage(now, mayWatch(me), isStaff(me),
                 open.stream().map(s -> card(s, me, counts, mine)).toList(),
                 past.stream().map(s -> card(s, me, counts, mine)).toList());
     }
@@ -141,7 +149,7 @@ public class LiveSessionService {
             // Test live: instructors and admins book a seat to try the whole flow (visibleTo already refused members).
         } else if (isStaff(me)) {
             throw new BadRequestException("Staff join without registering.");
-        } else if (!me.hasActiveSubscription()) {
+        } else if (!mayWatch(me)) {
             throw new ForbiddenException("Lives are for members with an active membership.");
         }
         Instant now = Instant.now();
@@ -208,7 +216,7 @@ public class LiveSessionService {
             role = "VIEWER";
             LiveRegistration r = registrations.findBySessionIdAndUserId(id, me.getId())
                     .orElseThrow(() -> new ForbiddenException("Register for this live first."));
-            if (!me.hasActiveSubscription()) {
+            if (!mayWatch(me)) {
                 throw new ForbiddenException("Your membership has ended. Renew it to join the live.");
             }
             if (now.isBefore(s.getStartAt().minus(VIEWER_EARLY))) {
@@ -311,7 +319,7 @@ public class LiveSessionService {
         User guest = users.findById(userId).orElseThrow(() -> new ResourceNotFoundException("Member not found"));
         if (isHost(s, guest)) throw new BadRequestException("You are already on stage.");
         boolean allowed = isStaff(guest)
-                || (!s.isStaffOnly() && guest.hasActiveSubscription()
+                || (!s.isStaffOnly() && mayWatch(guest)
                     && registrations.existsBySessionIdAndUserId(id, guest.getId()));
         if (!allowed || Boolean.TRUE.equals(guest.getIsBanned())) {
             throw new ForbiddenException("This person cannot join the stage.");

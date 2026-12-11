@@ -153,11 +153,11 @@ public class BoutiqueController {
 
     // ── Admin ───────────────────────────────────────────────────────────────
 
-    public record SwitchesRequest(Boolean maintenance, Boolean boutiqueOnHold) {}
+    public record SwitchesRequest(Boolean maintenance, Boolean boutiqueOnHold, Boolean livesOpenToFree) {}
 
     @PutMapping("/api/v1/admin/platform")
     public ResponseEntity<ApiResponse<Map<String, Object>>> switches(@RequestBody SwitchesRequest body) {
-        if (body != null) settings.updatePlatformSwitches(body.maintenance(), body.boutiqueOnHold());
+        if (body != null) settings.updatePlatformSwitches(body.maintenance(), body.boutiqueOnHold(), body.livesOpenToFree());
         return ResponseEntity.ok(ApiResponse.success("Saved", service.status()));
     }
 

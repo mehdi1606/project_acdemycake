@@ -5786,7 +5786,13 @@
     "holdOn": "On hold: customers see \"coming soon\".",
     "holdOff": "Open: customers can order.",
     "seeBoutique": "See the boutique",
-    "manageBrands": "Manage the brands"
+    "manageBrands": "Manage the brands",
+    "livesFree": "Lives open to free accounts",
+    "livesFreeText": "On: every signed-in account can book a seat in a live and watch it, members and free accounts alike. Off: only members with an active membership can book and join. Seats already booked by free accounts stop working when you switch it off.",
+    "livesFreeOn": "On: free accounts can book and watch lives.",
+    "livesFreeOff": "Off: lives are for members only.",
+    "manageLives": "Manage the lives",
+    "confirmLivesClose": "Close lives to free accounts? Free accounts that booked a seat will no longer be able to join."
   },
   "courseComments": {
     "title": "Questions & comments",

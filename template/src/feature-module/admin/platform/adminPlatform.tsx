@@ -2,6 +2,7 @@
  * Admin: platform switches.
  *  - Maintenance: only admins can use the site; everyone else sees the "something is baking" screen.
  *  - Boutique on hold: the boutique shows the brand boxes and "coming soon" until it is opened.
+ *  - Lives open to free accounts: free accounts book a seat and watch, like members.
  */
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -27,6 +28,7 @@ const AdminPlatform: React.FC = () => {
     if (!s) return;
     const next = !s[key];
     if (key === 'maintenance' && next && !window.confirm(t('adminPlatform.confirmMaintenance', 'Put the platform in maintenance? Members and visitors will only see the maintenance screen until you switch it off.'))) return;
+    if (key === 'livesOpenToFree' && !next && !window.confirm(t('adminPlatform.confirmLivesClose', 'Close lives to free accounts? Free accounts that booked a seat will no longer be able to join.'))) return;
     if (key === 'boutiqueOnHold' && !next && !window.confirm(t('adminPlatform.confirmOpen', 'Open the boutique to everyone? Customers will be able to see the products and order.'))) return;
     setBusy(key);
     setErr('');
@@ -88,6 +90,23 @@ const AdminPlatform: React.FC = () => {
               </div>
             </div>
             <Switch k="boutiqueOnHold" on={!!s?.boutiqueOnHold} />
+          </section>
+
+          <section className="ap-card">
+            <span className="ap-card__icon"><i className="isax isax-video" /></span>
+            <div className="ap-card__body">
+              <h2>{t('adminPlatform.livesFree', 'Lives open to free accounts')}</h2>
+              <p>{t('adminPlatform.livesFreeText', 'On: every signed-in account can book a seat in a live and watch it, members and free accounts alike. Off: only members with an active membership can book and join. Seats already booked by free accounts stop working when you switch it off.')}</p>
+              <p className="ap-card__state">
+                {s == null ? t('common.loading', 'Loading…') : s.livesOpenToFree
+                  ? <><i className="isax isax-tick-circle" /> {t('adminPlatform.livesFreeOn', 'On: free accounts can book and watch lives.')}</>
+                  : <><i className="isax isax-lock" /> {t('adminPlatform.livesFreeOff', 'Off: lives are for members only.')}</>}
+              </p>
+              <div className="cha-row__actions">
+                <Link to={all_routes.adminLives} className="cha-btn cha-btn--line">{t('adminPlatform.manageLives', 'Manage the lives')}</Link>
+              </div>
+            </div>
+            <Switch k="livesOpenToFree" on={!!s?.livesOpenToFree} />
           </section>
         </div>
       </div>
