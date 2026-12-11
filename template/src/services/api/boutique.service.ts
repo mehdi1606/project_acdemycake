@@ -59,6 +59,8 @@ export interface ShopOrder {
   note?: string | null;
   source: 'WEB' | 'MANUAL';
   member: boolean;
+  /** A basket order of several products: its lines. Null for a one-product order. */
+  items?: OrderLine[] | null;
   createdAt: string;
   updatedAt?: string;
 }
@@ -81,6 +83,28 @@ export interface OrderForm {
   note?: string;
   option?: string;
 }
+
+/** One line of a basket order. */
+export interface OrderLine {
+  productId?: string | null;
+  name: string;
+  reference?: string | null;
+  unitPrice: number;
+  quantity: number;
+  total: number;
+}
+
+export interface CheckoutForm {
+  items: { productId: string; quantity: number; option?: string }[];
+  name: string;
+  phone: string;
+  city: string;
+  address: string;
+  note?: string;
+}
+
+/** One order created by a checkout: one per brand and sale mode. */
+export interface CheckoutResult { ref: string; mode: SaleMode; total: number; brandName: string }
 
 export interface ManualOrderForm {
   productId?: string;
@@ -132,6 +156,12 @@ export const boutiqueService = {
   },
   async order(form: OrderForm) {
     const r = await api.post<{ ref: string; mode: SaleMode }>('/public/boutique/orders', form);
+    return r.data;
+  },
+
+  /** The whole basket at once. */
+  async checkout(form: CheckoutForm) {
+    const r = await api.post<CheckoutResult[]>('/public/boutique/checkout', form);
     return r.data;
   },
 

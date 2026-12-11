@@ -273,3 +273,48 @@ a.bq-brand:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px 
 .bq-option:hover { border-color: rgba(197, 145, 44, 0.6); }
 .bq-option.is-on { border-color: #C5912C; box-shadow: 0 0 0 3px rgba(197, 145, 44, 0.18); background: #FFFBF3; }
 .bq-option:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(197, 145, 44, 0.35); }
+
+/* ── Basket ─────────────────────────────────────────────────────────── */
+.bq-buy__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bq-buy__actions .lib-btn { justify-content: center; }
+.bq-added { display: grid; gap: 10px; margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: #F6F1E6; color: var(--lib-burg); font-weight: 700; font-size: 14px; }
+.bq-added__links { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+.bq-basket-pill {
+  position: fixed; inset-inline-end: 20px; bottom: 88px; z-index: 40;
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px;
+  background: var(--lib-burg); color: #FBF6F0; font-weight: 700; font-size: 14px; text-decoration: none;
+  box-shadow: 0 16px 34px -14px rgba(40, 15, 25, 0.7);
+}
+.bq-basket-pill:hover { color: #fff; }
+.bq-basket-pill i { font-size: 18px; }
+.bq-basket-pill b { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: var(--lib-gold-grad); color: #2B0F1E; font-size: 12px; }
+
+.bq-basket { padding-top: 32px; padding-bottom: 40px; }
+.bq-basket__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.bq-basket__lines { display: grid; gap: 12px; }
+.bq-basket__lines h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 2.6vw, 2.2rem); color: var(--lib-burg); }
+.bq-basket__empty { max-width: 520px; margin: 0 auto; }
+.bq-line {
+  display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 16px; align-items: center;
+  padding: 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.9); box-shadow: var(--lib-glass-shadow);
+}
+.bq-line__img { width: 84px; height: 84px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; background: #F7F0EE; color: var(--lib-burg); font-size: 26px; }
+.bq-line__img img { width: 100%; height: 100%; object-fit: cover; }
+.bq-line__info { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.bq-line__brand { font-size: 12px; font-weight: 700; color: rgba(43, 15, 30, 0.6); text-decoration: none; }
+.bq-line__name { font-weight: 700; color: var(--lib-burg); text-decoration: none; line-height: 1.3; }
+.bq-line__option { font-size: 13px; color: rgba(43, 15, 30, 0.7); }
+.bq-line__side { display: grid; gap: 8px; justify-items: end; }
+.bq-line__remove { border: none; background: none; padding: 0; font-size: 13px; color: rgba(43, 15, 30, 0.6); cursor: pointer; }
+.bq-line__remove:hover { color: #9B1C31; }
+
+@media (max-width: 991.98px) {
+  .bq-basket__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 575.98px) {
+  .bq-buy__actions { grid-template-columns: 1fr; }
+  .bq-line { grid-template-columns: 64px minmax(0, 1fr); }
+  .bq-line__img { width: 64px; height: 64px; }
+  .bq-line__side { grid-column: 1 / -1; grid-auto-flow: column; justify-content: space-between; align-items: center; }
+}

@@ -5488,7 +5488,27 @@
     "openingText": "Our partner houses are preparing their finest pieces for you. Ordering opens here, with cash on delivery, as soon as everything is ready.",
     "openingCta": "Create my free account to be the first",
     "previewNote2": "Preview: you can open the brands because you are an admin or a brand.",
-    "previewNote": "The boutique is on hold: only admins and brands see the products."
+    "previewNote": "The boutique is on hold: only admins and brands see the products.",
+    "subtotal": "Price",
+    "basket": {
+      "myBasket": "My basket",
+      "title": "My basket",
+      "add": "Add to basket",
+      "orderNow": "Order now",
+      "reserveNow": "Reserve now",
+      "added": "Added to your basket.",
+      "see": "See my basket ({{n}})",
+      "full": "Your basket is full (20 products). Order these first.",
+      "empty": "Your basket is empty",
+      "emptyText": "Add products from the boutique, then order them all at once here.",
+      "toBoutique": "Go to the boutique",
+      "remove": "Remove",
+      "formTitle": "Delivery, pay on delivery",
+      "split": "Products from different brands, or on reservation, get their own order reference. You fill in this form only once.",
+      "doneTitle": "Order received",
+      "doneText": "The brand will call you to confirm. Your order is then delivered within 1 to 5 working days, and you pay on delivery.",
+      "doneResvText": "The brand will call you to confirm. A reservation is accepted by the brand first. Everything is delivered within 1 to 5 working days and paid on delivery."
+    }
   },
   "brandSpace": {
     "fOptions": "Options (optional)",
@@ -5578,7 +5598,8 @@
     "edit": "Edit",
     "delete": "Delete",
     "orderAdded": "Order {{ref}} added.",
-    "productSaved": "Product saved."
+    "productSaved": "Product saved.",
+    "orderTotal": "Total"
   },
   "adminBoutique": {
     "saved": "Brand saved.",

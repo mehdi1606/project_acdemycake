@@ -10,6 +10,7 @@ import boutiqueService, { ShopBrand, ShopProduct } from '../../services/api/bout
 import { AccountInvite, BoutiquePromises, BrandMark, brandHref } from './boutiquePage';
 import '../Ebooks/ebooks-library.css';
 import './boutique.css';
+import { BasketPill } from './basket';
 
 export const productHref = (id: string) => all_routes.boutiqueProduct.replace(':id', id);
 
@@ -153,6 +154,7 @@ const BoutiqueProducts: React.FC = () => {
       </section>
 
       <BoutiquePromises />
+      <BasketPill />
       <AccountInvite />
     </div>
   );

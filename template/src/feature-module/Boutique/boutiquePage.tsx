@@ -12,6 +12,7 @@ import { useAppSelector } from '../../core/redux/hooks';
 import boutiqueService, { ShopBrand } from '../../services/api/boutique.service';
 import '../Ebooks/ebooks-library.css';
 import './boutique.css';
+import { BasketPill } from './basket';
 
 export const brandHref = (slug: string) => all_routes.boutiqueBrand.replace(':brand', slug);
 
@@ -194,6 +195,7 @@ const BoutiquePage: React.FC = () => {
       </section>
 
       <BoutiquePromises />
+      <BasketPill />
       <AccountInvite />
     </div>
   );

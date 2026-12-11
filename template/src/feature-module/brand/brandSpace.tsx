@@ -64,10 +64,22 @@ const OrderRow: React.FC<{ o: ShopOrder; busy: boolean; onStatus: (o: ShopOrder,
           {o.member && <span className="cha-flag">{t('brandSpace.member', 'Member')}</span>}
         </div>
         <p className="cha-row__who">{o.ref} · {fmtDate(o.createdAt)}</p>
-        <p className="cha-row__desc">
-          <b>{o.productName}</b>{o.productReference ? ` (${o.productReference})` : ''} × {o.quantity}
-          {' · '}<b>{money(o.total)}</b>
-        </p>
+        {o.items && o.items.length > 0 ? (
+          <div className="cha-row__desc bs-lines">
+            {o.items.map((l, i) => (
+              <p key={i}>
+                <b>{l.name}</b>{l.reference ? ` (${l.reference})` : ''} × {l.quantity}
+                {' · '}{money(l.total)}
+              </p>
+            ))}
+            <p>{t('brandSpace.orderTotal', 'Total')}: <b>{money(o.total)}</b></p>
+          </div>
+        ) : (
+          <p className="cha-row__desc">
+            <b>{o.productName}</b>{o.productReference ? ` (${o.productReference})` : ''} × {o.quantity}
+            {' · '}<b>{money(o.total)}</b>
+          </p>
+        )}
         <div className="bs-contact">
           <a href={`tel:${o.customerPhone}`} className="bs-contact__phone" dir="ltr"><i className="isax isax-call" /> {o.customerPhone}</a>
           <a href={waLink(o.customerPhone)} target="_blank" rel="noopener noreferrer" className="bs-contact__wa"><i className="fa-brands fa-whatsapp" /> WhatsApp</a>

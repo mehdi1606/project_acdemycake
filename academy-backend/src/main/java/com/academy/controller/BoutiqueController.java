@@ -64,6 +64,15 @@ public class BoutiqueController {
         return ResponseEntity.ok(ApiResponse.success("Order received", Map.of("ref", o.get("ref"), "mode", o.get("mode"))));
     }
 
+    /** The boutique basket: every product at once, one order (one reference) per brand and sale mode. */
+    @PostMapping("/api/v1/public/boutique/checkout")
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> checkout(@RequestBody BoutiqueService.CheckoutRequest body,
+                                                                         @AuthenticationPrincipal UserPrincipal me,
+                                                                         HttpServletRequest request) {
+        return ResponseEntity.ok(ApiResponse.success("Order received",
+                service.checkout(body, me, RateLimitingFilter.clientIp(request))));
+    }
+
     // ── Brand space ─────────────────────────────────────────────────────────
 
     @GetMapping("/api/v1/brand/me")

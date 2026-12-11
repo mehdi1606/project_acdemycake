@@ -93,6 +93,7 @@ const AdminMonitoring               = lazy(() => import("../admin/monitoring/adm
 const BoutiquePage                  = lazy(() => import("../Boutique/boutiquePage"));
 const BoutiqueProducts              = lazy(() => import("../Boutique/boutiqueProducts"));
 const BoutiqueProduct               = lazy(() => import("../Boutique/boutiqueProduct"));
+const BoutiqueBasket                = lazy(() => import("../Boutique/boutiqueBasket"));
 const BrandSpace                    = lazy(() => import("../brand/brandSpace"));
 const AdminTickets                  = lazy(() => import("../admin/tickets/adminTickets"));
 const AdminMessages                 = lazy(() => import("../admin/messages/adminMessages"));
@@ -519,6 +520,12 @@ export const publicRoutes = [
   {
     path: routes.boutiqueProduct,
     element: <BoutiqueProduct />,
+    route: Route,
+  },
+  {
+    // The basket: several products, one delivery form, no account needed.
+    path: routes.boutiqueBasket,
+    element: <BoutiqueBasket />,
     route: Route,
   },
   {

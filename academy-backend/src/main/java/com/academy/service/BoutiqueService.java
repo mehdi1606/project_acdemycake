@@ -168,7 +168,112 @@ public class BoutiqueService {
         return insertOrder((UUID) prod.get("brand_id"), (UUID) prod.get("id"), withOption((String) prod.get("name"), option),
                 (String) prod.get("reference"), option != null ? option.price() : (BigDecimal) prod.get("price"), qty, (String) prod.get("sale_mode"),
                 c, "WEB", me == null || me.getRole() != UserRole.STUDENT && me.getRole() != UserRole.INSTRUCTOR ? null : me.getId(),
-                null, ip, true);
+                null, ip, true, null);
+    }
+
+    // ══ Basket checkout ══════════════════════════════════════════════════════
+
+    public record CheckoutItem(UUID productId, Integer quantity, String option) {}
+
+    public record CheckoutRequest(List<CheckoutItem> items, String name, String phone, String city,
+                                  String address, String note) {}
+
+    /** One line of a basket order, as stored in shop_orders.items and shown to the brand. */
+    public record OrderLine(UUID productId, String name, String reference, BigDecimal unitPrice, int quantity, BigDecimal total) {}
+
+    private static final int MAX_BASKET_LINES = 20;
+    private static final int MAX_BASKET_UNITS = 99;
+
+    /**
+     * The whole basket in one go. The products are grouped by brand and by sale mode (cash on
+     * delivery / reservation), since each brand handles its own orders and a reservation is
+     * accepted separately: a basket of one brand's COD products is ONE order with one reference.
+     */
+    @Transactional
+    public List<Map<String, Object>> checkout(CheckoutRequest req, UserPrincipal me, String ip) {
+        if (req == null || req.items() == null || req.items().isEmpty()) throw new BadRequestException("Your basket is empty");
+        if (req.items().size() > MAX_BASKET_LINES) throw new BadRequestException("Twenty products at most per order");
+        if (settings.isBoutiqueOnHold() && !canPreview(me)) throw new BadRequestException("The boutique opens soon");
+        Integer recent = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM shop_orders WHERE ip_address = :ip AND source = 'WEB'
+                  AND created_at > NOW() - INTERVAL '1 hour'""", Map.of("ip", ip == null ? "" : ip), Integer.class);
+        if (recent != null && recent >= ORDERS_PER_IP_PER_HOUR) {
+            throw new BadRequestException("Too many orders in a short time. Please try again later or call the brand.");
+        }
+        Customer c = customer(req.name(), req.phone(), req.city(), req.address(), req.note());
+
+        // Same product and option twice in the basket = one line with the quantities added.
+        Map<String, Integer> wanted = new LinkedHashMap<>();
+        Map<String, CheckoutItem> itemOf = new HashMap<>();
+        for (CheckoutItem it : req.items()) {
+            if (it == null || it.productId() == null) throw new BadRequestException("Choose a product");
+            String key = it.productId() + "|" + (it.option() == null ? "" : it.option().trim().toLowerCase());
+            wanted.merge(key, quantity(it.quantity()), Integer::sum);
+            itemOf.putIfAbsent(key, it);
+        }
+        int units = wanted.values().stream().mapToInt(Integer::intValue).sum();
+        if (units > MAX_BASKET_UNITS) throw new BadRequestException("Ninety-nine items at most per order");
+
+        // brand + mode -> lines, in basket order
+        Map<String, List<OrderLine>> groups = new LinkedHashMap<>();
+        Map<String, UUID> brandOfGroup = new HashMap<>();
+        for (Map.Entry<String, Integer> e : wanted.entrySet()) {
+            CheckoutItem it = itemOf.get(e.getKey());
+            List<Map<String, Object>> found = jdbc.queryForList("""
+                    SELECT p.id, p.brand_id, p.name, p.reference, p.price, p.sale_mode, p.options
+                    FROM shop_products p JOIN shop_brands b ON b.id = p.brand_id
+                    WHERE p.id = :id AND p.active AND b.active""", Map.of("id", it.productId()));
+            if (found.isEmpty()) throw new BadRequestException("A product in your basket is no longer available. Remove it and try again.");
+            Map<String, Object> prod = found.get(0);
+            ProductOption option = chosenOption((String) prod.get("options"), it.option());
+            BigDecimal unit = option != null ? option.price() : (BigDecimal) prod.get("price");
+            int qty = e.getValue();
+            OrderLine line = new OrderLine((UUID) prod.get("id"), withOption((String) prod.get("name"), option),
+                    (String) prod.get("reference"), unit, qty,
+                    unit.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP));
+            String group = prod.get("brand_id") + "|" + prod.get("sale_mode");
+            groups.computeIfAbsent(group, k -> new ArrayList<>()).add(line);
+            brandOfGroup.put(group, (UUID) prod.get("brand_id"));
+        }
+
+        UUID member = me == null || me.getRole() != UserRole.STUDENT && me.getRole() != UserRole.INSTRUCTOR ? null : me.getId();
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map.Entry<String, List<OrderLine>> g : groups.entrySet()) {
+            List<OrderLine> lines = g.getValue();
+            String mode = g.getKey().substring(g.getKey().indexOf('|') + 1);
+            Map<String, Object> o;
+            if (lines.size() == 1) {
+                OrderLine l = lines.get(0);
+                o = insertOrder(brandOfGroup.get(g.getKey()), l.productId(), l.name(), l.reference(), l.unitPrice(),
+                        l.quantity(), mode, c, "WEB", member, null, ip, true, null);
+            } else {
+                BigDecimal total = lines.stream().map(OrderLine::total).reduce(BigDecimal.ZERO, BigDecimal::add);
+                int qty = lines.stream().mapToInt(OrderLine::quantity).sum();
+                String json;
+                try { json = mapper.writeValueAsString(lines); } catch (IOException ex) { throw new BadRequestException("Your order could not be saved"); }
+                // product_name holds a readable summary (search, notices); the lines are in items.
+                o = insertOrder(brandOfGroup.get(g.getKey()), null, summary(lines), null, total, qty, mode, c, "WEB",
+                        member, null, ip, true, json);
+            }
+            Map<String, Object> brand = requireBrand(brandOfGroup.get(g.getKey()));
+            Map<String, Object> r = new LinkedHashMap<>();
+            r.put("ref", o.get("ref"));
+            r.put("mode", o.get("mode"));
+            r.put("total", o.get("total"));
+            r.put("brandName", brand.get("name"));
+            out.add(r);
+        }
+        return out;
+    }
+
+    /** "Wafer Paper · 0.3 mm × 2 + Cake Paper × 1", cut to fit the 160-character column. */
+    private static String summary(List<OrderLine> lines) {
+        StringBuilder s = new StringBuilder();
+        for (OrderLine l : lines) {
+            if (s.length() > 0) s.append(" + ");
+            s.append(l.name()).append(" × ").append(l.quantity());
+        }
+        return s.length() > 160 ? s.substring(0, 159) + "…" : s.toString();
     }
 
     // ══ Brand space ══════════════════════════════════════════════════════════
@@ -286,7 +391,7 @@ public class BoutiqueService {
         price = price(price);
         Customer c = customer(req.name(), req.phone(), req.city(), req.address(), req.note());
         return insertOrder(brandId, req.productId(), name, reference, price, quantity(req.quantity()), mode, c,
-                "MANUAL", null, createdBy, null, false);
+                "MANUAL", null, createdBy, null, false, null);
     }
 
     public List<Map<String, Object>> brandProducts(UUID brandId) {
@@ -497,7 +602,7 @@ public class BoutiqueService {
 
     private Map<String, Object> insertOrder(UUID brandId, UUID productId, String productName, String reference,
                                             BigDecimal unitPrice, int qty, String mode, Customer c, String source,
-                                            UUID userId, UUID createdBy, String ip, boolean alert) {
+                                            UUID userId, UUID createdBy, String ip, boolean alert, String itemsJson) {
         UUID id = UUID.randomUUID();
         String ref = newRef();
         BigDecimal total = unitPrice.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP);
@@ -507,15 +612,15 @@ public class BoutiqueService {
                 .addValue("qty", qty).addValue("total", total).addValue("mode", mode)
                 .addValue("name", c.name()).addValue("phone", c.phone()).addValue("city", c.city())
                 .addValue("address", c.address()).addValue("note", c.note()).addValue("source", source)
-                .addValue("uid", userId).addValue("by", createdBy).addValue("ip", ip == null ? null : ip.length() > 64 ? ip.substring(0, 64) : ip)
+                .addValue("items", itemsJson, java.sql.Types.VARCHAR).addValue("uid", userId).addValue("by", createdBy).addValue("ip", ip == null ? null : ip.length() > 64 ? ip.substring(0, 64) : ip)
                 // A manual order was already agreed with the customer.
                 .addValue("status", "MANUAL".equals(source) ? "CONFIRMED" : "NEW");
         jdbc.update("""
                 INSERT INTO shop_orders (id, ref, brand_id, product_id, product_name, product_reference, unit_price, quantity,
                   total, sale_mode, status, customer_name, customer_phone, customer_city, customer_address, note, source,
-                  user_id, created_by, ip_address)
+                  user_id, created_by, ip_address, items)
                 VALUES (:id, :ref, :b, :pid, :pname, :pref, :price, :qty, :total, :mode, :status, :name, :phone, :city,
-                  :address, :note, :source, :uid, :by, :ip)""", p);
+                  :address, :note, :source, :uid, :by, :ip, CAST(:items AS JSONB))""", p);
         if (alert) alertBrand(brandId, ref, "RESERVATION".equals(mode), productName, qty, total, c);
         Map<String, Object> out = new LinkedHashMap<>(orderById(id));
         return out;
@@ -664,6 +769,14 @@ public class BoutiqueService {
         }
     }
 
+    private List<OrderLine> lines(String json) {
+        try {
+            return mapper.readValue(json, new TypeReference<List<OrderLine>>() {});
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
     private List<ProductOption> options(String json) {
         try {
             return json == null || json.isBlank() ? List.of() : mapper.readValue(json, new TypeReference<List<ProductOption>>() {});
@@ -732,6 +845,9 @@ public class BoutiqueService {
         m.put("note", rs.getString("note"));
         m.put("source", rs.getString("source"));
         m.put("member", rs.getObject("user_id") != null);
+        // A basket order of several products: its lines (null for a one-product order).
+        String items = rs.getString("items");
+        m.put("items", items == null ? null : lines(items));
         m.put("createdAt", iso(rs.getTimestamp("created_at")));
         m.put("updatedAt", iso(rs.getTimestamp("updated_at")));
         return m;

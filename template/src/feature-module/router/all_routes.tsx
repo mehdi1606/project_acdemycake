@@ -103,6 +103,7 @@ export const all_routes = {
     boutique: '/boutique',
     boutiqueBrand: '/boutique/:brand',
     boutiqueProduct: '/boutique/p/:id',
+    boutiqueBasket: '/boutique/basket',
     brandSpace: '/brand/space',
     adminTickets: '/admin/tickets',
     adminMessages: '/admin/messages',
