@@ -16,7 +16,7 @@ import api from '../../services/api/axios.config';
 import { extractApiError } from '../../services/api/error.utils';
 import {
   CakeSettings, CakeShape, DEFAULT_DIMENSIONS, DEFAULT_SETTINGS, DEFAULT_SHAPE, DIMENSIONS_OF,
-  Dimension, GUESTS, LIMITS, PORTIONS, PortionKey, SHAPES, TALL_CAKE_CM, servings, sizeForGuests,
+  Dimension, LIMITS, SHAPES, TALL_CAKE_CM, servings,
 } from './engine/cakeServings';
 import { Cake3D, ShapeIcon, Slice } from './CakeArt';
 import { hasToolAccess } from './ToolsPage';
@@ -38,31 +38,6 @@ const CakeServingCalculator: React.FC = () => {
   const [dims, setDims] = useState({ ...DEFAULT_DIMENSIONS });
   const [settings, setSettings] = useState<CakeSettings>(DEFAULT_SETTINGS);
   const [copied, setCopied] = useState(false);
-  /** Guest count as typed; the calculator opens once it holds a number. */
-  const [guestsText, setGuestsText] = useState('');
-  const [portion, setPortion] = useState<PortionKey>('medium');
-  /** false when the proposed cake is the biggest one and still too small. */
-  const [fits, setFits] = useState(true);
-
-  const parsed = parseInt(guestsText, 10);
-  const guests = Number.isFinite(parsed) && parsed >= GUESTS.min ? Math.min(GUESTS.max, parsed) : 0;
-
-  /** Size the cake for the guests: called when guests, portion or shape change, never on slider moves. */
-  const propose = (n: number, sh: CakeShape, p: PortionKey) => {
-    if (!n) return;
-    const r = sizeForGuests(sh, n, p, dims.height, settings);
-    setDims(r.dims);
-    setFits(r.fits);
-  };
-  const changeGuests = (text: string) => {
-    const clean = text.replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660)).slice(0, 3);
-    setGuestsText(clean);
-    const n = parseInt(clean, 10);
-    if (Number.isFinite(n) && n >= GUESTS.min) propose(Math.min(GUESTS.max, n), shape, portion);
-  };
-  const stepGuests = (delta: number) => changeGuests(String(Math.max(GUESTS.min, Math.min(GUESTS.max, (guests || 0) + delta))));
-  const chooseShape = (sh: CakeShape) => { setShape(sh); propose(guests, sh, portion); };
-  const choosePortion = (p: PortionKey) => { setPortion(p); propose(guests, shape, p); };
 
   useEffect(() => {
     let off = false;
@@ -90,17 +65,11 @@ const CakeServingCalculator: React.FC = () => {
   const setValue = (d: Dimension, v: number) =>
     setDims((p) => (d === 'height' ? { ...p, height: v } : d === 'length' ? { ...p, length: v } : { ...p, size: v }));
 
-  const reset = () => {
-    setShape(DEFAULT_SHAPE); setDims({ ...DEFAULT_DIMENSIONS }); setCopied(false);
-    setGuestsText(''); setPortion('medium'); setFits(true);
-  };
-  const chosen = results.find((r) => r.key === portion);
-  const missing = chosen ? Math.max(0, guests - chosen.servings) : 0;
+  const reset = () => { setShape(DEFAULT_SHAPE); setDims({ ...DEFAULT_DIMENSIONS }); setCopied(false); };
 
   const copy = async () => {
     const lines = [
       `${t('tools.cake.title', 'Cake Serving Calculator')} — SARALÖWE Academy`,
-      `${t('tools.cake.guestsLabel', 'Guests')}: ${guests} (${portionName(portion)})`,
       `${t('tools.cake.shapeLabel', 'Shape')}: ${shapeName(shape)}`,
       ...DIMENSIONS_OF[shape].map((d) => `${dimName(d)}: ${cm(valueOf(d))} cm`),
       ...results.map((r) => `${portionName(r.key)} (${r.portion.width} × ${r.portion.depth} cm): ${r.servings}`),
@@ -134,45 +103,13 @@ const CakeServingCalculator: React.FC = () => {
         </header>
 
         <div className="ck-body" aria-hidden={!allowed}>
-          {/* 1. guests */}
-          <section className="ck-card ck-guests">
-            <h2><span className="ck-step">1</span>{t('tools.cake.guestsTitle', 'How many guests?')}</h2>
-            <div className="ck-guests__row">
-              <div className="ck-guests__field" dir="ltr">
-                <button type="button" className="ck-slider__btn" tabIndex={allowed ? 0 : -1}
-                        aria-label={t('tools.cake.less', 'Less')} disabled={guests <= GUESTS.min}
-                        onClick={() => stepGuests(-1)}>−</button>
-                <input type="text" inputMode="numeric" autoComplete="off" dir="ltr" tabIndex={allowed ? 0 : -1}
-                       aria-label={t('tools.cake.guestsTitle', 'How many guests?')}
-                       placeholder={t('tools.cake.guestsPlaceholder', 'e.g. 30')}
-                       value={guestsText} onChange={(e) => changeGuests(e.target.value)} />
-                <button type="button" className="ck-slider__btn" tabIndex={allowed ? 0 : -1}
-                        aria-label={t('tools.cake.more', 'More')} disabled={guests >= GUESTS.max}
-                        onClick={() => stepGuests(1)}>+</button>
-              </div>
-              <div className="ck-guests__portion" role="radiogroup" aria-label={t('tools.cake.portionTitle', 'Portion size')}>
-                <span>{t('tools.cake.portionTitle', 'Portion size')}</span>
-                <div>
-                  {PORTIONS.map((p) => (
-                    <button key={p.key} type="button" role="radio" aria-checked={portion === p.key} tabIndex={allowed ? 0 : -1}
-                            className={`ck-chip${portion === p.key ? ' is-on' : ''}`} onClick={() => choosePortion(p.key)}>
-                      {portionSub(p.key)} <small dir="ltr">{p.width} × {p.depth}</small>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-            {!guests && <p className="ck-guests__hint">{t('tools.cake.guestsHint', 'Type the number of guests: we propose the cake size, then you can adjust it.')}</p>}
-          </section>
-
-          {guests > 0 && (<>
           {/* 2. shape */}
           <section className="ck-card ck-shapes">
-            <h2><span className="ck-step">2</span>{t('tools.cake.chooseShape', 'Choose the shape')}</h2>
+            <h2><span className="ck-step">1</span>{t('tools.cake.chooseShape', 'Choose the shape')}</h2>
             <div className="ck-shapes__list" role="radiogroup" aria-label={t('tools.cake.chooseShape', 'Choose the shape')}>
               {SHAPES.map((s) => (
                 <button key={s} type="button" role="radio" aria-checked={shape === s} tabIndex={allowed ? 0 : -1}
-                        className={`ck-shape${shape === s ? ' is-on' : ''}`} onClick={() => chooseShape(s)}>
+                        className={`ck-shape${shape === s ? ' is-on' : ''}`} onClick={() => setShape(s)}>
                   <ShapeIcon shape={s} />
                   <span>{shapeName(s)}</span>
                 </button>
@@ -183,10 +120,7 @@ const CakeServingCalculator: React.FC = () => {
           <div className="ck-grid">
             {/* 2. dimensions */}
             <section className="ck-card ck-measure">
-              <h2><span className="ck-step">3</span>{t('tools.cake.dimensions', 'Your cake size')}</h2>
-              <p className="ck-proposal">
-                <i className="isax isax-magic-star" /> {t('tools.cake.proposal', 'Proposed for {{n}} guests. Move the sliders to try other sizes.', { n: guests })}
-              </p>
+              <h2><span className="ck-step">2</span>{t('tools.cake.dimensions', 'Your cake size')}</h2>
               <div className="ck-measure__art">
                 <Cake3D shape={shape} size={dims.size} length={dims.length} height={dims.height}
                         labels={{ size: dimName(DIMENSIONS_OF[shape][0]), height: dimName('height') }} />
@@ -217,17 +151,15 @@ const CakeServingCalculator: React.FC = () => {
                   </div>
                 );
               })}
-              {chosen && (
-                <div className={`ck-live${missing ? ' is-short' : ''}`}>
-                  <span className="ck-live__count"><b>{chosen.servings}</b> {t('tools.cake.servings', 'servings')}</span>
-                  <span className="ck-live__state">
-                    <i className={`isax ${missing ? 'isax-warning-2' : 'isax-tick-circle'}`} />{' '}
-                    {missing
-                      ? t('tools.cake.liveShort', '{{m}} missing', { m: missing })
-                      : t('tools.cake.liveOk', 'Enough for {{n}}', { n: guests })}
+              {/* live counts next to the sliders, for phones and tablets where the results box is below */}
+              <div className="ck-live" aria-hidden="true">
+                {results.map((r) => (
+                  <span key={r.key} className="ck-live__item">
+                    <b>{r.servings}</b>
+                    <small>{portionSub(r.key)}</small>
                   </span>
-                </div>
-              )}
+                ))}
+              </div>
               {shape === 'hexagon' && (
                 <p className="ck-hint"><i className="isax isax-info-circle" /> {t('tools.cake.hexHint', 'Measure the hexagon between two opposite flat sides, not between two corners.')}</p>
               )}
@@ -236,13 +168,13 @@ const CakeServingCalculator: React.FC = () => {
             {/* 3. results */}
             <section className="ck-results" aria-live="polite">
               <img src={SWAN} alt="" className="ck-results__swan" aria-hidden="true" />
-              <h2><span className="ck-step ck-step--light">4</span>{t('tools.cake.results', 'Estimated servings')}</h2>
+              <h2><span className="ck-step ck-step--light">3</span>{t('tools.cake.results', 'Estimated servings')}</h2>
               <p className="ck-results__lead">
                 {shapeName(shape)} · <span dir="ltr">{DIMENSIONS_OF[shape].map((d) => cm(valueOf(d))).join(' × ')} cm</span>
               </p>
               <div className="ck-results__list">
                 {results.map((r) => (
-                  <article key={r.key} className={`ck-result${r.key === portion ? ' is-chosen' : ''}`}>
+                  <article key={r.key} className="ck-result">
                     <Slice portion={r.key} />
                     <div className="ck-result__text">
                       <h3>{portionName(r.key)}</h3>
@@ -255,17 +187,6 @@ const CakeServingCalculator: React.FC = () => {
                     </div>
                   </article>
                 ))}
-              </div>
-
-              <div className={`ck-verdict${missing ? ' is-short' : ''}`}>
-                <i className={`isax ${missing ? 'isax-warning-2' : 'isax-tick-circle'}`} />
-                <span>
-                  {missing
-                    ? (!fits
-                      ? t('tools.cake.tooMany', 'Even the biggest {{shape}} cake (60 cm) is {{m}} portions short: plan a tiered cake or several cakes.', { shape: shapeName(shape).toLowerCase(), m: missing })
-                      : t('tools.cake.short', '{{m}} portions short for your {{n}} guests: make the cake a little bigger.', { m: missing, n: guests }))
-                    : t('tools.cake.enough', 'Enough for your {{n}} guests ({{p}} portions).', { n: guests, p: portionSub(portion).toLowerCase() })}
-                </span>
               </div>
 
               {(tall || shape === 'heart') && (
@@ -286,8 +207,6 @@ const CakeServingCalculator: React.FC = () => {
               <p className="ck-disclaimer">{t('tools.cake.disclaimer', 'Estimated servings may vary depending on cake geometry and cutting technique.')}</p>
             </section>
           </div>
-
-          </>)}
 
           {isAdmin && <AdminCakeSettings settings={settings} onSaved={setSettings} />}
         </div>

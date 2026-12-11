@@ -112,37 +112,3 @@ export function servings(shape: CakeShape, d: CakeDimensions, s: CakeSettings = 
   }));
 }
 
-/** Guest counts the calculator accepts. */
-export const GUESTS = { min: 1, max: 500 };
-
-/** Length ÷ width used when a size is proposed: a 4:5 rectangle (e.g. 16 × 20) and a heart as wide as long. */
-export const PROPOSED_RATIO: Partial<Record<CakeShape, number>> = { rectangle: 1.25, heart: 1 };
-
-export interface SizeProposal {
-  dims: CakeDimensions;
-  /** false when even the biggest cake of this shape (60 cm) does not serve everyone. */
-  fits: boolean;
-}
-
-/**
- * The smallest cake of this shape and height that serves `guests` portions of the chosen size,
- * on the sliders' 0.5 cm steps. Found by trying each step, so the proposal always agrees with
- * servings() exactly.
- */
-export function sizeForGuests(
-  shape: CakeShape, guests: number, portion: PortionKey, height: number, s: CakeSettings = DEFAULT_SETTINGS,
-): SizeProposal {
-  const ratio = PROPOSED_RATIO[shape] ?? 1;
-  const { min, max, step } = LIMITS.size;
-  const make = (size: number): CakeDimensions => ({
-    size,
-    length: Math.min(max, Math.max(min, Math.ceil((size * ratio) / step) * step)),
-    height,
-  });
-  const count = (d: CakeDimensions) => servings(shape, d, s).find((r) => r.key === portion)?.servings ?? 0;
-  for (let size = min; size <= max + 1e-9; size += step) {
-    const d = make(size);
-    if (count(d) >= guests) return { dims: d, fits: true };
-  }
-  return { dims: make(max), fits: false };
-}

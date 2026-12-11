@@ -189,46 +189,15 @@ a.ck-tool:hover { transform: translateY(-4px); color: var(--ck-ink); box-shadow:
 .ck-tool--soon { opacity: 0.75; box-shadow: none; border: 1.5px dashed rgba(115, 28, 59, 0.2); background: rgba(255, 255, 255, 0.6); }
 [dir='rtl'] .ck-flip { transform: scaleX(-1); display: inline-block; }
 
-/* guests (step 1) */
-.ck-guests { margin-bottom: 20px; }
-.ck-guests__row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
-.ck-guests__field { display: flex; align-items: center; gap: 10px; }
-.ck-guests__field input {
-  width: 140px; height: 64px; border-radius: 20px; border: 2px solid var(--ck-pink); background: var(--ck-pink-soft);
-  text-align: center; font-family: var(--ck-serif); font-size: 2rem; font-weight: 700; color: var(--ck-burg);
-  font-variant-numeric: tabular-nums;
-}
-.ck-guests__field input::placeholder { font-size: 1rem; font-weight: 400; font-family: inherit; color: rgba(115, 28, 59, 0.4); }
-.ck-guests__field input:focus { outline: none; border-color: var(--ck-burg); background: #fff; }
-.ck-guests__portion { display: grid; gap: 8px; }
-.ck-guests__portion > span { font-size: 13px; font-weight: 700; color: var(--ck-burg); }
-.ck-guests__portion > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.ck-chip {
-  padding: 8px 14px; border-radius: 999px; border: 1.5px solid rgba(115, 28, 59, 0.15); background: #fff;
-  color: var(--ck-burg); font-weight: 700; font-size: 13.5px; cursor: pointer; transition: background 0.2s, border-color 0.2s;
-}
-.ck-chip small { font-weight: 400; opacity: 0.6; margin-inline-start: 4px; }
-.ck-chip.is-on { background: var(--ck-burg); border-color: var(--ck-burg); color: #fff; }
-.ck-chip:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ck-gold); }
-.ck-guests__hint { margin: 14px 0 0; font-size: 13.5px; color: rgba(43, 15, 30, 0.6); }
-.ck-proposal { margin: -6px 0 12px; padding: 9px 12px; border-radius: 14px; background: var(--ck-pink-soft); font-size: 13px; color: var(--ck-burg); }
-.ck-result.is-chosen { background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1.5px var(--ck-gold-lt); }
-.ck-verdict {
-  display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 14px;
-  background: rgba(243, 213, 142, 0.18); color: #fff; font-weight: 700; font-size: 14px;
-}
-.ck-verdict i { color: var(--ck-gold-lt); font-size: 20px; }
-.ck-verdict.is-short { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(243, 213, 142, 0.5); }
-
-/* live count under the sliders: only when the results box is below (stacked layout) */
+/* live counts under the sliders: only when the results box is below (stacked layout) */
 .ck-live {
-  display: none; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding: 12px 16px;
-  border-radius: 16px; background: var(--ck-burg); color: #fff; font-size: 14px;
+  display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 16px; padding: 10px 8px;
+  border-radius: 16px; background: var(--ck-burg); color: #fff; text-align: center;
 }
-.ck-live__count b { font-family: var(--ck-serif); font-size: 1.6rem; color: var(--ck-gold-lt); margin-inline-end: 4px; font-variant-numeric: tabular-nums; }
-.ck-live__state { font-weight: 700; font-size: 13px; color: var(--ck-gold-lt); white-space: nowrap; }
-.ck-live.is-short { background: #fff; color: var(--ck-burg); box-shadow: inset 0 0 0 1.5px var(--ck-burg); }
-.ck-live.is-short .ck-live__count b, .ck-live.is-short .ck-live__state { color: var(--ck-burg); }
+.ck-live__item { display: grid; gap: 2px; line-height: 1.1; }
+.ck-live__item + .ck-live__item { border-inline-start: 1px solid rgba(243, 213, 142, 0.25); }
+.ck-live__item b { font-family: var(--ck-serif); font-size: 1.6rem; color: var(--ck-gold-lt); font-variant-numeric: tabular-nums; }
+.ck-live__item small { font-size: 11.5px; color: rgba(251, 241, 244, 0.8); }
 
 /* ── Recipe Scaling Calculator ─────────────────────────────────────────────── */
 .rs .ck-card { margin-bottom: 20px; }
@@ -375,7 +344,7 @@ a.ck-tool:hover { transform: translateY(-4px); color: var(--ck-ink); box-shadow:
 /* responsive */
 @media (max-width: 1199.98px) {
   .ck-grid { grid-template-columns: 1fr; }
-  .ck-live { display: flex; }
+  .ck-live { display: grid; }
 }
 @media (max-width: 767.98px) {
   .ck-hero { padding: 20px 18px; border-radius: 22px; margin-bottom: 14px; }
@@ -384,16 +353,9 @@ a.ck-tool:hover { transform: translateY(-4px); color: var(--ck-ink); box-shadow:
   .ck-hero__swan { height: 120px; opacity: 0.1; }
   .ck-card { padding: 18px 14px; border-radius: 20px; }
   .ck-card h2, .ck-results h2 { font-size: 1.12rem; margin-bottom: 14px; }
-  .ck-guests, .ck-shapes { margin-bottom: 14px; }
+  .ck-shapes { margin-bottom: 14px; }
   .ck-grid { gap: 14px; }
 
-  /* guests: big field on its own line, portion sizes as three equal buttons */
-  .ck-guests__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .ck-guests__field, .ck-guests__portion { min-width: 0; }
-  .ck-guests__field input { flex: 1 1 0; width: 0; min-width: 0; height: 58px; }
-  .ck-guests__portion > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .ck-chip { padding: 9px 4px; border-radius: 14px; text-align: center; font-size: 13px; }
-  .ck-chip small { display: block; margin: 2px 0 0; font-size: 10.5px; }
 
   /* five shapes on one line, no sideways scrolling */
   .ck-shapes__list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -412,7 +374,6 @@ a.ck-tool:hover { transform: translateY(-4px); color: var(--ck-ink); box-shadow:
   .ck-result { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; padding: 8px 12px 8px 6px; }
   [dir='rtl'] .ck-result { padding: 8px 6px 8px 12px; }
   .ck-slice { width: 64px; height: 58px; }
-  .ck-verdict { font-size: 13.5px; }
   .ck-actions .ck-btn { flex: 1; padding: 13px 12px; }
 
   .ck-admin__fields { grid-template-columns: 1fr; }

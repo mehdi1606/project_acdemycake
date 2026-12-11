@@ -6012,8 +6012,8 @@
     "lockCta": "Become a member",
     "cake": {
       "title": "Cake Serving Calculator",
-      "card": "Type your guest count: get the right cake size for five shapes and three portion sizes.",
-      "lead": "Type how many guests you have: we propose the cake size for your shape. Then adjust it and watch the servings change.",
+      "card": "How many guests does my cake serve? Five shapes, three portion sizes, instant answer.",
+      "lead": "Choose the shape, slide to your cake size, and see at once how many guests it serves.",
       "chooseShape": "Choose the shape",
       "shapeLabel": "Shape",
       "dimensions": "Your cake size",
@@ -6062,18 +6062,7 @@
         "height": "Reference height for a full serving (cm)",
         "save": "Save",
         "saved": "Saved. Every member now uses these values."
-      },
-      "guestsTitle": "How many guests?",
-      "guestsPlaceholder": "e.g. 30",
-      "guestsLabel": "Guests",
-      "portionTitle": "Portion size",
-      "guestsHint": "Type the number of guests: we propose the cake size, then you can adjust it.",
-      "proposal": "Proposed for {{n}} guests. Move the sliders to try other sizes.",
-      "enough": "Enough for your {{n}} guests ({{p}} portions).",
-      "short": "{{m}} portions short for your {{n}} guests: make the cake a little bigger.",
-      "tooMany": "Even the biggest {{shape}} cake (60 cm) is {{m}} portions short: plan a tiered cake or several cakes.",
-      "liveShort": "{{m}} missing",
-      "liveOk": "Enough for {{n}}"
+      }
     },
     "recipe": {
       "title": "Recipe Scaling Calculator",
