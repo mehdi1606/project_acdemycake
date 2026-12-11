@@ -94,6 +94,8 @@ const BoutiquePage                  = lazy(() => import("../Boutique/boutiquePag
 const BoutiqueProducts              = lazy(() => import("../Boutique/boutiqueProducts"));
 const BoutiqueProduct               = lazy(() => import("../Boutique/boutiqueProduct"));
 const BoutiqueBasket                = lazy(() => import("../Boutique/boutiqueBasket"));
+const ToolsPage                     = lazy(() => import("../tools/ToolsPage"));
+const CakeServingCalculator         = lazy(() => import("../tools/CakeServingCalculator"));
 const BrandSpace                    = lazy(() => import("../brand/brandSpace"));
 const AdminTickets                  = lazy(() => import("../admin/tickets/adminTickets"));
 const AdminMessages                 = lazy(() => import("../admin/messages/adminMessages"));
@@ -520,6 +522,17 @@ export const publicRoutes = [
   {
     path: routes.boutiqueProduct,
     element: <BoutiqueProduct />,
+    route: Route,
+  },
+  {
+    // Members' pastry tools: signed-in users; the pages lock themselves without a membership.
+    path: routes.tools,
+    element: <ProtectedRoute><ToolsPage /></ProtectedRoute>,
+    route: Route,
+  },
+  {
+    path: routes.toolCakeServings,
+    element: <ProtectedRoute><CakeServingCalculator /></ProtectedRoute>,
     route: Route,
   },
   {

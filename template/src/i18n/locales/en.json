@@ -362,7 +362,10 @@
     "brandSpace": "Orders & products",
     "seeBoutique": "See the boutique",
     "lives": "Lives",
-    "livesAdmin": "Lives"
+    "livesAdmin": "Lives",
+    "tools": "Tools",
+    "cakeServings": "Cake servings",
+    "allTools": "All tools"
   },
   "auth": {
     "comingSoon": {
@@ -5995,5 +5998,70 @@
     "changeCover": "Change the picture",
     "uploadCover": "Upload a picture",
     "removeCover": "Remove"
+  },
+  "tools": {
+    "title": "Tools",
+    "kicker": "For members",
+    "lead": "Pastry calculators made by SARALÖWE: quick answers for your orders, without maths.",
+    "membersOnly": "Members only",
+    "soonTitle": "More tools are coming",
+    "soonText": "Recipe scaling, mould conversion, pricing… tell us which one you need first.",
+    "lockTitle": "A tool for our members",
+    "lockText": "The pastry tools are included in the SARALÖWE membership, with every course, live and certificate.",
+    "lockCta": "Become a member",
+    "cake": {
+      "title": "Cake Serving Calculator",
+      "card": "How many guests does my cake serve? Five shapes, three portion sizes, instant answer.",
+      "lead": "Choose the shape, slide to your cake size, and see at once how many guests it serves.",
+      "chooseShape": "Choose the shape",
+      "shapeLabel": "Shape",
+      "dimensions": "Your cake size",
+      "results": "Estimated servings",
+      "shape": {
+        "round": "Round",
+        "square": "Square",
+        "rectangle": "Rectangle",
+        "hexagon": "Hexagon",
+        "heart": "Heart"
+      },
+      "dim": {
+        "diameter": "Diameter",
+        "side": "Side length",
+        "width": "Width",
+        "length": "Length",
+        "height": "Height",
+        "widthHex": "Width (flat to flat)",
+        "widthHeart": "Maximum width",
+        "lengthHeart": "Maximum length"
+      },
+      "portion": {
+        "small": "Small portion",
+        "medium": "Medium portion",
+        "large": "Large portion"
+      },
+      "portionSub": {
+        "small": "Wedding",
+        "medium": "Standard",
+        "large": "Generous"
+      },
+      "servings": "servings",
+      "less": "Less",
+      "more": "More",
+      "hexHint": "Measure the hexagon between two opposite flat sides, not between two corners.",
+      "tallNote": "This cake is taller than 15 cm: full-height portions will be larger.",
+      "heartNote": "Heart moulds vary: this count is an approximation.",
+      "copy": "Copy results",
+      "copied": "Copied",
+      "reset": "Reset",
+      "disclaimer": "Estimated servings may vary depending on cake geometry and cutting technique.",
+      "admin": {
+        "title": "Calculator settings (admin)",
+        "text": "Tune the estimates after testing them on real cakes. Changes apply to all members.",
+        "heart": "Heart coefficient (share of width × length)",
+        "height": "Reference height for a full serving (cm)",
+        "save": "Save",
+        "saved": "Saved. Every member now uses these values."
+      }
+    }
   }
 }

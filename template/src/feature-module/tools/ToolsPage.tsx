@@ -1,0 +1,74 @@
+/**
+ * Members' pastry tools (/tools). One card per tool; the Cake Serving Calculator is the first.
+ * Members with an active membership and the staff use them; others see them with a lock.
+ */
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import LuxuryDashboardLayout from '../../components/LuxuryDashboardLayout';
+import { useAppSelector } from '../../core/redux/hooks';
+import { all_routes } from '../router/all_routes';
+import { ShapeIcon } from './CakeArt';
+import './tools.css';
+
+type ToolUser = { role?: string; subscriptionStatus?: string; subscriptionEndDate?: string } | null | undefined;
+
+/** Active membership, or staff. The same rule the rest of the members' area uses. */
+export const hasToolAccess = (user: ToolUser) => {
+  if (!user) return false;
+  if (user.role === 'ADMIN' || user.role === 'INSTRUCTOR') return true;
+  if (user.subscriptionStatus !== 'ACTIVE') return false;
+  return !user.subscriptionEndDate || new Date(user.subscriptionEndDate).getTime() > Date.now();
+};
+
+const PUB = process.env.PUBLIC_URL || '';
+const SWAN = `${PUB}/assets/img/Graphics/Graphics%20Elements-20.svg`;
+
+const ToolsPage: React.FC = () => {
+  const { t } = useTranslation();
+  const user = useAppSelector((s) => s.auth.user);
+  const allowed = hasToolAccess(user);
+
+  return (
+    <LuxuryDashboardLayout>
+      <div className="ck ck-hub">
+        <header className="ck-hero">
+          <img src={SWAN} alt="" className="ck-hero__swan" aria-hidden="true" />
+          <div className="ck-hero__text">
+            <span className="ck-hero__crumb"><i className="isax isax-calculator" /> {t('tools.kicker', 'For members')}</span>
+            <h1>{t('tools.title', 'Tools')}</h1>
+            <p>{t('tools.lead', 'Pastry calculators made by SARALÖWE: quick answers for your orders, without maths.')}</p>
+          </div>
+        </header>
+
+        <div className="ck-hub__grid">
+          <Link to={all_routes.toolCakeServings} className="ck-tool">
+            <span className="ck-tool__art">
+              <ShapeIcon shape="round" />
+              <ShapeIcon shape="heart" />
+              <ShapeIcon shape="hexagon" />
+            </span>
+            <span className="ck-tool__body">
+              <b>{t('tools.cake.title', 'Cake Serving Calculator')}</b>
+              <span>{t('tools.cake.card', 'How many guests does my cake serve? Five shapes, three portion sizes, instant answer.')}</span>
+            </span>
+            <span className="ck-tool__go">
+              {!allowed && <i className="isax isax-lock-1" aria-label={t('tools.membersOnly', 'Members only')} />}
+              <i className="isax isax-arrow-right-3 ck-flip" />
+            </span>
+          </Link>
+
+          <div className="ck-tool ck-tool--soon" aria-disabled="true">
+            <span className="ck-tool__art ck-tool__art--soon"><i className="isax isax-magic-star" /></span>
+            <span className="ck-tool__body">
+              <b>{t('tools.soonTitle', 'More tools are coming')}</b>
+              <span>{t('tools.soonText', 'Recipe scaling, mould conversion, pricing… tell us which one you need first.')}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </LuxuryDashboardLayout>
+  );
+};
+
+export default ToolsPage;

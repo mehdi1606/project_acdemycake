@@ -60,6 +60,13 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       ],
     },
     {
+      label: t('sidebar.tools', 'Tools'),
+      items: [
+        { title: t('sidebar.cakeServings', 'Cake servings'), icon: 'isax isax-cake',       route: all_routes.toolCakeServings },
+        { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-calculator', route: all_routes.tools },
+      ],
+    },
+    {
       label: t('sidebar.account', 'Account'),
       items: [
         { title: t('sidebar.mySubscription', 'My subscription'), icon: 'isax isax-crown', route: all_routes.studentSubscription },
@@ -92,6 +99,13 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
         { title: t('sidebar.lives', 'Lives'),               icon: 'isax isax-video',          route: all_routes.lives },
         { title: t('sidebar.announcements', 'Announcements'),icon: 'isax isax-volume-high',   route: all_routes.instructorAnnouncements },
         { title: t('sidebar.assignments', 'Assignments'),    icon: 'isax isax-clipboard-text', route: all_routes.instructorAssignment },
+      ],
+    },
+    {
+      label: t('sidebar.tools', 'Tools'),
+      items: [
+        { title: t('sidebar.cakeServings', 'Cake servings'), icon: 'isax isax-cake',       route: all_routes.toolCakeServings },
+        { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-calculator', route: all_routes.tools },
       ],
     },
     {
@@ -143,6 +157,13 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       label: t('sidebar.overview', 'Overview'),
       items: [
         { title: t('sidebar.dashboard', 'Dashboard'), icon: 'isax isax-category', route: all_routes.adminDashboard },
+      ],
+    },
+    {
+      label: t('sidebar.tools', 'Tools'),
+      items: [
+        { title: t('sidebar.cakeServings', 'Cake servings'), icon: 'isax isax-cake',       route: all_routes.toolCakeServings },
+        { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-calculator', route: all_routes.tools },
       ],
     },
     {

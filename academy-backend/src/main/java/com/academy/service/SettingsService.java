@@ -140,6 +140,40 @@ public class SettingsService {
         log.info("Platform switches updated → maintenance={} boutiqueOnHold={}", maintenance, boutiqueOnHold);
     }
 
+    // ── Tools: Cake Serving Calculator ────────────────────────────────────────
+
+    public static final String KEY_TOOL_HEART_COEF = "tools.cake.heart_coefficient";
+    public static final String KEY_TOOL_HEIGHT_REF = "tools.cake.height_reference_cm";
+    public static final BigDecimal DEFAULT_HEART_COEF = new BigDecimal("0.67");
+    public static final BigDecimal DEFAULT_HEIGHT_REF = new BigDecimal("10.16"); // 4 inches
+
+    /** Share of the bounding rectangle a heart mould fills (approximation; moulds vary). */
+    public BigDecimal getCakeHeartCoefficient() {
+        return getDecimal(KEY_TOOL_HEART_COEF, DEFAULT_HEART_COEF);
+    }
+
+    /** Height (cm) at which a full-height serving counts fully; lower cakes give proportionally less. */
+    public BigDecimal getCakeHeightReference() {
+        return getDecimal(KEY_TOOL_HEIGHT_REF, DEFAULT_HEIGHT_REF);
+    }
+
+    @Transactional
+    public void updateCakeCalculator(BigDecimal heartCoefficient, BigDecimal heightReference) {
+        if (heartCoefficient != null) {
+            if (heartCoefficient.compareTo(new BigDecimal("0.3")) < 0 || heartCoefficient.compareTo(BigDecimal.ONE) > 0) {
+                throw new com.academy.exception.BadRequestException("The heart coefficient must be between 0.3 and 1");
+            }
+            upsert(KEY_TOOL_HEART_COEF, heartCoefficient.stripTrailingZeros().toPlainString());
+        }
+        if (heightReference != null) {
+            if (heightReference.compareTo(new BigDecimal("2")) < 0 || heightReference.compareTo(new BigDecimal("30")) > 0) {
+                throw new com.academy.exception.BadRequestException("The reference height must be between 2 and 30 cm");
+            }
+            upsert(KEY_TOOL_HEIGHT_REF, heightReference.stripTrailingZeros().toPlainString());
+        }
+        log.info("Cake calculator updated → heartCoefficient={} heightReference={}", heartCoefficient, heightReference);
+    }
+
     // ── Writes ────────────────────────────────────────────────────────────────
 
     @Transactional

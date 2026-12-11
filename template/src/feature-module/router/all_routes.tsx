@@ -104,6 +104,8 @@ export const all_routes = {
     boutiqueBrand: '/boutique/:brand',
     boutiqueProduct: '/boutique/p/:id',
     boutiqueBasket: '/boutique/basket',
+    tools: '/tools',
+    toolCakeServings: '/tools/cake-servings',
     brandSpace: '/brand/space',
     adminTickets: '/admin/tickets',
     adminMessages: '/admin/messages',
