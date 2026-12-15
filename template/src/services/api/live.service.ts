@@ -112,6 +112,17 @@ export interface LiveConfig {
 // The axios interceptor unwraps { success, data } into response.data.
 const d = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
 
+/** One line of the live chat, from the server's copy. */
+export interface ChatLineDto {
+  clientId: string;
+  name: string;
+  text: string;
+  question: boolean;
+  fromHost: boolean;
+  mine: boolean;
+  at: string;
+}
+
 export const liveService = {
   page: () => d<LivesPage>(api.get('/lives')),
   get: (id: string) => d<LiveCard>(api.get(`/lives/${id}`)),
@@ -119,6 +130,10 @@ export const liveService = {
   unregister: (id: string) => d<LiveCard>(api.delete(`/lives/${id}/register`)),
   join: (id: string) => d<JoinInfo>(api.post(`/lives/${id}/join`)),
   goLive: (id: string) => d<LiveCard>(api.post(`/lives/${id}/go-live`)),
+  /** The chat so far: whoever leaves and comes back gets every line again. */
+  chat: (id: string) => d<ChatLineDto[]>(api.get(`/lives/${id}/chat`)),
+  postChat: (id: string, body: { clientId: string; kind: 'chat' | 'question'; text: string }) =>
+    d<ChatLineDto>(api.post(`/lives/${id}/chat`, body)),
   end: (id: string) => d<LiveCard>(api.post(`/lives/${id}/end`)),
   /** Host: bring this member on stage (the server grants them camera and microphone). */
   inviteToStage: (id: string, userId: string) => d<LiveCard>(api.post(`/lives/${id}/stage/${userId}`)),

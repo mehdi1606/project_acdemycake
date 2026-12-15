@@ -10,6 +10,12 @@ import { ChallengeDashboardCard } from './challenge/ChallengeBanners';
 import MessagingAnnouncement from './MessagingAnnouncement';
 import PushOptIn from './PushOptIn';
 import DashboardTabBar from './DashboardTabBar';
+import BackButton from './BackButton';
+import { useLocation } from 'react-router-dom';
+import { all_routes } from '../feature-module/router/all_routes';
+
+/** The home of each role: no back button there. */
+const HOMES = [all_routes.studentDashboard, all_routes.instructorDashboard, all_routes.adminDashboard, all_routes.brandSpace];
 
 const USER_REFRESH_INTERVAL = 2 * 60 * 1000; // 2 minutes
 
@@ -23,6 +29,8 @@ const LuxuryDashboardLayout: React.FC<LuxuryDashboardLayoutProps> = ({ children 
   const [sidebarCollapsed,  setSidebarCollapsed]  = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const lastRefresh = useRef(0);
+  const { pathname } = useLocation();
+  const isHome = HOMES.includes(pathname.replace(/\/+$/, ''));
 
   useEffect(() => {
     const now = Date.now();
@@ -84,7 +92,7 @@ const LuxuryDashboardLayout: React.FC<LuxuryDashboardLayoutProps> = ({ children 
         />
 
         {/* Page content */}
-        <main className="luxury-main"><MessagingAnnouncement /><PushOptIn variant="banner" /><ChallengeDashboardCard />{children}</main>
+        <main className="luxury-main">{!isHome && <div className="sl-dashback"><BackButton /></div>}<MessagingAnnouncement /><PushOptIn variant="banner" /><ChallengeDashboardCard />{children}</main>
       </div>
 
       {/* Phones: the app-style bottom tab bar */}

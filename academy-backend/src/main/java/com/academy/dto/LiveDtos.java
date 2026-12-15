@@ -65,4 +65,11 @@ public final class LiveDtos {
 
     /** Limits the admin form shows. */
     public record LiveConfig(int maxCapacity, int defaultCapacity, boolean streamingConfigured) {}
+
+    /** One chat line, as sent by the browser (the id lets everyone drop a line they already have). */
+    public record ChatRequest(String clientId, String kind, String text) {}
+
+    /** One chat line from the server's copy of the live chat. */
+    public record ChatLine(String clientId, String name, String text, boolean question,
+                           boolean fromHost, boolean mine, Instant at) {}
 }

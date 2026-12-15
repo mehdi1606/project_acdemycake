@@ -54,6 +54,19 @@ public class LiveSessionController {
         return ResponseEntity.ok(ApiResponse.success(service.join(id, user(p))));
     }
 
+    /** The chat so far (the latest lines), for whoever may be in the room. */
+    @GetMapping("/api/v1/lives/{id}/chat")
+    public ResponseEntity<ApiResponse<List<ChatLine>>> chat(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.chat(id, user(p))));
+    }
+
+    /** Keeps one chat line (the browser also sends it live to the room). */
+    @PostMapping("/api/v1/lives/{id}/chat")
+    public ResponseEntity<ApiResponse<ChatLine>> postChat(@PathVariable UUID id, @RequestBody ChatRequest body,
+                                                          @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.postChat(id, body, user(p))));
+    }
+
     @PostMapping("/api/v1/lives/{id}/go-live")
     public ResponseEntity<ApiResponse<LiveCard>> goLive(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
         return ResponseEntity.ok(ApiResponse.success(service.goLive(id, user(p))));

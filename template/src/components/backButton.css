@@ -1,0 +1,15 @@
+/* "Back" button: shared by the dashboard pages, the course page and the lesson player. */
+.sl-back {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 10px;
+  border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 700; line-height: 1;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.sl-back__arrow { font-size: 15px; }
+[dir="rtl"] .sl-back__arrow { transform: scaleX(-1); }
+.sl-back--light { color: #651C32; background: rgba(101, 28, 50, 0.06); border: 1px solid rgba(101, 28, 50, 0.14); }
+.sl-back--light:hover { background: rgba(101, 28, 50, 0.1); }
+.sl-back--dark { color: #F3D58E; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(197, 151, 62, 0.35); }
+.sl-back--dark:hover { background: rgba(255, 255, 255, 0.1); }
+.sl-back--compact { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 10px; flex-shrink: 0; }
+.sl-back:focus-visible { outline: 2px solid #C5973E; outline-offset: 2px; }
+.sl-dashback { margin: 0 0 14px; }

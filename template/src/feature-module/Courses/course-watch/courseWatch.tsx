@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { hideOnError } from '../../../core/common/imageFallback';
+import BackButton from '../../../components/BackButton';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import VideoPlayer from '../../../components/VideoPlayer';
@@ -899,7 +900,8 @@ const CourseWatch: React.FC = () => {
           position:'relative', zIndex:5,
         }}>
           <ChristmasLights edge="bottom" spacing={62} />
-          {/* Phones: lessons drawer button with progress */}
+          {/* Phones: back, then the lessons drawer button with progress */}
+          {isPhone && <BackButton tone="dark" compact fallback={routes.studentCourses} />}
           {isPhone && (
             <button
               type="button"

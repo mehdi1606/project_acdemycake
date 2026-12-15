@@ -19,6 +19,7 @@ import com.academy.service.SettingsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -78,6 +79,7 @@ public class LiveSessionService {
     private final LiveBroadcastNotifier broadcast;
     private final LiveKitRoomApi roomApi;
     private final SettingsService settings;
+    private final JdbcTemplate jdbc;
 
     /** Most viewers the server is allowed to carry in one live (bandwidth bound), never above HARD_CAP. */
     @Value("${app.livekit.max-capacity:300}")
@@ -301,6 +303,67 @@ public class LiveSessionService {
             sessions.save(s);
         }
         return get(id, me);
+    }
+
+    // ── chat, kept on the server so whoever leaves and comes back sees it all ──
+
+    /** How many of the latest lines a returning viewer gets back. */
+    public static final int CHAT_HISTORY = 300;
+    private static final int CHAT_MAX = 300;
+    private static final int CHAT_PER_MINUTE = 20;
+
+    /** The chat is for whoever may be in the room: the host, staff, or a registered member who may watch. */
+    private LiveSession inRoom(UUID id, User me) {
+        LiveSession s = visibleTo(byId(id), me);
+        if (isHost(s, me) || isStaff(me)) return s;
+        if (!registrations.existsBySessionIdAndUserId(id, me.getId())) {
+            throw new ForbiddenException("Register for this live first.");
+        }
+        if (!mayWatch(me)) {
+            throw new ForbiddenException("Your membership has ended. Renew it to join the live.");
+        }
+        return s;
+    }
+
+    private record ChatRow(String clientId, UUID userId, String kind, String text, Instant at) {}
+
+    @Transactional(readOnly = true)
+    public List<ChatLine> chat(UUID id, User me) {
+        LiveSession s = inRoom(id, me);
+        List<ChatRow> rows = new ArrayList<>(jdbc.query(
+                "SELECT client_id, user_id, kind, text, created_at FROM live_chat_messages"
+                        + " WHERE session_id = ? ORDER BY id DESC LIMIT ?",
+                (rs, i) -> new ChatRow(rs.getString(1), rs.getObject(2, UUID.class), rs.getString(3), rs.getString(4),
+                        rs.getTimestamp(5).toInstant()),
+                id, CHAT_HISTORY));
+        Collections.reverse(rows);
+        Map<UUID, String> names = new HashMap<>();
+        users.findAllById(rows.stream().map(ChatRow::userId).distinct().toList())
+                .forEach(u -> names.put(u.getId(), displayName(u)));
+        UUID hostId = s.getHost().getId();
+        return rows.stream().map(r -> new ChatLine(r.clientId(), names.getOrDefault(r.userId(), "—"), r.text(),
+                "question".equals(r.kind()), hostId.equals(r.userId()), me.getId().equals(r.userId()), r.at())).toList();
+    }
+
+    @Transactional
+    public ChatLine postChat(UUID id, ChatRequest req, User me) {
+        LiveSession s = inRoom(id, me);
+        if (isOver(s, Instant.now())) throw new BadRequestException("This live has ended.");
+        if (Boolean.TRUE.equals(me.getIsBanned())) throw new ForbiddenException("You cannot write in this chat.");
+        String clientId = req == null ? null : req.clientId();
+        if (clientId == null || !clientId.matches("[A-Za-z0-9_-]{8,64}")) throw new BadRequestException("Bad message id.");
+        String text = req.text() == null ? "" : req.text().trim();
+        if (text.isEmpty()) throw new BadRequestException("Empty message.");
+        if (text.length() > CHAT_MAX) text = text.substring(0, CHAT_MAX);
+        boolean host = isHost(s, me);
+        String kind = !host && "question".equals(req.kind()) ? "question" : "chat";
+        Integer recent = jdbc.queryForObject(
+                "SELECT count(*) FROM live_chat_messages WHERE session_id = ? AND user_id = ? AND created_at > now() - interval '1 minute'",
+                Integer.class, id, me.getId());
+        if (recent != null && recent >= CHAT_PER_MINUTE) throw new BadRequestException("Slow down a little.");
+        jdbc.update("INSERT INTO live_chat_messages (session_id, user_id, client_id, kind, text) VALUES (?, ?, ?, ?, ?)"
+                + " ON CONFLICT (session_id, client_id) DO NOTHING", id, me.getId(), clientId, kind, text);
+        return new ChatLine(clientId, displayName(me), text, "question".equals(kind), host, true, Instant.now());
     }
 
     // ── guest on stage (one at a time) ─────────────────────────────────────────

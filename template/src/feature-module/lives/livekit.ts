@@ -114,4 +114,6 @@ export interface StagePayload {
 export interface ChatPayload {
   kind: 'chat' | 'question';
   text: string;
+  /** The same id the server keeps, so a line is never shown twice after a reconnect. */
+  id?: string;
 }

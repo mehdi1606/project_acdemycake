@@ -20,7 +20,7 @@ import {
   ChatPayload, CHAT_TOPIC, LivekitClientGlobal, LkLocalTrack, LkParticipant, LkRoom, LkTrack, LkVideoPreset,
   loadLiveKit, REACT_TOPIC, resolveLiveKitUrl, StagePayload, STAGE_TOPIC,
 } from './livekit';
-import { Countdown, fmtWhen, serverNowMs, setServerNow, StatusPill, useIsArabic, useTick } from './LiveParts';
+import { Countdown, fmtWhen, LvIcon, serverNowMs, setServerNow, StatusPill, useIsArabic, useTick } from './LiveParts';
 import './lives.css';
 
 interface ChatLine {
@@ -49,11 +49,37 @@ type Phase = 'loading' | 'waiting' | 'connecting' | 'in' | 'left' | 'error';
 type Quality = '1080' | '2160';
 
 const MAX_CHAT = 300;
-const MAX_LINES = 200;
+const MAX_LINES = 300;
 const MAX_SWANS = 24;
 const PUB = process.env.PUBLIC_URL || '';
 /** The SARALÖWE toile swan, used as a mask so it can be painted champagne gold. */
 const SWAN_URL = `${PUB}/assets/img/Graphics/Graphics%20Elements-20.svg`;
+
+/** A chat line id the server accepts ([A-Za-z0-9_-], 8 to 64). */
+const newLineId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+const LINE_ID = /^[A-Za-z0-9_-]{8,64}$/;
+
+/** A list that follows new lines only while you are at the bottom, so you can scroll back and read. */
+const useStickToBottom = (ref: React.RefObject<HTMLElement>, count: number) => {
+  const stick = useRef(true);
+  const [unseen, setUnseen] = useState(false);
+  const onScroll = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    if (stick.current) setUnseen(false);
+  }, [ref]);
+  const toBottom = useCallback(() => {
+    stick.current = true;
+    setUnseen(false);
+    window.requestAnimationFrame(() => { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; });
+  }, [ref]);
+  useEffect(() => {
+    if (stick.current) { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; }
+    else if (count > 0) setUnseen(true);
+  }, [count, ref]);
+  return { onScroll, toBottom, unseen };
+};
 
 const roleOf = (p?: LkParticipant): string => {
   try { return p?.metadata ? String(JSON.parse(p.metadata).role || '') : ''; } catch { return ''; }
@@ -120,6 +146,7 @@ const LiveRoomPage: React.FC = () => {
   const guestVideo = useRef<HTMLVideoElement | null>(null);
   const audioBox = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const feedRef = useRef<HTMLOListElement | null>(null);
   const previewRef = useRef<LkLocalTrack | null>(null);
   const lastSent = useRef(0);
   const lastSwan = useRef(0);
@@ -271,6 +298,18 @@ const LiveRoomPage: React.FC = () => {
   }, [refreshStage]);
 
   // ── connect ────────────────────────────────────────────────────────────────
+  /** The server keeps the chat: after a call, a reload or a late arrival, every line comes back. */
+  const loadChat = useCallback(() => {
+    liveService.chat(id).then((hist) => {
+      const you = t('lives.room.you', 'You');
+      const past: ChatLine[] = hist.map((h) => ({
+        id: h.clientId, name: h.mine ? you : h.name, text: h.text, question: h.question, fromHost: h.fromHost, mine: h.mine,
+      }));
+      const known = new Set(past.map((l) => l.id));
+      setLines((ls) => [...past, ...ls.filter((l) => !known.has(l.id))].slice(-MAX_LINES));
+    }).catch(() => undefined);
+  }, [id, t]);
+
   const connect = useCallback(async () => {
     setErr('');
     setPhase('connecting');
@@ -353,14 +392,15 @@ const LiveRoomPage: React.FC = () => {
         const chat = msg as unknown as ChatPayload;
         const text = String(chat.text || '').slice(0, MAX_CHAT).trim();
         if (!text) return;
-        setLines((ls) => [...ls, {
-          id: `${Date.now()}-${Math.random()}`,
+        const lineId = typeof chat.id === 'string' && LINE_ID.test(chat.id) ? chat.id : newLineId();
+        setLines((ls) => (ls.some((l) => l.id === lineId) ? ls : [...ls, {
+          id: lineId,
           name: participant.name || '—',
           text,
           question: chat.kind === 'question',
           fromHost: roleOf(participant) === 'HOST',
           mine: false,
-        }].slice(-MAX_LINES));
+        }].slice(-MAX_LINES)));
       });
       room.on(E.Disconnected, (reason?: unknown) => {
         if (leaving.current) return;
@@ -373,6 +413,7 @@ const LiveRoomPage: React.FC = () => {
       await room.connect(resolveLiveKitUrl(info.url), info.token, { autoSubscribe: true });
       setNeedsSound(!room.canPlaybackAudio);
       setPhase('in');
+      loadChat();
       countViewers();
       refreshStage();
       // Back in the room after a refresh: the host resumes the broadcast, the guest their camera.
@@ -382,7 +423,7 @@ const LiveRoomPage: React.FC = () => {
       setErr(extractApiError(e, t('lives.room.connectFailed', 'Could not connect to the live. Check your connection and try again.')));
       setPhase('error');
     }
-  }, [id, refreshStage, countViewers, publishHost, publishGuest, stopLocalMedia, spawnSwan, t]);
+  }, [id, refreshStage, countViewers, publishHost, publishGuest, stopLocalMedia, spawnSwan, loadChat, t]);
 
   const disconnect = () => {
     leaving.current = true;
@@ -427,7 +468,6 @@ const LiveRoomPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, isLive, busy]);
 
-  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight }); }, [lines, tab]);
 
   useEffect(() => {
     if (!note) return undefined;
@@ -602,20 +642,27 @@ const LiveRoomPage: React.FC = () => {
     if (Date.now() - lastSent.current < 1500) return;
     lastSent.current = Date.now();
     const question = asQuestion && !isHost;
-    const payload: ChatPayload = { kind: question ? 'question' : 'chat', text };
+    const lineId = newLineId();
+    const payload: ChatPayload = { kind: question ? 'question' : 'chat', text, id: lineId };
     try {
       await lp.publishData(new TextEncoder().encode(JSON.stringify(payload)), { reliable: true, topic: CHAT_TOPIC });
       setLines((ls) => [...ls, {
-        id: `${Date.now()}-me`, name: t('lives.room.you', 'You'), text, question, fromHost: isHost, mine: true,
+        id: lineId, name: t('lives.room.you', 'You'), text, question, fromHost: isHost, mine: true,
       }].slice(-MAX_LINES));
+      liveService.postChat(id, { clientId: lineId, kind: payload.kind, text }).catch(() => undefined);
       setDraft('');
       setAsQuestion(false);
+      listScroll.toBottom();
+      feedScroll.toBottom();
     } catch { setErr(t('lives.room.sendFailed', 'Your message was not sent. Try again.')); }
   };
 
   const shownLines = useMemo(() => (tab === 'questions' ? lines.filter((l) => l.question) : lines), [lines, tab]);
   const questionCount = lines.filter((l) => l.question).length;
-  const floating = lines.slice(-6);
+  const listScroll = useStickToBottom(listRef, tab === 'requests' ? requests.length : shownLines.length);
+  const feedScroll = useStickToBottom(feedRef, immersive ? lines.length : 0);
+  useEffect(() => { listScroll.toBottom(); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (immersive) feedScroll.toBottom(); }, [immersive]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── render pieces ─────────────────────────────────────────────────────────
   const stageMessage = () => {
@@ -812,16 +859,19 @@ const LiveRoomPage: React.FC = () => {
 
                   {isHost && (
                     <div className="lv-ig__tools">
-                      <button type="button" className={cam ? '' : 'is-off'} onClick={toggleCam} aria-label={cam ? t('lives.room.camOn', 'Camera on') : t('lives.room.camOff', 'Camera off')}>
-                        <i className={`isax ${cam ? 'isax-video' : 'isax-video-slash'}`} aria-hidden="true" />
+                      <button type="button" className={`lv-ig__tool ${cam ? '' : 'is-off'}`} onClick={toggleCam}>
+                        <span className="lv-ig__ico"><LvIcon name={cam ? 'cam' : 'camOff'} /></span>
+                        <small>{cam ? t('lives.room.camOn', 'Camera on') : t('lives.room.camOff', 'Camera off')}</small>
                       </button>
                       {canPublishNow() && (
-                        <button type="button" className={mic ? '' : 'is-off'} onClick={toggleMic} aria-label={mic ? t('lives.room.micOn', 'Mic on') : t('lives.room.micOff', 'Mic off')}>
-                          <i className={`isax ${mic ? 'isax-microphone-2' : 'isax-microphone-slash'}`} aria-hidden="true" />
+                        <button type="button" className={`lv-ig__tool ${mic ? '' : 'is-off'}`} onClick={toggleMic}>
+                          <span className="lv-ig__ico"><LvIcon name={mic ? 'mic' : 'micOff'} /></span>
+                          <small>{mic ? t('lives.room.micOn', 'Mic on') : t('lives.room.micOff', 'Mic off')}</small>
                         </button>
                       )}
-                      <button type="button" onClick={flipCamera} aria-label={t('lives.room.flip', 'Switch camera')}>
-                        <i className="isax isax-refresh-2" aria-hidden="true" />
+                      <button type="button" className="lv-ig__tool" onClick={flipCamera}>
+                        <span className="lv-ig__ico"><LvIcon name="flip" /></span>
+                        <small>{facing === 'user' ? t('lives.room.backCam', 'Back camera') : t('lives.room.frontCam', 'Front camera')}</small>
                       </button>
                       {goLiveButton}
                     </div>
@@ -830,10 +880,10 @@ const LiveRoomPage: React.FC = () => {
                   {isHost && requests.length > 0 && <div className="lv-ig__requests">{requestList(true)}</div>}
                   {note && <p className="lv-ig__note" role="status">{note}</p>}
 
-                  <ol className="lv-ig__feed" aria-live="polite">
-                    {floating.map((l, i) => (
-                      <li key={l.id} className={`${l.question ? 'is-q' : ''} ${l.fromHost ? 'is-host' : ''}`}
-                          style={{ '--age': floating.length - 1 - i } as React.CSSProperties}>
+                  <div className="lv-ig__feedwrap">
+                  <ol className="lv-ig__feed" aria-live="polite" ref={feedRef} onScroll={feedScroll.onScroll}>
+                    {lines.map((l) => (
+                      <li key={l.id} className={`${l.question ? 'is-q' : ''} ${l.fromHost ? 'is-host' : ''}`}>
                         <span className="lv-ig__avatar" aria-hidden="true">{l.name.charAt(0).toUpperCase()}</span>
                         <span className="lv-ig__bubble">
                           <b>{l.name}{l.fromHost && <em>{t('lives.room.hostTag', 'Chef')}</em>}{l.question && <em>{t('lives.room.questionTag', 'Question')}</em>}</b>
@@ -842,6 +892,12 @@ const LiveRoomPage: React.FC = () => {
                       </li>
                     ))}
                   </ol>
+                  {feedScroll.unseen && (
+                    <button type="button" className="lv-newmsg lv-newmsg--ig" onClick={feedScroll.toBottom}>
+                      {t('lives.room.newMessages', 'New messages')} ↓
+                    </button>
+                  )}
+                  </div>
 
                   <form className="lv-ig__bar" onSubmit={send}>
                     <input type="text" value={draft} maxLength={MAX_CHAT} onChange={(e) => setDraft(e.target.value)}
@@ -863,15 +919,15 @@ const LiveRoomPage: React.FC = () => {
             {phase === 'in' && isHost && !immersive && (
               <div className="lv-controls">
                 <button type="button" className={`lv-btn lv-btn--ghost ${cam ? '' : 'is-off'}`} onClick={toggleCam}>
-                  <i className={`isax ${cam ? 'isax-video' : 'isax-video-slash'}`} aria-hidden="true" /> {cam ? t('lives.room.camOn', 'Camera on') : t('lives.room.camOff', 'Camera off')}
+                  <LvIcon name={cam ? 'cam' : 'camOff'} /> {cam ? t('lives.room.camOn', 'Camera on') : t('lives.room.camOff', 'Camera off')}
                 </button>
                 {canPublishNow() && (
                   <button type="button" className={`lv-btn lv-btn--ghost ${mic ? '' : 'is-off'}`} onClick={toggleMic}>
-                    <i className={`isax ${mic ? 'isax-microphone-2' : 'isax-microphone-slash'}`} aria-hidden="true" /> {mic ? t('lives.room.micOn', 'Mic on') : t('lives.room.micOff', 'Mic off')}
+                    <LvIcon name={mic ? 'mic' : 'micOff'} /> {mic ? t('lives.room.micOn', 'Mic on') : t('lives.room.micOff', 'Mic off')}
                   </button>
                 )}
                 <button type="button" className="lv-btn lv-btn--ghost" onClick={flipCamera}>
-                  <i className="isax isax-refresh-2" aria-hidden="true" /> {facing === 'user' ? t('lives.room.backCam', 'Back camera') : t('lives.room.frontCam', 'Front camera')}
+                  <LvIcon name="flip" /> {facing === 'user' ? t('lives.room.backCam', 'Back camera') : t('lives.room.frontCam', 'Front camera')}
                 </button>
                 {canPublishNow() && (
                   <button type="button" className={`lv-btn lv-btn--ghost ${screen ? 'is-off' : ''}`} onClick={toggleScreen}>
@@ -896,10 +952,10 @@ const LiveRoomPage: React.FC = () => {
                 {onStage && (
                   <>
                     <button type="button" className={`lv-btn lv-btn--ghost ${cam ? '' : 'is-off'}`} onClick={toggleCam}>
-                      <i className={`isax ${cam ? 'isax-video' : 'isax-video-slash'}`} aria-hidden="true" /> {cam ? t('lives.room.camOn', 'Camera on') : t('lives.room.camOff', 'Camera off')}
+                      <LvIcon name={cam ? 'cam' : 'camOff'} /> {cam ? t('lives.room.camOn', 'Camera on') : t('lives.room.camOff', 'Camera off')}
                     </button>
                     <button type="button" className={`lv-btn lv-btn--ghost ${mic ? '' : 'is-off'}`} onClick={toggleMic}>
-                      <i className={`isax ${mic ? 'isax-microphone-2' : 'isax-microphone-slash'}`} aria-hidden="true" /> {mic ? t('lives.room.micOn', 'Mic on') : t('lives.room.micOff', 'Mic off')}
+                      <LvIcon name={mic ? 'mic' : 'micOff'} /> {mic ? t('lives.room.micOn', 'Mic on') : t('lives.room.micOff', 'Mic off')}
                     </button>
                   </>
                 )}
@@ -925,7 +981,8 @@ const LiveRoomPage: React.FC = () => {
                 </button>
               )}
             </div>
-            <div className="lv-chat__list" ref={listRef} aria-live="polite">
+            <div className="lv-chat__listwrap">
+            <div className="lv-chat__list" ref={listRef} aria-live="polite" onScroll={listScroll.onScroll}>
               {tab === 'requests' ? (
                 <>
                   {hasGuest && (
@@ -947,6 +1004,12 @@ const LiveRoomPage: React.FC = () => {
                   {l.text}
                 </div>
               ))}
+            </div>
+            {listScroll.unseen && tab !== 'requests' && (
+              <button type="button" className="lv-newmsg" onClick={listScroll.toBottom}>
+                {t('lives.room.newMessages', 'New messages')} ↓
+              </button>
+            )}
             </div>
             <form className="lv-chat__form" onSubmit={send}>
               <div>
