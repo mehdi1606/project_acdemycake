@@ -60,7 +60,7 @@ const newLineId = () => `${Date.now().toString(36)}-${Math.random().toString(36)
 const LINE_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 /** A list that follows new lines only while you are at the bottom, so you can scroll back and read. */
-const useStickToBottom = (ref: React.RefObject<HTMLElement>, count: number) => {
+const useStickToBottom = (ref: { readonly current: HTMLElement | null }, count: number) => {
   const stick = useRef(true);
   const [unseen, setUnseen] = useState(false);
   const onScroll = useCallback(() => {
