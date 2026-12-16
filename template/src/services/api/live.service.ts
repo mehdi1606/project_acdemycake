@@ -32,6 +32,29 @@ export interface LiveCard {
   joinOpensAt: string;
   /** The member the host brought on stage (user id = LiveKit identity), if any. */
   stageGuestId?: string | null;
+  /** Questions sent for this live. */
+  questions: number;
+}
+
+/** A question for the chef, sent once the live is announced. */
+export interface LiveQuestion {
+  id: number;
+  name: string;
+  avatarUrl?: string | null;
+  text: string;
+  answered: boolean;
+  isMine: boolean;
+  at: string;
+}
+
+/** The host and staff see every question; everyone else sees their own. */
+export interface QuestionsView {
+  canAsk: boolean;
+  canSeeAll: boolean;
+  maxPerPerson: number;
+  maxLength: number;
+  total: number;
+  questions: LiveQuestion[];
 }
 
 export interface LivesPage {
@@ -130,6 +153,12 @@ export const liveService = {
   unregister: (id: string) => d<LiveCard>(api.delete(`/lives/${id}/register`)),
   join: (id: string) => d<JoinInfo>(api.post(`/lives/${id}/join`)),
   goLive: (id: string) => d<LiveCard>(api.post(`/lives/${id}/go-live`)),
+  questions: (id: string) => d<QuestionsView>(api.get(`/lives/${id}/questions`)),
+  ask: (id: string, text: string) => d<QuestionsView>(api.post(`/lives/${id}/questions`, { text })),
+  editQuestion: (id: string, qid: number, text: string) => d<QuestionsView>(api.put(`/lives/${id}/questions/${qid}`, { text })),
+  deleteQuestion: (id: string, qid: number) => d<QuestionsView>(api.delete(`/lives/${id}/questions/${qid}`)),
+  markAnswered: (id: string, qid: number, answered: boolean) =>
+    d<QuestionsView>(api.put(`/lives/${id}/questions/${qid}/answered`, { answered })),
   /** The chat so far: whoever leaves and comes back gets every line again. */
   chat: (id: string) => d<ChatLineDto[]>(api.get(`/lives/${id}/chat`)),
   postChat: (id: string, body: { clientId: string; kind: 'chat' | 'question'; text: string }) =>

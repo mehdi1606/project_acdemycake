@@ -20,6 +20,7 @@ import {
   ChatPayload, CHAT_TOPIC, LivekitClientGlobal, LkLocalTrack, LkParticipant, LkRoom, LkTrack, LkVideoPreset,
   loadLiveKit, REACT_TOPIC, resolveLiveKitUrl, StagePayload, STAGE_TOPIC,
 } from './livekit';
+import LiveQuestions from './LiveQuestions';
 import { Countdown, fmtWhen, LvIcon, serverNowMs, setServerNow, StatusPill, useIsArabic, useTick } from './LiveParts';
 import './lives.css';
 
@@ -994,7 +995,9 @@ const LiveRoomPage: React.FC = () => {
                   {!isLive && <p className="lv-chat__empty">{t('lives.room.requestsAfterLive', 'Requests open once you are live.')}</p>}
                   {isLive && requestList(false)}
                 </>
-              ) : shownLines.length === 0 ? (
+              ) : (<>
+                {tab === 'questions' && live && <LiveQuestions liveId={id} startAt={live.startAt} compact />}
+                {shownLines.length === 0 ? (
                 <p className="lv-chat__empty">{tab === 'questions'
                   ? t('lives.room.noQuestions', 'No question yet. Tick "Ask the chef" to send yours.')
                   : t('lives.room.noChat', 'Say hello to everyone.')}</p>
@@ -1004,6 +1007,7 @@ const LiveRoomPage: React.FC = () => {
                   {l.text}
                 </div>
               ))}
+              </>)}
             </div>
             {listScroll.unseen && tab !== 'requests' && (
               <button type="button" className="lv-newmsg" onClick={listScroll.toBottom}>

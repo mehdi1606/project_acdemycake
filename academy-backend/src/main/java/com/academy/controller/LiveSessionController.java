@@ -54,6 +54,39 @@ public class LiveSessionController {
         return ResponseEntity.ok(ApiResponse.success(service.join(id, user(p))));
     }
 
+    /** Questions for the chef: the host and staff get them all, everyone else their own. */
+    @GetMapping("/api/v1/lives/{id}/questions")
+    public ResponseEntity<ApiResponse<QuestionsView>> questions(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.questions(id, user(p))));
+    }
+
+    @PostMapping("/api/v1/lives/{id}/questions")
+    public ResponseEntity<ApiResponse<QuestionsView>> ask(@PathVariable UUID id, @RequestBody QuestionRequest body,
+                                                          @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success("Question sent", service.ask(id, body, user(p))));
+    }
+
+    @PutMapping("/api/v1/lives/{id}/questions/{questionId}")
+    public ResponseEntity<ApiResponse<QuestionsView>> editQuestion(@PathVariable UUID id, @PathVariable long questionId,
+                                                                   @RequestBody QuestionRequest body,
+                                                                   @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.editQuestion(id, questionId, body, user(p))));
+    }
+
+    @DeleteMapping("/api/v1/lives/{id}/questions/{questionId}")
+    public ResponseEntity<ApiResponse<QuestionsView>> deleteQuestion(@PathVariable UUID id, @PathVariable long questionId,
+                                                                     @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.deleteQuestion(id, questionId, user(p))));
+    }
+
+    /** The host ticks a question off once answered. */
+    @PutMapping("/api/v1/lives/{id}/questions/{questionId}/answered")
+    public ResponseEntity<ApiResponse<QuestionsView>> answered(@PathVariable UUID id, @PathVariable long questionId,
+                                                               @RequestBody AnsweredRequest body,
+                                                               @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success(service.markAnswered(id, questionId, body != null && body.answered(), user(p))));
+    }
+
     /** The chat so far (the latest lines), for whoever may be in the room. */
     @GetMapping("/api/v1/lives/{id}/chat")
     public ResponseEntity<ApiResponse<List<ChatLine>>> chat(@PathVariable UUID id, @AuthenticationPrincipal UserPrincipal p) {

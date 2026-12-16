@@ -366,6 +366,110 @@ public class LiveSessionService {
         return new ChatLine(clientId, displayName(me), text, "question".equals(kind), host, true, Instant.now());
     }
 
+    // ── questions for the chef, sent once the live is announced ────────────────
+
+    public static final int QUESTIONS_PER_PERSON = 3;
+    public static final int QUESTION_MAX = 600;
+
+    private long questionCount(UUID sessionId) {
+        Long n = jdbc.queryForObject("SELECT count(*) FROM live_questions WHERE session_id = ?", Long.class, sessionId);
+        return n == null ? 0 : n;
+    }
+
+    /** The host and staff read every question; they prepare the answers. */
+    private static boolean seesAllQuestions(LiveSession s, User me) {
+        return isHost(s, me) || isStaff(me);
+    }
+
+    /** Anyone who may watch this live can ask, from the announcement until the live is over. */
+    private boolean mayAsk(LiveSession s, User me) {
+        return !isHost(s, me) && !isOver(s, Instant.now()) && !Boolean.TRUE.equals(me.getIsBanned())
+                && (isStaff(me) || mayWatch(me));
+    }
+
+    private record QuestionRow(long id, UUID userId, String text, boolean answered, Instant at) {}
+
+    @Transactional(readOnly = true)
+    public QuestionsView questions(UUID id, User me) {
+        LiveSession s = visibleTo(byId(id), me);
+        boolean all = seesAllQuestions(s, me);
+        String sql = "SELECT id, user_id, text, answered, created_at FROM live_questions WHERE session_id = ?"
+                + (all ? "" : " AND user_id = ?") + " ORDER BY id";
+        Object[] args = all ? new Object[]{id} : new Object[]{id, me.getId()};
+        List<QuestionRow> rows = jdbc.query(sql, (rs, i) -> new QuestionRow(rs.getLong(1), rs.getObject(2, UUID.class),
+                rs.getString(3), rs.getBoolean(4), rs.getTimestamp(5).toInstant()), args);
+        Map<UUID, User> people = new HashMap<>();
+        users.findAllById(rows.stream().map(QuestionRow::userId).distinct().toList()).forEach(u -> people.put(u.getId(), u));
+        List<LiveQuestion> list = rows.stream().map(r -> {
+            User u = people.get(r.userId());
+            return new LiveQuestion(r.id(), u == null ? "—" : displayName(u), u == null ? null : u.getAvatarUrl(),
+                    r.text(), r.answered(), me.getId().equals(r.userId()), r.at());
+        }).toList();
+        return new QuestionsView(mayAsk(s, me), all, QUESTIONS_PER_PERSON, QUESTION_MAX, questionCount(id), list);
+    }
+
+    private static String cleanQuestion(String raw) {
+        String text = raw == null ? "" : raw.trim();
+        if (text.isEmpty()) throw new BadRequestException("Write your question first.");
+        return text.length() > QUESTION_MAX ? text.substring(0, QUESTION_MAX) : text;
+    }
+
+    @Transactional
+    public QuestionsView ask(UUID id, QuestionRequest req, User me) {
+        LiveSession s = visibleTo(sessions.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Live not found")), me);
+        if (!mayAsk(s, me)) throw new ForbiddenException("Questions are closed for this live.");
+        String text = cleanQuestion(req == null ? null : req.text());
+        Integer mine = jdbc.queryForObject("SELECT count(*) FROM live_questions WHERE session_id = ? AND user_id = ?",
+                Integer.class, id, me.getId());
+        if (mine != null && mine >= QUESTIONS_PER_PERSON) {
+            throw new BadRequestException("You already sent " + QUESTIONS_PER_PERSON + " questions for this live: edit one of them.");
+        }
+        jdbc.update("INSERT INTO live_questions (session_id, user_id, text) VALUES (?, ?, ?)", id, me.getId(), text);
+        return questions(id, me);
+    }
+
+    /** The author rewrites a question until the live starts. */
+    @Transactional
+    public QuestionsView editQuestion(UUID id, long questionId, QuestionRequest req, User me) {
+        LiveSession s = visibleTo(byId(id), me);
+        if (!Instant.now().isBefore(s.getStartAt()) || isOver(s, Instant.now())) {
+            throw new BadRequestException("The live has started: questions can no longer be changed.");
+        }
+        String text = cleanQuestion(req == null ? null : req.text());
+        int n = jdbc.update("UPDATE live_questions SET text = ?, updated_at = now() WHERE id = ? AND session_id = ? AND user_id = ?",
+                text, questionId, id, me.getId());
+        if (n == 0) throw new ResourceNotFoundException("Question not found");
+        return questions(id, me);
+    }
+
+    /** The author removes their question before the start; the host and staff can always remove one. */
+    @Transactional
+    public QuestionsView deleteQuestion(UUID id, long questionId, User me) {
+        LiveSession s = visibleTo(byId(id), me);
+        int n;
+        if (seesAllQuestions(s, me)) {
+            n = jdbc.update("DELETE FROM live_questions WHERE id = ? AND session_id = ?", questionId, id);
+        } else {
+            if (!Instant.now().isBefore(s.getStartAt())) {
+                throw new BadRequestException("The live has started: questions can no longer be removed.");
+            }
+            n = jdbc.update("DELETE FROM live_questions WHERE id = ? AND session_id = ? AND user_id = ?", questionId, id, me.getId());
+        }
+        if (n == 0) throw new ResourceNotFoundException("Question not found");
+        return questions(id, me);
+    }
+
+    /** The host (or staff) ticks a question off once it is answered. */
+    @Transactional
+    public QuestionsView markAnswered(UUID id, long questionId, boolean answered, User me) {
+        LiveSession s = visibleTo(byId(id), me);
+        if (!seesAllQuestions(s, me)) throw new ForbiddenException("Only the host can do this.");
+        int n = jdbc.update("UPDATE live_questions SET answered = ?, updated_at = now() WHERE id = ? AND session_id = ?",
+                answered, questionId, id);
+        if (n == 0) throw new ResourceNotFoundException("Question not found");
+        return questions(id, me);
+    }
+
     // ── guest on stage (one at a time) ─────────────────────────────────────────
 
     /**
@@ -632,7 +736,7 @@ public class LiveSessionService {
                 h.getId(), displayName(h), h.getAvatarUrl(),
                 s.getStartAt(), s.getEndAt(), effectiveStatus(s), s.getAudience(),
                 s.getCapacity(), registered, Math.max(0, s.getCapacity() - registered),
-                mine.contains(s.getId()), host, opens, s.getStageGuestId());
+                mine.contains(s.getId()), host, opens, s.getStageGuestId(), questionCount(s.getId()));
     }
 
     /** A live whose planned end (plus grace) has passed shows as ended even before the job closes it. */

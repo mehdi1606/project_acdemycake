@@ -11,6 +11,7 @@ import LxEmptyState from '../../components/LxEmptyState';
 import { extractApiError } from '../../services/api/error.utils';
 import { LiveCard, LivesPage as Page, liveService, liveText } from '../../services/api/live.service';
 import { all_routes } from '../router/all_routes';
+import LiveQuestions from './LiveQuestions';
 import { Avatar, Countdown, fmtWhen, serverNowMs, setServerNow, StatusPill, useIsArabic, useTick } from './LiveParts';
 import './lives.css';
 
@@ -23,6 +24,8 @@ const LivesPage: React.FC = () => {
   const [page, setPage] = useState<Page | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
+  /** The live whose questions panel is open. */
+  const [openQ, setOpenQ] = useState<string | null>(null);
   useTick(15000);
 
   const load = useCallback(async () => {
@@ -61,6 +64,9 @@ const LivesPage: React.FC = () => {
     const test = l.audience === 'STAFF';
     // Test lives: staff book to try the flow. Other lives: members with an active membership.
     const canBook = !l.isHost && !l.isRegistered && (test ? !!page?.staff : !page?.staff && !!page?.premium);
+    // Questions open with the announcement: the host prepares the answers before the live.
+    const prepares = l.isHost || !!page?.staff;
+    const canQuestion = l.status !== 'ENDED' && l.status !== 'CANCELLED' && (prepares || !!page?.premium);
     return (
       <article key={l.id} className="lv-card">
         <div className="lv-card__cover">
@@ -111,7 +117,19 @@ const LivesPage: React.FC = () => {
             {!l.isHost && !page?.staff && !page?.premium && (
               <Link to={all_routes.pricingPlan} className="lv-btn lv-btn--dark">{t('lives.becomePremium', 'Become a member to join')}</Link>
             )}
+            {canQuestion && (
+              <button type="button" className={`lv-btn ${prepares && l.questions > 0 ? 'lv-btn--dark' : 'lv-btn--line'}`}
+                      aria-expanded={openQ === l.id} onClick={() => setOpenQ((o) => (o === l.id ? null : l.id))}>
+                {prepares
+                  ? t('lives.q.hostButton', { count: l.questions, defaultValue: 'Questions ({{count}})' })
+                  : t('lives.q.askButton', 'Ask the chef a question')}
+              </button>
+            )}
           </div>
+          {canQuestion && openQ === l.id && (
+            <LiveQuestions liveId={l.id} startAt={l.startAt}
+                           onCount={(n) => setPage((p) => p && ({ ...p, upcoming: p.upcoming.map((x) => (x.id === l.id ? { ...x, questions: n } : x)) }))} />
+          )}
         </div>
       </article>
     );
