@@ -893,9 +893,10 @@ const CourseWatch: React.FC = () => {
 
         {/* ── Top bar (matches Saralöwe header style) ── */}
         <div style={{
-          height:56, background:`linear-gradient(135deg,#130710 0%,#1e0c13 60%,#2b0f1a 100%)`,
+          minHeight:56, boxSizing:'border-box', background:`linear-gradient(135deg,#130710 0%,#1e0c13 60%,#2b0f1a 100%)`,
           borderBottom:`1px solid rgba(197,151,62,0.1)`,
-          display:'flex', alignItems:'center', padding: isPhone ? '0 12px' : '0 24px',
+          // On phones the bar starts below the notch / status bar, so its back button can be tapped.
+          display:'flex', alignItems:'center', padding: isPhone ? 'env(safe-area-inset-top, 0px) 12px 0' : '0 24px',
           gap:16, flexShrink:0, boxShadow:'0 2px 20px rgba(0,0,0,0.25)',
           position:'relative', zIndex:5,
         }}>

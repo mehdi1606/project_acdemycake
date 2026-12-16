@@ -341,8 +341,8 @@ const CourseDetails = () => {
         <div style={{ position: 'absolute', top: -80, right: -80, width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle,rgba(197,145,62,0.08) 0%,transparent 70%)', pointerEvents: 'none' }} />
         <div style={{ position: 'absolute', bottom: -60, left: -60, width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle,rgba(107,29,42,0.18) 0%,transparent 70%)', pointerEvents: 'none' }} />
 
-        {/* Back + breadcrumb */}
-        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '28px 24px 0' }}>
+        {/* Back + breadcrumb: starts below the site's fixed header (60px + notch on phones, 69px on computers) */}
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: isPhone ? 'calc(env(safe-area-inset-top, 0px) + 76px) 16px 0' : '92px 24px 0', position: 'relative', zIndex: 1 }}>
           <div style={{ marginBottom: 16 }}><BackButton tone="dark" fallback={route.courseGrid} /></div>
           <nav style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'rgba(255,255,255,0.45)', marginBottom: 28 }}>
             <Link to={route.homeone} style={{ color: 'rgba(197,145,62,0.7)', textDecoration: 'none', fontWeight: 500 }}>{t('sharedComponents.breadcrumb.home', 'Home')}</Link>
