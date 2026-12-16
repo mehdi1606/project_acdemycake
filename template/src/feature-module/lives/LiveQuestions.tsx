@@ -3,7 +3,7 @@
  * three questions; the host (and staff) read them all beforehand to prepare the answers, then
  * tick each one off during the live. The server decides who sees and does what.
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { extractApiError } from '../../services/api/error.utils';
 import { LiveQuestion, liveService, QuestionsView } from '../../services/api/live.service';
@@ -28,7 +28,11 @@ const LiveQuestions: React.FC<Props> = ({ liveId, startAt, compact = false, onCo
   const [copied, setCopied] = useState(false);
   const started = serverNowMs() >= new Date(startAt).getTime();
 
-  const apply = useCallback((v: QuestionsView) => { setView(v); onCount?.(v.total); }, [onCount]);
+  // The parent passes a new onCount on every render: keep it in a ref so loading does not
+  // restart each time the count is reported (that looped requests without end).
+  const onCountRef = useRef(onCount);
+  onCountRef.current = onCount;
+  const apply = useCallback((v: QuestionsView) => { setView(v); onCountRef.current?.(v.total); }, []);
 
   const load = useCallback(() => {
     liveService.questions(liveId).then(apply).catch((e) => setErr(extractApiError(e)));
