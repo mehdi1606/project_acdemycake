@@ -6,6 +6,9 @@ import { useAppDispatch, useAppSelector } from "../../../core/redux/hooks";
 import { login, clearError } from "../../../core/redux/authSlice";
 import { authService } from "../../../services/api/auth.service";
 import { Spin, Alert, App } from "antd";
+import LanguageSwitcher from "../../../i18n/LanguageSwitcher";
+import AuthCakeArt from "./AuthCakeArt";
+import "./login.css";
 
 type PasswordField = "password" | "confirmPassword";
 
@@ -175,8 +178,24 @@ const Login = () => {
     { top: "63%", left: "28%", width: 5,  height: 5,  animationDelay: "0.5s",  animationDuration: "12s" },
   ];
 
+  /** Staggered entrance order for the form pieces. */
+  const rise = (r: number) => ({ className: "sl-rise", style: { ["--r" as string]: r } as React.CSSProperties });
+
   return (
-    <div className="sl-auth">
+    <div className="sl-auth sl-auth--login">
+      {/* ── Phone hero: the cake draws itself above the form ── */}
+      <div className="sl-auth__hero">
+        <div className="sl-auth__hero-top">
+          <Link to={route.homeone} className="sl-auth__hero-back">
+            <i className="isax isax-arrow-left-2" aria-hidden="true" />{t('nav.home', 'Home')}
+          </Link>
+          <LanguageSwitcher variant="dark" reload={false} />
+        </div>
+        <AuthCakeArt className="sl-auth__hero-art" />
+        <p className="sl-auth__hero-word">SARALÖWE</p>
+        <p className="sl-auth__hero-tag">{t('auth.login.panelTagline', 'The Art of Cake Couture')}</p>
+      </div>
+
       {/* ════════════════════════════════════════════════════════
           LEFT — Cinematic brand panel
       ════════════════════════════════════════════════════════ */}
@@ -206,24 +225,16 @@ const Login = () => {
 
         {/* Panel content */}
         <div className="sl-auth__panel-content">
-          {/* Logo mark */}
-          <div className="sl-auth__panel-logo">
-            <img
-              src={`${process.env.PUBLIC_URL}/assets/img/Logos/Logo Saralowe Academy-12.svg`}
-              alt="SARALÖWE Academy"
-              style={{ height: 56, width: 56, objectFit: "contain" }}
-              onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-            />
-          </div>
+          <AuthCakeArt className="sl-auth__panel-art" />
 
-          <div className="sl-auth__panel-tagline">{t('auth.login.panelTagline', 'The Art of Cake Couture')}</div>
+          <div className="sl-auth__panel-tagline sl-rise" style={{ ["--r" as string]: 12 } as React.CSSProperties}>{t('auth.login.panelTagline', 'The Art of Cake Couture')}</div>
 
-          <h2 className="sl-auth__panel-headline">
+          <h2 className="sl-auth__panel-headline sl-rise" style={{ ["--r" as string]: 14 } as React.CSSProperties}>
             {t('auth.login.panelHeadline', 'Craft. Create.')}<br />
             <span className="sl-auth__panel-headline--gold">{t('auth.login.panelInspire', 'Inspire.')}</span>
           </h2>
 
-          <p className="sl-auth__panel-desc">
+          <p className="sl-auth__panel-desc sl-rise" style={{ ["--r" as string]: 16 } as React.CSSProperties}>
             {t('auth.login.panelDesc', 'Join a world-class atelier where luxury cake design meets artisan mastery. Learn from podium-winning instructors and transform your passion.')}
           </p>
 
@@ -237,7 +248,7 @@ const Login = () => {
         <div className="sl-auth__form-wrap">
 
           {/* Logo header */}
-          <div className="sl-auth__form-header">
+          <div className="sl-auth__form-header sl-rise" style={{ ["--r" as string]: 0 } as React.CSSProperties}>
             <Link to={route.homeone} className="sl-auth__logo-link">
               <img
                 src={`${process.env.PUBLIC_URL}/assets/img/Logos/Logo Saralowe Academy-12.svg`}
@@ -247,21 +258,24 @@ const Login = () => {
               />
               <span className="sl-auth__logo-text">SARALÖWE</span>
             </Link>
-            <Link to={route.homeone} className="sl-auth__back-link">
-              <i className="isax isax-arrow-left-2 me-1" />{t('common.back', 'Back to Home')}
-            </Link>
+            <div className="sl-auth__form-tools">
+              <LanguageSwitcher variant="light" reload={false} />
+              <Link to={route.homeone} className="sl-auth__back-link">
+                <i className="isax isax-arrow-left-2 me-1" />{t('common.back', 'Back to Home')}
+              </Link>
+            </div>
           </div>
 
           {/* Heading */}
           {redirectFrom ? (
             <>
-              <h1 className="sl-auth__form-title">{t('auth.login.continueTitle', 'Sign in to continue')}</h1>
-              <p className="sl-auth__form-subtitle">{continueSubtitle}</p>
+              <h1 {...rise(1)}><span className="sl-auth__form-title d-block mb-0">{t('auth.login.continueTitle', 'Sign in to continue')}</span><span className="sl-auth__title-rule" aria-hidden="true" /></h1>
+              <p className="sl-auth__form-subtitle sl-rise" style={{ ["--r" as string]: 2 } as React.CSSProperties}>{continueSubtitle}</p>
             </>
           ) : (
             <>
-              <h1 className="sl-auth__form-title">{t('auth.login.title', 'Welcome Back')}</h1>
-              <p className="sl-auth__form-subtitle">{t('auth.login.subtitle', 'Sign in to continue your journey')}</p>
+              <h1 {...rise(1)}><span className="sl-auth__form-title d-block mb-0">{t('auth.login.title', 'Welcome Back')}</span><span className="sl-auth__title-rule" aria-hidden="true" /></h1>
+              <p className="sl-auth__form-subtitle sl-rise" style={{ ["--r" as string]: 2 } as React.CSSProperties}>{t('auth.login.subtitle', 'Sign in to continue your journey')}</p>
             </>
           )}
 
@@ -332,7 +346,7 @@ const Login = () => {
 
           <form onSubmit={handleSubmit} noValidate>
             {/* Email */}
-            <div className="sl-auth__field">
+            <div className="sl-auth__field sl-rise" style={{ ["--r" as string]: 3 } as React.CSSProperties}>
               <label className="sl-auth__label">
                 {t('auth.login.email', 'Email')} <span className="sl-auth__required">*</span>
               </label>
@@ -359,7 +373,7 @@ const Login = () => {
             </div>
 
             {/* Password */}
-            <div className="sl-auth__field">
+            <div className="sl-auth__field sl-rise" style={{ ["--r" as string]: 4 } as React.CSSProperties}>
               <label className="sl-auth__label">
                 {t('auth.login.password', 'Password')} <span className="sl-auth__required">*</span>
               </label>
@@ -389,7 +403,7 @@ const Login = () => {
             </div>
 
             {/* Remember + Forgot */}
-            <div className="sl-auth__row-between">
+            <div className="sl-auth__row-between sl-rise" style={{ ["--r" as string]: 5 } as React.CSSProperties}>
               <label className="sl-auth__remember">
                 <input
                   type="checkbox"
@@ -407,7 +421,8 @@ const Login = () => {
             {/* Submit */}
             <button
               type="submit"
-              className="sl-auth__submit"
+              className="sl-auth__submit sl-rise"
+              style={{ ["--r" as string]: 6 } as React.CSSProperties}
               disabled={isLoading}
             >
               {isLoading ? (
@@ -420,7 +435,7 @@ const Login = () => {
 
           {/* Sign-up: prominent secondary button when coming from a protected action */}
           {redirectFrom ? (
-            <div className="sl-auth__switch">
+            <div className="sl-auth__switch sl-rise" style={{ ["--r" as string]: 7 } as React.CSSProperties}>
               <div className="mb-2">{t('auth.login.newHere', 'New to SARALÖWE Academy? It only takes a minute.')}</div>
               <Link
                 to={route.register}
@@ -437,7 +452,7 @@ const Login = () => {
               </Link>
             </div>
           ) : (
-            <div className="sl-auth__switch">
+            <div className="sl-auth__switch sl-rise" style={{ ["--r" as string]: 7 } as React.CSSProperties}>
               {t('auth.login.noAccount', "Don't have an account?")}{" "}
               <Link to={route.register} className="sl-auth__switch-link">
                 {t('auth.login.createOne', 'Create one')}

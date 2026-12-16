@@ -1,0 +1,49 @@
+/* Language button — names the other language, in its own script */
+.sl-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sl-lang:focus-visible { outline: 2px solid #C5912C; outline-offset: 2px; }
+
+.sl-lang__globe {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+/* Arabic name always in an Arabic face, even on the English page */
+.sl-lang[lang='ar'] .sl-lang__name { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; font-size: 15px; font-weight: 700; }
+.sl-lang[lang='en'] .sl-lang__name { font-family: 'Montserrat', 'Segoe UI', sans-serif; letter-spacing: 0.02em; }
+
+/* on burgundy */
+.sl-lang--dark {
+  background: rgba(242, 239, 232, 0.1);
+  border-color: rgba(197, 145, 44, 0.45);
+  color: #F2EFE8;
+}
+.sl-lang--dark .sl-lang__globe { color: #E2B866; }
+.sl-lang--dark:hover { background: rgba(242, 239, 232, 0.18); border-color: #C5912C; color: #fff; }
+
+/* on ivory / white */
+.sl-lang--light {
+  background: #fff;
+  border-color: rgba(101, 28, 50, 0.18);
+  color: #651C32;
+}
+.sl-lang--light .sl-lang__globe { color: #C5912C; }
+.sl-lang--light:hover { border-color: #C5912C; background: #FBF7EE; }

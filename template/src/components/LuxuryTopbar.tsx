@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n/i18n';
-import ReactCountryFlag from 'react-country-flag';
+import LanguageSwitcher from '../i18n/LanguageSwitcher';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../core/redux/hooks';
 import { logout } from '../core/redux/authSlice';
@@ -353,24 +353,6 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
     return t('common.student', 'Student');
   };
 
-  const toggleLanguage = () => {
-    const next = i18n.language === 'ar' ? 'en' : 'ar';
-    // Reload so all dynamic DB content is re-fetched in the new language
-    // (the backend localises responses by the Accept-Language header).
-    // …but never wipe text the user has typed and not saved yet.
-    let hasUnsavedInput = false;
-    try {
-      const skip = ['hidden', 'checkbox', 'radio', 'submit', 'button', 'file', 'range', 'color', 'search'];
-      hasUnsavedInput = Array.from(
-        document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.luxury-main input, .luxury-main textarea'),
-      ).some((el) => {
-        if (el instanceof HTMLInputElement && skip.includes(el.type)) return false;
-        return el.value.trim() !== '' && el.value !== el.defaultValue;
-      });
-    } catch { hasUnsavedInput = false; }
-    i18n.changeLanguage(next).then(() => { if (!hasUnsavedInput) window.location.reload(); });
-  };
-
   const roleColor = getRoleColor();
 
   return (
@@ -548,21 +530,8 @@ const LuxuryTopbar: React.FC<LuxuryTopbarProps> = ({ onSidebarToggle }) => {
           />
         </form>
 
-        {/* ── Language switcher ── */}
-        <button
-          type="button"
-          className="topbar-action-btn"
-          onClick={toggleLanguage}
-          aria-label={i18n.language === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
-          title={i18n.language === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
-          style={{ padding: '4px 6px', display: 'flex', alignItems: 'center' }}
-        >
-          <ReactCountryFlag
-            countryCode={i18n.language === 'ar' ? 'SA' : 'GB'}
-            svg
-            style={{ width: 24, height: 16, borderRadius: 3, objectFit: 'cover', boxShadow: '0 1px 4px rgba(0,0,0,0.22)', display: 'block' }}
-          />
-        </button>
+        {/* ── Language switcher: names the other language in its own script ── */}
+        <LanguageSwitcher variant="dark" className="topbar-lang" />
 
         {/* ── Notification bell ── */}
         <div style={{ position: 'relative' }} ref={notifRef}>

@@ -166,7 +166,7 @@ const MobileHeader: React.FC = () => {
           )}
 
           <div className="smd__group">
-            <p className="smd__label">{t('nav.changeLanguage', 'Language')}</p>
+            <p className="smd__label"><span lang="en">Language</span> · <span lang="ar">اللغة</span></p>
             <div className="smd__seg" role="group">
               {LANGS.map((l) => (
                 <button key={l.code} type="button" lang={l.code} className={(i18n.language || 'en').startsWith(l.code) ? 'is-on' : ''} onClick={() => setLang(l.code)} tabIndex={open ? 0 : -1}>{l.label}</button>

@@ -1,0 +1,152 @@
+/* ═══ Login — the atelier door ═══════════════════════════════════════════
+   Same palette as the rest of SARALÖWE (burgundy #651C32, gold #C5912C, ivory).
+   The moment: a gold line cake draws itself, then the form rises in.        */
+
+/* ── the cake drawing ─────────────────────────────────────────────────── */
+.sl-cake { display: block; width: 100%; height: auto; overflow: visible; }
+.sl-cake__ln {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sl-cake-draw 1.15s cubic-bezier(.55, .1, .25, 1) forwards;
+  animation-delay: calc(var(--i) * 0.32s + 0.25s);
+}
+.sl-cake__ln--fine { stroke-width: 1.5; opacity: 0.85; }
+.sl-cake__halo { opacity: 0; animation: sl-cake-fade 1.6s ease 2.4s forwards, sl-cake-breathe 6s ease-in-out 4s infinite; transform-box: fill-box; transform-origin: center; }
+.sl-cake__body { animation: sl-cake-float 7s ease-in-out 4s infinite; transform-box: view-box; transform-origin: center; }
+.sl-cake__pearls circle { stroke: none; fill: #F3D9A4; opacity: 0; transform: scale(0.2); transform-box: fill-box; transform-origin: center; animation: sl-cake-pop 0.45s cubic-bezier(.3, 1.6, .5, 1) forwards; animation-delay: calc(var(--k) * 0.07s + 3.1s); }
+.sl-cake__sparkles path { fill: #F3D9A4; opacity: 0; transform-box: fill-box; transform-origin: center; animation: sl-cake-twinkle 3.2s ease-in-out infinite; animation-delay: calc(var(--d) + 3.4s); }
+
+@keyframes sl-cake-draw { to { stroke-dashoffset: 0; } }
+@keyframes sl-cake-fade { to { opacity: 1; } }
+@keyframes sl-cake-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes sl-cake-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes sl-cake-pop { to { opacity: 1; transform: scale(1); } }
+@keyframes sl-cake-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1) rotate(45deg); }
+  70% { opacity: 0.2; transform: scale(0.6) rotate(70deg); }
+}
+
+/* ── entrance: everything rises in after the drawing starts ───────────── */
+.sl-auth--login .sl-rise {
+  opacity: 0;
+  animation: sl-rise 0.75s cubic-bezier(.2, .75, .25, 1) forwards;
+  animation-delay: calc(var(--r, 0) * 80ms + 250ms);
+}
+@keyframes sl-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ── desktop brand panel ──────────────────────────────────────────────── */
+.sl-auth--login .sl-auth__panel-content { padding: 2.5rem 3rem; }
+.sl-auth--login .sl-auth__panel-art { width: 250px; margin: 0 auto 1.25rem; }
+.sl-auth--login .sl-auth__panel-headline { font-size: 2.5rem; }
+.sl-auth--login .sl-auth__panel-desc { margin-bottom: 0; }
+.sl-auth--login .sl-auth__panel-bg { animation: sl-auth-zoom 26s ease-in-out infinite alternate; }
+@keyframes sl-auth-zoom { from { transform: scale(1.04); } to { transform: scale(1.14); } }
+
+/* ── form side ────────────────────────────────────────────────────────── */
+.sl-auth--login .sl-auth__form-header { gap: 12px; margin-bottom: 2.25rem; }
+.sl-auth--login .sl-auth__form-tools { display: flex; align-items: center; gap: 14px; }
+.sl-auth--login .sl-auth__form-title { font-size: 2.1rem; }
+.sl-auth--login .sl-auth__title-rule {
+  display: block; width: 46px; height: 2px; margin: 0.65rem 0 0.9rem;
+  background: linear-gradient(90deg, #C5912C, rgba(197, 145, 44, 0));
+  transform-origin: left; transform: scaleX(0);
+  animation: sl-rule 0.9s cubic-bezier(.2, .75, .25, 1) 0.7s forwards;
+}
+@keyframes sl-rule { to { transform: scaleX(1); } }
+.sl-auth--login .sl-auth__label { text-transform: none; letter-spacing: 0.01em; font-size: 0.86rem; }
+.sl-auth--login .sl-auth__input { height: 52px; border-radius: 12px; font-size: 1rem; }
+.sl-auth--login .sl-auth__input:focus + .sl-auth__input-icon { color: #C5912C; }
+.sl-auth--login .sl-auth__input-icon { transition: color 0.2s; }
+
+/* submit: a gold sheen passes once when the page opens, and again on hover */
+.sl-auth--login .sl-auth__submit { position: relative; overflow: hidden; height: 54px; border-radius: 14px; }
+.sl-auth--login .sl-auth__submit::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%;
+  background: linear-gradient(100deg, rgba(243, 217, 164, 0) 0%, rgba(243, 217, 164, 0.45) 50%, rgba(243, 217, 164, 0) 100%);
+  transform: skewX(-18deg);
+  animation: sl-sheen 1.2s ease 1.6s 1 both;
+  pointer-events: none;
+}
+.sl-auth--login .sl-auth__submit:hover:not(:disabled)::after { animation: sl-sheen 0.9s ease 1; }
+@keyframes sl-sheen { from { left: -60%; } to { left: 130%; } }
+
+/* ── phone hero (the brand panel is hidden below 992px) ───────────────── */
+.sl-auth__hero { display: none; }
+
+@media (max-width: 991.98px) {
+  .sl-auth.sl-auth--login { flex-direction: column; background: #F2EFE8; }
+  .sl-auth--login .sl-auth__hero {
+    display: block;
+    position: relative;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px 44px;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(197, 145, 44, 0.16), rgba(197, 145, 44, 0) 60%),
+      linear-gradient(170deg, #7A2240 0%, #4A1425 55%, #2E0C17 100%);
+    color: #F2EFE8;
+    text-align: center;
+    overflow: hidden;
+  }
+  .sl-auth--login .sl-auth__hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sl-auth--login .sl-auth__hero-back {
+    display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
+    border-radius: 999px; color: #F2EFE8; text-decoration: none; font-size: 14px; font-weight: 500;
+    background: rgba(242, 239, 232, 0.08); border: 1px solid rgba(242, 239, 232, 0.18);
+  }
+  .sl-auth--login .sl-auth__hero-back:hover { color: #fff; background: rgba(242, 239, 232, 0.16); }
+  .sl-auth--login .sl-auth__hero-art { width: 172px; margin: 6px auto 0; }
+  .sl-auth--login .sl-auth__hero-word {
+    font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; letter-spacing: 0.22em;
+    margin: 4px 0 0; color: #F2EFE8;
+  }
+  .sl-auth--login .sl-auth__hero-tag { font-family: 'Pinyon Script', cursive; font-size: 21px; color: #E2B866; margin: 2px 0 0; line-height: 1.2; }
+
+  /* the form card slides up over the hero */
+  .sl-auth--login .sl-auth__panel--right {
+    position: relative;
+    z-index: 2;
+    margin-top: -26px;
+    border-radius: 26px 26px 0 0;
+    background: #F2EFE8;
+    box-shadow: 0 -10px 30px rgba(46, 12, 23, 0.18);
+    align-items: flex-start;
+    padding: 0.5rem 0 1.5rem;
+    animation: sl-card-up 0.8s cubic-bezier(.2, .75, .25, 1) 0.15s both;
+  }
+  .sl-auth--login .sl-auth__form-wrap { padding: 1.75rem 1.25rem calc(env(safe-area-inset-bottom, 0px) + 1.5rem); }
+  .sl-auth--login .sl-auth__form-header { display: none; }
+  .sl-auth--login .sl-auth__form-title { font-size: 1.75rem; }
+}
+@keyframes sl-card-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 360px) {
+  .sl-auth--login .sl-auth__hero-art { width: 136px; }
+  .sl-auth--login .sl-auth__row-between { flex-wrap: wrap; gap: 8px; }
+}
+
+/* ── Arabic: icons and paddings mirror ────────────────────────────────── */
+[dir='rtl'] .sl-auth--login .sl-auth__input { padding: 0 16px 0 44px; }
+[dir='rtl'] .sl-auth--login .sl-auth__input-icon,
+[dir='rtl'] .sl-auth--login .sl-auth__toggle-pw { right: auto; left: 14px; }
+[dir='rtl'] .sl-auth--login .sl-auth__title-rule { transform-origin: right; background: linear-gradient(270deg, #C5912C, rgba(197, 145, 44, 0)); }
+[dir='rtl'] .sl-auth--login .sl-auth__back-link i,
+[dir='rtl'] .sl-auth--login .sl-auth__hero-back i,
+[dir='rtl'] .sl-auth--login .sl-auth__submit i { transform: scaleX(-1); }
+[dir='rtl'] .sl-auth--login .sl-auth__form-title,
+[dir='rtl'] .sl-auth--login .sl-auth__panel-headline { font-family: 'Cairo', 'Playfair Display', serif; }
+
+/* ── reduced motion: show everything at once ──────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .sl-cake__ln, .sl-cake__halo, .sl-cake__pearls circle, .sl-auth--login .sl-rise,
+  .sl-auth--login .sl-auth__title-rule, .sl-auth--login .sl-auth__panel--right {
+    animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; transform: none !important;
+  }
+  .sl-cake__body, .sl-cake__sparkles path, .sl-auth--login .sl-auth__panel-bg, .sl-auth--login .sl-auth__submit::after { animation: none !important; }
+}
+[dir='rtl'] .sl-auth--login .sl-auth__hero-tag,
+[dir='rtl'] .sl-auth--login .sl-auth__panel-tagline { font-family: 'Cairo', sans-serif; font-size: 17px; font-weight: 600; letter-spacing: 0; }
+[dir='rtl'] .sl-auth--login .sl-auth__panel-headline--gold { font-style: normal; }

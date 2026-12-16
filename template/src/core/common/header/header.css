@@ -1,7 +1,7 @@
 /* Public top bar: blush glass (the home illustration's paper) with crimson →
    burgundy jewel buttons that catch a little light. */
 .sl-hdr .sl-hdr-btn,
-.sl-hdr .sl-hdr-actions > div:first-child > button {
+.sl-hdr .sl-lang {
   background: linear-gradient(145deg, #A6192E 0%, #651C32 100%) !important;
   color: #FBEFF1 !important;
   border: 1px solid rgba(255, 255, 255, 0.35) !important;
@@ -9,7 +9,7 @@
   transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
 }
 .sl-hdr .sl-hdr-btn:hover,
-.sl-hdr .sl-hdr-actions > div:first-child > button:hover {
+.sl-hdr .sl-lang:hover {
   background: linear-gradient(145deg, #8A1530 0%, #4E1420 100%) !important;
   color: #fff !important;
   transform: translateY(-1px);
