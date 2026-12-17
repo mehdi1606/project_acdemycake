@@ -16,7 +16,7 @@ import { Spin, Modal, App } from "antd";
 import PaymentBadges from "../../common/PaymentBadges";
 import { usePromo } from "../../../components/promo/usePromo";
 import PromoClock from "../../../components/promo/PromoClock";
-import { promoLastDay, promoLook, promoTag } from "../../../config/promo";
+import { promoDate, promoLastDay, promoLook, promoTag } from "../../../config/promo";
 import "../../../components/promo/promo.css";
 
 // ── Plan shape ────────────────────────────────────────────────────────────────
@@ -468,8 +468,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ plan, user, subscribing, on
             )}
           </div>
 
-          {/* Coupon input — Annual only */}
-          {(isAnnual || plan.id === 'monthly') && (
+          {/* Coupon input — hidden on the Annual plan while an offer runs (its price is already applied) */}
+          {((isAnnual && plan.was == null) || plan.id === 'monthly') && (
             <div style={{ marginBottom: 22 }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: '#9B7B50', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 10 }}>
                 <i className="isax isax-discount-shape me-1" />
@@ -875,7 +875,8 @@ const PricePlanning: React.FC = () => {
                 {promoPhase === 'upcoming'
                   ? t('promo.pricingSoon', '{{price}} DH instead of {{was}} DH from midnight, for 24 hours', { price: promo.price, was: promo.was })
                   : promo.theme === 'newyear'
-                    ? t('promo.ny.pricingNote', 'Offer price applied: {{price}} DH instead of {{was}} DH, until {{date}}. No code needed.', { price: promo.price, was: promo.was, date: promoLastDay(promo, i18n.language?.startsWith('ar')) })
+                    ? <>{t('promo.ny.pricingNote', 'Offer price applied: {{price}} DH instead of {{was}} DH, until {{date}}. No code needed.', { price: promo.price, was: promo.was, date: promoLastDay(promo, i18n.language?.startsWith('ar')) })}
+                      {promo.nextPrice && promo.nextPriceAt && <> {t('promo.ny.next', 'From {{date}}: {{price}} DH', { date: promoDate(promo.nextPriceAt, !!i18n.language?.startsWith('ar'), true), price: promo.nextPrice })}.</>}</>
                     : t('promo.pricingNote', 'Offer price applied: {{price}} DH instead of {{was}} DH', { price: promo.price, was: promo.was })}
               </span>
               <span className="sl-promobar__clock" role="timer">⏱ <PromoClock left={promoLeft} /></span>

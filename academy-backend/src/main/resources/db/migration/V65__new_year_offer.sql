@@ -9,3 +9,7 @@ INSERT INTO app_settings (setting_key, setting_value, updated_at) VALUES
   ('subscription.yearly_price_next',    '2299',                      now()),
   ('subscription.yearly_price_next_at', '2027-01-01T00:00:00+01:00', now())
 ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = now();
+
+-- The offer price applies by itself, so the SARALOWE30 code is switched off (it would give
+-- 30% off the new 2299 price after 31 December).
+UPDATE coupons SET is_active = false WHERE code = 'SARALOWE30';
