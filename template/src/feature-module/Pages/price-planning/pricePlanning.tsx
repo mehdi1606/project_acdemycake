@@ -153,7 +153,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isSubscribed, currentPlanId, 
               textDecorationColor: '#E5484D',
               textDecorationThickness: '2.5px',
             }}>
-              {(plan.was ?? 3900).toLocaleString()} MAD
+              {plan.was ?? 3900} MAD
             </span>
           </div>
         )}
@@ -164,7 +164,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isSubscribed, currentPlanId, 
             fontSize: '3.2rem', fontWeight: 900, lineHeight: 1,
             color: isAnnual ? '#DEBB6B' : '#651C32',
           }}>
-            {plan.price.toLocaleString()}
+            {plan.price}
           </span>
           <span style={{ fontSize: 13, color: isAnnual ? 'rgba(255,255,255,0.4)' : '#9A8080', alignSelf: 'flex-end', paddingBottom: 6 }}>
             {plan.periodLabel}
@@ -186,7 +186,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isSubscribed, currentPlanId, 
             <span style={{ fontSize: 12, color: '#9A8080' }}>{t('pricing.billedMonthly', 'Billed monthly')}</span>
           )}
         </div>
-        {isAnnual && (
+        {isAnnual && plan.couponEligible && (
           <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
             <i className="isax isax-discount-shape" style={{ fontSize: 13, color: '#C5912C' }} />
             <span style={{ fontSize: 12, color: '#C5912C', fontWeight: 600 }}>{t('pricing.couponEligible', 'Coupon code eligible')}</span>
@@ -429,7 +429,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ plan, user, subscribing, on
                 {couponValidation?.valid && couponValidation.finalPrice != null ? (
                   <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                     <span style={{ fontSize: 24, fontWeight: 700, color: '#9B7B50', textDecoration: 'line-through', lineHeight: 1 }}>
-                      {plan.price.toLocaleString()}
+                      {plan.price}
                     </span>
                     <span style={{ fontSize: 36, fontWeight: 800, color: '#1A7F4B', fontFamily: '"Playfair Display", serif', lineHeight: 1 }}>
                       {couponValidation.finalPrice.toLocaleString()}
@@ -437,7 +437,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ plan, user, subscribing, on
                   </span>
                 ) : (
                   <span style={{ fontSize: 36, fontWeight: 800, color: '#4E1420', fontFamily: '"Playfair Display", serif', lineHeight: 1 }}>
-                    {plan.price.toLocaleString()}
+                    {plan.price}
                   </span>
                 )}
               </div>
@@ -658,7 +658,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ plan, user, subscribing, on
               {subscribing ? (
                 <><Spin size="small" style={{ marginInlineEnd: 4 }} /> {t('pricing.processing', 'Processing…')}</>
               ) : (
-                <><i className="isax isax-lock-1" style={{ fontSize: 16 }} /> {t('pricing.modal.confirmPay', 'Confirm & Pay')} MAD {displayPrice.toLocaleString()}</>
+                <><i className="isax isax-lock-1" style={{ fontSize: 16 }} /> {t('pricing.modal.confirmPay', 'Confirm & Pay')} MAD {displayPrice}</>
               )}
             </button>
           </div>
