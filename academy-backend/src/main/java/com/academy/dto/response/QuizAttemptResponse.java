@@ -31,7 +31,7 @@ public class QuizAttemptResponse {
         return QuizAttemptResponse.builder()
                 .id(attempt.getId())
                 .quizId(attempt.getQuiz() != null ? attempt.getQuiz().getId() : null)
-                .quizTitle(attempt.getQuiz() != null ? attempt.getQuiz().getTitle() : null)
+                .quizTitle(attempt.getQuiz() != null ? com.academy.service.TranslationSupport.localize(attempt.getQuiz().getTitle()) : null)
                 .score(attempt.getScore())
                 .totalPoints(attempt.getTotalPoints())
                 .percentage(attempt.getPercentage())

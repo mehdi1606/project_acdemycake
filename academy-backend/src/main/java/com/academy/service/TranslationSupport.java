@@ -31,6 +31,20 @@ public class TranslationSupport {
         return (t == null || t.isBlank() || t.equals(text)) ? null : t;
     }
 
+    /**
+     * For fields stored as a base text plus a typed Arabic copy (lives): the text to show
+     * in the base slot (non-Arabic visitors) and in the Arabic slot.
+     */
+    public static String base(String base) {
+        return "ar".equals(lang()) ? base : localize(base);
+    }
+
+    public static String arabic(String base, String typedAr) {
+        if (!"ar".equals(lang())) return typedAr;
+        if (typedAr != null && !typedAr.isBlank()) return typedAr;
+        return base == null ? null : localize(base);
+    }
+
     /** Current request language: en / fr / ar. */
     public static String lang() {
         return TranslationService.currentLang();

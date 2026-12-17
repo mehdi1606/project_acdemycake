@@ -1,5 +1,7 @@
 package com.academy.service.impl;
 
+import com.academy.service.TranslationSupport;
+
 import com.academy.dto.LiveDtos.*;
 import com.academy.entity.LiveRegistration;
 import com.academy.entity.LiveSession;
@@ -771,7 +773,10 @@ public class LiveSessionService {
         User h = s.getHost();
         boolean host = isHost(s, me);
         Instant opens = s.getStartAt().minus(host ? HOST_EARLY : VIEWER_EARLY);
-        return new LiveCard(s.getId(), s.getTitle(), s.getTitleAr(), s.getDescription(), s.getDescriptionAr(), s.getCoverUrl(),
+        return new LiveCard(s.getId(),
+                TranslationSupport.base(s.getTitle()), TranslationSupport.arabic(s.getTitle(), s.getTitleAr()),
+                TranslationSupport.base(s.getDescription()), TranslationSupport.arabic(s.getDescription(), s.getDescriptionAr()),
+                s.getCoverUrl(),
                 h.getId(), displayName(h), h.getAvatarUrl(),
                 s.getStartAt(), s.getEndAt(), effectiveStatus(s), s.getAudience(),
                 s.getCapacity(), registered, Math.max(0, s.getCapacity() - registered),

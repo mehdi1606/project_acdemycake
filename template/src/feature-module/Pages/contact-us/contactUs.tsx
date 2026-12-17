@@ -71,7 +71,7 @@ const content = {
       title:  'Our Promise to You',
       items: [
         { icon: '⏱', heading: 'Fast Response',    body: 'We reply to every message within 48 hours, guaranteed.' },
-        { icon: '🌍', heading: 'Arabic & English', body: 'Our team is fully bilingual — write to us in either language.' },
+        { icon: '🌍', heading: 'Arabic, French & English', body: 'Our team speaks all three — write to us in the language you prefer.' },
         { icon: '🎂', heading: 'Expert Advice',    body: 'Questions about courses or pastry techniques get answered by Chef Sara herself.' },
       ],
     },
@@ -128,7 +128,7 @@ const content = {
       title:  'Notre engagement',
       items: [
         { icon: '⏱', heading: 'Réponse rapide',      body: 'Nous répondons à chaque message sous 48 heures, c’est promis.' },
-        { icon: '🌍', heading: 'Arabe & anglais',     body: 'Notre équipe est parfaitement bilingue : écrivez-nous dans la langue de votre choix.' },
+        { icon: '🌍', heading: 'Arabe, français & anglais', body: 'Notre équipe parle les trois langues : écrivez-nous dans celle que vous préférez.' },
         { icon: '🎂', heading: 'Conseils d’experte',  body: 'Les questions sur les cours ou les techniques de pâtisserie reçoivent une réponse de Chef Sara elle-même.' },
       ],
     },
@@ -185,7 +185,7 @@ const content = {
       title:  'وعدنا لكم',
       items: [
         { icon: '⏱', heading: 'استجابة سريعة',        body: 'نرد على كل رسالة خلال 48 ساعة، مضمون.' },
-        { icon: '🌍', heading: 'عربي وإنجليزي',        body: 'فريقنا ثنائي اللغة بالكامل — راسلونا بأي لغة تشاؤون.' },
+        { icon: '🌍', heading: 'عربي، فرنسي وإنجليزي', body: 'فريقنا يتحدث اللغات الثلاث — راسلونا باللغة التي تفضّلونها.' },
         { icon: '🎂', heading: 'نصائح متخصصة',         body: 'تُجاب أسئلة الدورات وتقنيات المعجنات من الشيف سارة شخصياً.' },
       ],
     },

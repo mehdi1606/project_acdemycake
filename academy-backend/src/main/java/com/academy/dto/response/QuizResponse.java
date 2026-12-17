@@ -1,5 +1,7 @@
 package com.academy.dto.response;
 
+import com.academy.service.TranslationSupport;
+
 import com.academy.entity.Quiz;
 import com.academy.entity.QuizOption;
 import com.academy.entity.QuizQuestion;
@@ -119,7 +121,7 @@ public class QuizResponse {
                     .map(q -> QuestionResponse.builder()
                             .id(q.getId())
                             .type(q.getType().name())
-                            .text(q.getText())
+                            .text(TranslationSupport.localize(q.getText()))
                             .points(q.getPoints())
                             .orderIndex(q.getOrderIndex())
                             // explanation deliberately omitted – shown after answering via checkAnswer
@@ -127,7 +129,7 @@ public class QuizResponse {
                                     ? q.getOptions().stream()
                                             .map(o -> OptionResponse.builder()
                                                     .id(o.getId())
-                                                    .text(o.getText())
+                                                    .text(TranslationSupport.localize(o.getText()))
                                                     // isCorrect is null – hidden from student
                                                     .orderIndex(o.getOrderIndex())
                                                     .build())
@@ -140,10 +142,10 @@ public class QuizResponse {
         return QuizResponse.builder()
                 .id(quiz.getId())
                 .courseId(quiz.getCourse().getId())
-                .courseName(quiz.getCourse().getTitle())
+                .courseName(TranslationSupport.localize(quiz.getCourse().getTitle()))
                 .lessonId(quiz.getLessonId())
-                .title(quiz.getTitle())
-                .description(quiz.getDescription())
+                .title(TranslationSupport.localize(quiz.getTitle()))
+                .description(TranslationSupport.localize(quiz.getDescription()))
                 .passingScore(quiz.getPassingScore())
                 .duration(quiz.getDuration())
                 .shuffleQuestions(quiz.getShuffleQuestions())

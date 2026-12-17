@@ -822,6 +822,9 @@ public class BoutiqueService {
         m.put("active", rs.getBoolean("active"));
         m.put("createdAt", iso(rs.getTimestamp("created_at")));
         if (withBrand) {
+            // Shop pages: name and description in the visitor's language.
+            m.put("name", TranslationSupport.localize(rs.getString("name")));
+            m.put("description", TranslationSupport.localize(rs.getString("description")));
             m.put("brandName", rs.getString("brand_name"));
             m.put("brandSlug", rs.getString("brand_slug"));
             m.put("brandLogo", rs.getString("brand_logo"));

@@ -459,7 +459,7 @@ public class QuizServiceImpl implements QuizService {
         result.put("correctOptionIds", isCorrect
                 ? correctOptionIds.stream().map(UUID::toString).collect(Collectors.toList())
                 : List.of());
-        result.put("explanation", isCorrect ? question.getExplanation() : null);
+        result.put("explanation", isCorrect ? com.academy.service.TranslationSupport.localize(question.getExplanation()) : null);
         return result;
     }
 
