@@ -709,7 +709,8 @@ const PricePlanning: React.FC = () => {
       savings: t('pricing.limitedOffer', 'Limited offer'),
       badge: t('pricing.bestValue', 'Best Value'),
       recommended: true,
-      couponEligible: true,
+      // No code during an offer: its price is already applied.
+      couponEligible: !(regularPrice != null && annualPrice != null && annualPrice < regularPrice),
       features: [
         t('pricing.feature.allCourses', 'Access to all courses'),
         t('pricing.feature.studentDashboard', 'Student dashboard'),

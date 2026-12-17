@@ -142,8 +142,8 @@ const PromoTakeover: React.FC = () => {
         </p>
 
         <div className="sl-tk__price">
-          <span className="sl-tk__now">{promo.price.toLocaleString()}<small>DH</small></span>
-          <span className="sl-tk__was">{promo.was.toLocaleString()} DH</span>
+          <span className="sl-tk__now">{promo.price}<small>DH</small></span>
+          <span className="sl-tk__was">{promo.was} DH</span>
           {soon && <span className="sl-tk__from">{t('promo.fromMidnight', 'from 00:00')}</span>}
           <span className="sl-tk__seal">−{off}%</span>
         </div>
