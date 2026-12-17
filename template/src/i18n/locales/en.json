@@ -4476,7 +4476,36 @@
     "startsIn": "Starts in",
     "barSoon": "Starts at midnight:",
     "barSoonCta": "See it",
-    "pricingSoon": "{{price}} DH instead of {{was}} DH from midnight, for 24 hours"
+    "pricingSoon": "{{price}} DH instead of {{was}} DH from midnight, for 24 hours",
+    "days": "days",
+    "ny": {
+      "tag": "New Year offer",
+      "tape": "NEW YEAR OFFER",
+      "eyebrow": "New Year offer · until {{date}}",
+      "big1": "The launch",
+      "big2": "is ending",
+      "lead": "Join the Academy at the best price, before the 2027 increase: one full year of Premium, every course and every certificate.",
+      "next": "From {{date}}: {{price}} DH",
+      "save": "You save {{amount}} DH",
+      "pricingNote": "Offer price applied: {{price}} DH instead of {{was}} DH, until {{date}}. No code needed."
+    },
+    "member": {
+      "bar": "Premium for 1 year: {{price}} DH instead of {{was}} DH, until {{date}}",
+      "cta": "Get Premium",
+      "hideToday": "Hide for today",
+      "lead": "Join the Academy at the best price, before the 2027 increase.",
+      "kicker": "Exceptional discount",
+      "perYear": "DH / year",
+      "full": "Full access to the platform",
+      "until": "Until {{date}} only",
+      "now": "Now",
+      "from": "From {{date}}",
+      "save": "You save {{amount}} DH",
+      "popupCta": "Get Premium for {{price}} DH",
+      "noCode": "No code needed: the offer price is applied automatically.",
+      "later": "Maybe later",
+      "dh": "DH"
+    }
   },
   "whatsNew": {
     "menu": "What's new",

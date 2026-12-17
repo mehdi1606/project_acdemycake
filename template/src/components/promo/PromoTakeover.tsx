@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { all_routes } from '../../feature-module/router/all_routes';
-import { promoDiscountPercent, Promo, PromoTheme } from '../../config/promo';
+import { promoDate, promoDiscountPercent, promoLastDay, promoLook, Promo, PromoTheme } from '../../config/promo';
 import { usePromo, Countdown } from './usePromo';
 import './promo.css';
 import './takeover.css';
@@ -70,10 +70,10 @@ export const StringLights: React.FC = () => {
 /* ── Black Friday tape ───────────────────────────────────────────────────── */
 export const PromoTape: React.FC<{ theme: PromoTheme; off: number; tilt?: number }> = ({ theme, off, tilt = -2 }) => {
   const { t } = useTranslation();
-  const word = theme === 'christmas' ? t('promo.xmas.tape', 'MERRY CHRISTMAS') : 'BLACK FRIDAY';
+  const word = theme === 'newyear' ? t('promo.ny.tape', 'NEW YEAR OFFER') : theme === 'christmas' ? t('promo.xmas.tape', 'MERRY CHRISTMAS') : 'BLACK FRIDAY';
   const items = Array.from({ length: 10 });
   return (
-    <div className={`sl-tape sl-tape--${theme}`} style={{ transform: `rotate(${tilt}deg)` }} aria-hidden="true">
+    <div className={`sl-tape sl-tape--${promoLook(theme)}`} style={{ transform: `rotate(${tilt}deg)` }} aria-hidden="true">
       <div className="sl-tape__track">
         {[0, 1].map((k) => (
           <div className="sl-tape__group" key={k}>
@@ -91,7 +91,8 @@ const Timer: React.FC<{ left: Countdown }> = ({ left }) => {
   const { t } = useTranslation();
   return (
     <div className="sl-tk__timer" role="timer" aria-label={t('promo.endsIn', 'Offer ends in')}>
-      {[{ v: left.h, l: t('promo.hours', 'hours') }, { v: left.m, l: t('promo.minutes', 'min') }, { v: left.s, l: t('promo.seconds', 'sec') }].map((b, i) => (
+      {[...(left.d > 0 ? [{ v: String(left.d), l: t('promo.days', 'days') }] : []),
+        { v: left.h, l: t('promo.hours', 'hours') }, { v: left.m, l: t('promo.minutes', 'min') }, { v: left.s, l: t('promo.seconds', 'sec') }].map((b, i) => (
         <React.Fragment key={b.l}>
           {i > 0 && <span className="sl-tk__colon" aria-hidden="true">:</span>}
           <span className="sl-tk__unit"><b>{b.v}</b><small>{b.l}</small></span>
@@ -103,15 +104,17 @@ const Timer: React.FC<{ left: Countdown }> = ({ left }) => {
 
 /** Full-screen themed home hero shown while an offer runs (replaces the normal hero). */
 const PromoTakeover: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { promo, phase, left } = usePromo();
   if (!promo) return null;
-  const xmas = promo.theme === 'christmas';
+  const ar = (i18n.language || '').startsWith('ar');
+  const ny = promo.theme === 'newyear';
+  const xmas = promoLook(promo.theme) === 'christmas';
   const off = promoDiscountPercent(promo);
   const soon = phase === 'upcoming';
 
   return (
-    <section className={`sl-tk sl-tk--${promo.theme}`} aria-labelledby="sl-tk-title">
+    <section className={`sl-tk sl-tk--${promoLook(promo.theme)}${ny ? ' sl-tk--newyear' : ''}`} aria-labelledby="sl-tk-title">
       {xmas ? (<><StringLights />
         <div className="sl-tk__ornaments" aria-hidden="true">
           <span className="sl-orn sl-orn--1" /><span className="sl-orn sl-orn--2" /><span className="sl-orn sl-orn--3" /><span className="sl-orn sl-orn--4" />
@@ -123,13 +126,17 @@ const PromoTakeover: React.FC = () => {
         <span className="sl-tk__eyebrow">
           {soon
             ? t('promo.soonEyebrow', 'Starts at midnight · 24 hours only')
+            : ny ? t('promo.ny.eyebrow', 'New Year offer · until {{date}}', { date: promoLastDay(promo, ar) })
             : xmas ? t('promo.xmas.eyebrow', 'Christmas gift · 24 hours only') : t('promo.bf.eyebrow', 'Black Friday · 24 hours only')}
         </span>
         <h1 id="sl-tk-title" className="sl-tk__title">
-          {xmas ? <>{t('promo.xmas.big1', 'Merry')} <em>{t('promo.xmas.big2', 'Christmas')}</em></> : <>BLACK<br />FRIDAY</>}
+          {ny ? <>{t('promo.ny.big1', 'The launch')} <em>{t('promo.ny.big2', 'is ending')}</em></>
+            : xmas ? <>{t('promo.xmas.big1', 'Merry')} <em>{t('promo.xmas.big2', 'Christmas')}</em></> : <>BLACK<br />FRIDAY</>}
         </h1>
         <p className="sl-tk__lead">
-          {xmas
+          {ny
+            ? t('promo.ny.lead', 'Join the Academy at the best price, before the 2027 increase: one full year of Premium, every course and every certificate.')
+            : xmas
             ? t('promo.xmas.lead', 'Our gift to you: one full year of Premium, every course and every certificate.')
             : t('promo.bf.lead', 'The biggest offer of the year: one full year of Premium, every course and every certificate.')}
         </p>
@@ -140,6 +147,12 @@ const PromoTakeover: React.FC = () => {
           {soon && <span className="sl-tk__from">{t('promo.fromMidnight', 'from 00:00')}</span>}
           <span className="sl-tk__seal">−{off}%</span>
         </div>
+        {ny && promo.nextPrice && promo.nextPriceAt && (
+          <p className="sl-tk__next">
+            {t('promo.ny.next', 'From {{date}}: {{price}} DH', { date: promoDate(promo.nextPriceAt, ar, true), price: promo.nextPrice })}
+            {' · '}<b>{t('promo.ny.save', 'You save {{amount}} DH', { amount: promo.nextPrice - promo.price })}</b>
+          </p>
+        )}
 
         <Link to={offerLink(promo)} className="sl-tk__cta">
           <span className="sl-tk__cta-main">

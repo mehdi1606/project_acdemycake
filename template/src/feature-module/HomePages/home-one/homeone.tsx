@@ -25,7 +25,7 @@ import BannerSection from './section/banner'
 import PromoTakeover, { PromoTape, SnowLayer } from '../../../components/promo/PromoTakeover'
 import { useActivePromo } from '../../../components/promo/usePromo'
 import { ChallengeHomeSection } from '../../../components/challenge/ChallengeBanners'
-import { promoDiscountPercent } from '../../../config/promo'
+import { promoDiscountPercent, promoLook } from '../../../config/promo'
 import Benefits from './section/benefits'
 import StorySection from './section/story'
 import WhyChooseUs from './section/why-choose-us'
@@ -102,7 +102,7 @@ const HomeOne: React.FC = () => {
     // Limited-time offer (Black Friday / Christmas) themes the whole home page while it runs.
     const active = useActivePromo()
     const promo = active?.promo ?? null
-    const promoTheme = promo?.theme
+    const promoTheme = promo ? promoLook(promo.theme) : undefined
     // Theme the (shared) header while the offer runs on the home page.
     useEffect(() => {
         if (!promoTheme) return
@@ -112,11 +112,11 @@ const HomeOne: React.FC = () => {
     }, [promoTheme])
 
     return (
-        <div className={promo ? `sl-home-promo sl-home-promo--${promo.theme}` : undefined}>
+        <div className={promo ? `sl-home-promo sl-home-promo--${promoLook(promo.theme)}` : undefined}>
             {/* 1 — Cinematic hero, replaced by the themed offer hero while an offer runs */}
             {promo ? (
                 <>
-                    {promo.theme === 'christmas' && <SnowLayer fixed />}
+                    {promoLook(promo.theme) === 'christmas' && <SnowLayer fixed />}
                     <PromoTakeover />
                     <PromoTape theme={promo.theme} off={promoDiscountPercent(promo)} />
                 </>

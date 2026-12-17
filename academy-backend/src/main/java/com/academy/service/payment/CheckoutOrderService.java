@@ -66,14 +66,17 @@ public class CheckoutOrderService {
             price      = settingsService.getEffectiveYearlyPrice();
         }
 
-        // Coupons don't stack on a running offer (its price is already applied).
-        if (couponCode != null && !couponCode.isBlank()
-                && "yearly".equalsIgnoreCase(planId) && settingsService.getActiveYearlyPromo().isPresent()) {
-            throw new BadRequestException("Coupons can't be combined with the current offer: the offer price is already applied.");
+        var offer = "yearly".equalsIgnoreCase(planId) ? settingsService.getActiveYearlyPromo() : java.util.Optional.<SettingsService.YearlyPromo>empty();
+        if (couponCode != null && !couponCode.isBlank() && offer.isPresent()) {
+            // Coupons don't stack on a running offer: the code is counted on the normal price
+            // and the buyer pays whichever is lower (a code like SARALOWE30 then simply gives
+            // the offer price). The code is kept only when it is the better deal.
+            BigDecimal withCode = discounted(couponCode, user, settingsService.getYearlyPrice(), "SUBSCRIPTION");
+            if (withCode.compareTo(price) < 0) price = withCode; else couponCode = null;
+        } else {
+            // Apply coupon (monthly or yearly)
+            price = discounted(couponCode, user, price, "SUBSCRIPTION");
         }
-
-        // Apply coupon (monthly or yearly)
-        price = discounted(couponCode, user, price, "SUBSCRIPTION");
 
         String orderId = planPrefix + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 

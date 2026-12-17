@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getActivePromo, loadServerPromo, onPromoChange, Promo, PromoPhase, serverNow } from '../../config/promo';
 
-export interface Countdown { h: string; m: string; s: string; done: boolean }
+/** d = whole days left (0 when under a day); h = hours left beyond those days. */
+export interface Countdown { d: number; h: string; m: string; s: string; done: boolean }
 
 const pad = (n: number) => String(Math.max(0, n)).padStart(2, '0');
 
@@ -31,7 +32,10 @@ export function usePromo(): { promo: Promo | null; phase: PromoPhase | null; lef
   return {
     promo: active?.promo ?? null,
     phase: active?.phase ?? null,
-    left: { h: pad(Math.floor(total / 3600)), m: pad(Math.floor((total % 3600) / 60)), s: pad(total % 60), done: total <= 0 },
+    left: {
+      d: Math.floor(total / 86400), h: pad(Math.floor((total % 86400) / 3600)),
+      m: pad(Math.floor((total % 3600) / 60)), s: pad(total % 60), done: total <= 0,
+    },
   };
 }
 

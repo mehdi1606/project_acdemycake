@@ -15,6 +15,8 @@ import { useAppSelector } from "../../../core/redux/hooks";
 import { Spin, Modal, App } from "antd";
 import PaymentBadges from "../../common/PaymentBadges";
 import { usePromo } from "../../../components/promo/usePromo";
+import PromoClock from "../../../components/promo/PromoClock";
+import { promoLastDay, promoLook, promoTag } from "../../../config/promo";
 import "../../../components/promo/promo.css";
 
 // ── Plan shape ────────────────────────────────────────────────────────────────
@@ -668,7 +670,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ plan, user, subscribing, on
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 const PricePlanning: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const route = all_routes;
   const navigate = useNavigate();
   const location = useLocation();
@@ -867,14 +869,16 @@ const PricePlanning: React.FC = () => {
       <section className="sl-pricing__section">
         <div className="container">
           {promo && (
-            <div className={`sl-promobar sl-promobar--${promo.theme}`} style={{ position: 'relative', left: 'auto', bottom: 'auto', transform: 'none', width: 'min(640px, 100%)', margin: '0 auto 26px', animation: 'none' }}>
-              <span className="sl-promobar__tag">{promo.theme === 'christmas' ? t('promo.xmas.tag', 'Christmas') : t('promo.bf.tag', 'Black Friday')}</span>
+            <div className={`sl-promobar sl-promobar--${promoLook(promo.theme)}`} style={{ position: 'relative', left: 'auto', bottom: 'auto', transform: 'none', width: 'min(640px, 100%)', margin: '0 auto 26px', animation: 'none' }}>
+              <span className="sl-promobar__tag">{promoTag(t, promo.theme)}</span>
               <span className="sl-promobar__text">
                 {promoPhase === 'upcoming'
                   ? t('promo.pricingSoon', '{{price}} DH instead of {{was}} DH from midnight, for 24 hours', { price: promo.price, was: promo.was })
-                  : t('promo.pricingNote', 'Offer price applied: {{price}} DH instead of {{was}} DH', { price: promo.price, was: promo.was })}
+                  : promo.theme === 'newyear'
+                    ? t('promo.ny.pricingNote', 'Offer price applied: {{price}} DH instead of {{was}} DH, until {{date}}. No code needed.', { price: promo.price, was: promo.was, date: promoLastDay(promo, i18n.language?.startsWith('ar')) })
+                    : t('promo.pricingNote', 'Offer price applied: {{price}} DH instead of {{was}} DH', { price: promo.price, was: promo.was })}
               </span>
-              <span className="sl-promobar__clock" role="timer">⏱ {promoLeft.h}:{promoLeft.m}:{promoLeft.s}</span>
+              <span className="sl-promobar__clock" role="timer">⏱ <PromoClock left={promoLeft} /></span>
             </div>
           )}
           <div className="sl-pricing__grid" style={{ maxWidth: 480, margin: '0 auto', gridTemplateColumns: '1fr' }}>

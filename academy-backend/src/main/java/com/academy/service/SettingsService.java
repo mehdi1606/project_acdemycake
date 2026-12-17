@@ -26,6 +26,13 @@ public class SettingsService {
 
     public static final String KEY_MONTHLY_PRICE = "subscription.monthly_price";
     public static final String KEY_YEARLY_PRICE  = "subscription.yearly_price";
+    /**
+     * A scheduled change of the normal Annual price: from KEY_YEARLY_PRICE_NEXT_AT (ISO date with
+     * offset, server clock) the Annual plan costs KEY_YEARLY_PRICE_NEXT. Saving a price in the
+     * admin pricing page cancels the schedule.
+     */
+    public static final String KEY_YEARLY_PRICE_NEXT    = "subscription.yearly_price_next";
+    public static final String KEY_YEARLY_PRICE_NEXT_AT = "subscription.yearly_price_next_at";
     /** Academy WhatsApp number used to reserve a place on a LIVE masterclass. */
     public static final String KEY_MASTERCLASS_WHATSAPP = "masterclass.whatsapp_number";
 
@@ -60,7 +67,31 @@ public class SettingsService {
     }
 
     public BigDecimal getYearlyPrice() {
-        return getDecimal(KEY_YEARLY_PRICE, defaultYearlyPrice);
+        return getScheduledYearlyPrice()
+                .filter(n -> !OffsetDateTime.now().isBefore(n.from()))
+                .map(NextPrice::price)
+                .orElseGet(() -> getDecimal(KEY_YEARLY_PRICE, defaultYearlyPrice));
+    }
+
+    public record NextPrice(BigDecimal price, OffsetDateTime from) {}
+
+    /** The scheduled normal Annual price (past or future), if its settings are complete and valid. */
+    public Optional<NextPrice> getScheduledYearlyPrice() {
+        try {
+            String price = get(KEY_YEARLY_PRICE_NEXT), at = get(KEY_YEARLY_PRICE_NEXT_AT);
+            if (price == null || at == null) return Optional.empty();
+            NextPrice n = new NextPrice(new BigDecimal(price.trim()), OffsetDateTime.parse(at.trim()));
+            return n.price().signum() > 0 ? Optional.of(n) : Optional.empty();
+        } catch (Exception e) {
+            log.warn("Scheduled yearly price is invalid, ignoring it: {}", e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    /** The scheduled Annual price that has not started yet (shown as "from 1 January: ..."). */
+    public Optional<NextPrice> getUpcomingYearlyPrice() {
+        OffsetDateTime now = OffsetDateTime.now();
+        return getScheduledYearlyPrice().filter(n -> now.isBefore(n.from()));
     }
 
     /** The configured offer (past, running or upcoming), if its settings are complete and valid. */
@@ -188,7 +219,12 @@ public class SettingsService {
     @Transactional
     public void updateSubscriptionPricing(BigDecimal monthlyPrice, BigDecimal yearlyPrice) {
         if (monthlyPrice != null) upsert(KEY_MONTHLY_PRICE, monthlyPrice.toPlainString());
-        if (yearlyPrice  != null) upsert(KEY_YEARLY_PRICE,  yearlyPrice.toPlainString());
+        if (yearlyPrice  != null) {
+            upsert(KEY_YEARLY_PRICE,  yearlyPrice.toPlainString());
+            // A price saved by hand wins over a scheduled change.
+            repository.deleteById(KEY_YEARLY_PRICE_NEXT);
+            repository.deleteById(KEY_YEARLY_PRICE_NEXT_AT);
+        }
         log.info("Subscription pricing updated → monthly={} yearly={}", monthlyPrice, yearlyPrice);
     }
 

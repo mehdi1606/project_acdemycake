@@ -212,3 +212,23 @@
 body.sl-promo-theme--blackfriday .header-one { background: rgba(8, 6, 6, 0.97) !important; box-shadow: 0 1px 0 rgba(224, 197, 110, 0.25) !important; }
 body.sl-promo-theme--christmas .header-one { box-shadow: 0 1px 0 rgba(224, 197, 110, 0.25) !important; }
 .sl-tk__from { font-size: 14px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #1a0f08; background: #e0c56e; padding: 6px 12px; border-radius: 999px; }
+
+/* New Year offer: the burgundy look, with the next price and the saving under the price */
+.sl-tk__next { margin: -6px 0 16px; font-size: clamp(14px, 1.6vw, 17px); color: rgba(247, 239, 227, 0.82); }
+.sl-tk__next b { color: var(--gold-hi); }
+.sl-tk--newyear .sl-tk__title em { white-space: nowrap; }
+[dir='rtl'] .sl-tk--newyear .sl-tk__title em { font-style: normal; }
+/* Four boxes (days, hours, min, sec) must fit a phone */
+@media (max-width: 480px) {
+  .sl-tk__timer { gap: 5px; }
+  .sl-tk__unit { min-width: 60px; padding: 10px 4px 8px; border-radius: 13px; }
+  .sl-tk__unit b { font-size: 30px; }
+  .sl-tk__unit small { font-size: 10px; letter-spacing: 1px; }
+  .sl-tk__colon { font-size: 24px; padding-top: 6px; }
+}
+@media (max-width: 360px) {
+  .sl-tk__timer { gap: 3px; }
+  .sl-tk__unit { min-width: 52px; }
+  .sl-tk__unit b { font-size: 26px; }
+  .sl-tk__colon { font-size: 18px; }
+}

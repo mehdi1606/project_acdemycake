@@ -341,6 +341,9 @@ export interface SubscriptionPlan {
   promoEndsAt?: string;
   /** Server clock (ISO) — countdowns are aligned to it. */
   serverTime?: string;
+  /** Scheduled normal price not started yet (e.g. 2299 from 1 January 2027). */
+  nextPrice?: number;
+  nextPriceAt?: string;
 }
 
 export interface Subscription {

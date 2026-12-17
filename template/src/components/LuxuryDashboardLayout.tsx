@@ -9,6 +9,7 @@ import { fetchCurrentUser } from '../core/redux/authSlice';
 import { ChallengeDashboardCard } from './challenge/ChallengeBanners';
 import MessagingAnnouncement from './MessagingAnnouncement';
 import PushOptIn from './PushOptIn';
+import MemberOfferPrompt from './promo/MemberOfferPrompt';
 import DashboardTabBar from './DashboardTabBar';
 import BackButton from './BackButton';
 import { useLocation } from 'react-router-dom';
@@ -92,7 +93,7 @@ const LuxuryDashboardLayout: React.FC<LuxuryDashboardLayoutProps> = ({ children 
         />
 
         {/* Page content */}
-        <main className="luxury-main">{!isHome && <div className="sl-dashback"><BackButton /></div>}<MessagingAnnouncement /><PushOptIn variant="banner" /><ChallengeDashboardCard />{children}</main>
+        <main className="luxury-main">{!isHome && <div className="sl-dashback"><BackButton /></div>}<MemberOfferPrompt /><MessagingAnnouncement /><PushOptIn variant="banner" /><ChallengeDashboardCard />{children}</main>
       </div>
 
       {/* Phones: the app-style bottom tab bar */}

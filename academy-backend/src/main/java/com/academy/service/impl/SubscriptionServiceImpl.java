@@ -106,6 +106,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 .serverTime(now.toString());
         promo.ifPresent(p -> b.promoId(p.id()).promoTheme(p.theme()).promoPrice(p.price())
                 .promoStartsAt(p.startsAt().toString()).promoEndsAt(p.endsAt().toString()));
+        settingsService.getUpcomingYearlyPrice().ifPresent(n -> b.nextPrice(n.price()).nextPriceAt(n.from().toString()));
         return b.build();
     }
 
@@ -135,7 +136,14 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             if (!"yearly".equalsIgnoreCase(planId)) {
                 throw new BadRequestException("Coupons are only valid for the Annual plan");
             }
-            finalPrice = couponService.applyCoupon(couponCode, user, plan.price());
+            // During an offer the code is counted on the normal price; the buyer pays whichever is lower.
+            var offer = settingsService.getActiveYearlyPromo();
+            if (offer.isPresent()) {
+                BigDecimal withCode = couponService.applyCoupon(couponCode, user, settingsService.getYearlyPrice());
+                if (withCode.compareTo(offer.get().price()) < 0) finalPrice = withCode; else couponCode = null;
+            } else {
+                finalPrice = couponService.applyCoupon(couponCode, user, plan.price());
+            }
         }
 
         String orderId = plan.prefix() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();

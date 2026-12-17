@@ -32,4 +32,7 @@ public class SubscriptionPlanResponse {
     private String promoEndsAt;
     /** Server clock, so every visitor's countdown matches the price switch. */
     private String serverTime;
+    /** Scheduled normal price change not started yet (e.g. 2299 from 2027-01-01). */
+    private BigDecimal nextPrice;
+    private String nextPriceAt;
 }

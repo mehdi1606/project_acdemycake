@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { all_routes } from '../../feature-module/router/all_routes';
 import { usePromo } from './usePromo';
+import PromoClock from './PromoClock';
+import { promoLook, promoTag } from '../../config/promo';
 import './promo.css';
 
 /** Pages where the bar must not get in the way (sign-in, checkout, payment result). */
@@ -28,27 +30,29 @@ const PromoBar: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, [onHome]);
   if (!promo || hidden(pathname) || (onHome && !pastHero)) return null;
-  const xmas = promo.theme === 'christmas';
+  const look = promoLook(promo.theme);
+  const xmas = look === 'christmas';
+  const clock = <PromoClock left={left} />;
   const to = `${all_routes.pricingPlan}?offer=${encodeURIComponent(promo.id)}`;
 
   if (small) {
     return (
-      <Link to={to} className={`sl-promobar-pill sl-promobar-pill--${promo.theme}`}>
-        <span aria-hidden="true">{xmas ? '🎄' : '⚡'}</span> {promo.price} DH · {left.h}:{left.m}:{left.s}
+      <Link to={to} className={`sl-promobar-pill sl-promobar-pill--${look}`}>
+        <span aria-hidden="true">{promo.theme === 'newyear' ? '✨' : xmas ? '🎄' : '⚡'}</span> {promo.price} DH · {clock}
       </Link>
     );
   }
 
   return (
-    <div className={`sl-promobar sl-promobar--${promo.theme}`} role="region" aria-label={t('promo.barAria', 'Limited-time offer')}>
-      <span className="sl-promobar__tag">{xmas ? t('promo.xmas.tag', 'Christmas') : t('promo.bf.tag', 'Black Friday')}</span>
+    <div className={`sl-promobar sl-promobar--${look}`} role="region" aria-label={t('promo.barAria', 'Limited-time offer')}>
+      <span className="sl-promobar__tag">{promoTag(t, promo.theme)}</span>
       <span className="sl-promobar__text">
         {phase === 'upcoming'
           ? <>{t('promo.barSoon', 'Starts at midnight:')} <b>{promo.price} DH</b> <s>{promo.was} DH</s></>
           : <>{t('promo.barText', 'Premium for 1 year:')} <b>{promo.price} DH</b> <s>{promo.was} DH</s></>}
       </span>
       <span className="sl-promobar__clock" role="timer">
-        <span aria-hidden="true">⏱</span> {left.h}:{left.m}:{left.s}
+        <span aria-hidden="true">⏱</span> {clock}
       </span>
       <Link to={to} className="sl-promobar__cta">{phase === 'upcoming' ? t('promo.barSoonCta', 'See it') : t('promo.barCta', 'I want it')}</Link>
       <button type="button" className="sl-promobar__close" onClick={() => setSmall(true)} aria-label={t('promo.minimise', 'Make smaller')}>

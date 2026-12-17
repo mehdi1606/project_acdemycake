@@ -14,7 +14,10 @@
  */
 import subscriptionService from '../services/api/subscription.service';
 
-export type PromoTheme = 'blackfriday' | 'christmas';
+export type PromoTheme = 'blackfriday' | 'christmas' | 'newyear';
+/** The visual look a theme uses (the New Year offer wears the burgundy Christmas look). */
+export type PromoLook = 'blackfriday' | 'christmas';
+export const promoLook = (theme: PromoTheme): PromoLook => (theme === 'blackfriday' ? 'blackfriday' : 'christmas');
 export type PromoPhase = 'upcoming' | 'live';
 
 export interface Promo {
@@ -26,6 +29,9 @@ export interface Promo {
   price: number;
   was: number;
   plan: 'yearly';
+  /** The normal price after the offer, when it goes up (e.g. 2299 from 1 January). */
+  nextPrice?: number;
+  nextPriceAt?: string;
   /** true = preview from ?promo=… (display only) */
   preview?: boolean;
 }
@@ -51,12 +57,14 @@ export function loadServerPromo(): Promise<void> {
     serverPromo = y && y.promoId && y.promoStartsAt && y.promoEndsAt && y.promoPrice
       ? {
           id: y.promoId,
-          theme: y.promoTheme === 'christmas' ? 'christmas' : 'blackfriday',
+          theme: y.promoTheme === 'christmas' || y.promoTheme === 'newyear' ? y.promoTheme : 'blackfriday',
           startsAt: y.promoStartsAt,
           endsAt: y.promoEndsAt,
           price: Number(y.promoPrice),
           was: Number(y.regularPrice ?? y.price),
           plan: 'yearly',
+          nextPrice: y.nextPrice ? Number(y.nextPrice) : undefined,
+          nextPriceAt: y.nextPriceAt,
         }
       : null;
   }).catch(() => { /* offline / API down → no offer shown */ })
@@ -76,13 +84,13 @@ export const serverNow = () => Date.now() + clockOffset;
 
 const PREVIEW_KEY = 'sl_promo_preview';
 
-/** `?promo=blackfriday|christmas` → visual preview of that theme, live for 24 h (this tab only). */
+/** `?promo=blackfriday|christmas|newyear` → visual preview of that theme, live for 24 h (this tab only). */
 function previewPromo(): Promo | null {
   try {
     const q = new URLSearchParams(window.location.search).get('promo');
     if (q === 'off') { sessionStorage.removeItem(PREVIEW_KEY); return null; }
     let raw = sessionStorage.getItem(PREVIEW_KEY);
-    if ((q === 'blackfriday' || q === 'christmas') && (!raw || JSON.parse(raw).theme !== q)) {
+    if ((q === 'blackfriday' || q === 'christmas' || q === 'newyear') && (!raw || JSON.parse(raw).theme !== q)) {
       raw = JSON.stringify({ theme: q, startedAt: Date.now() });
       sessionStorage.setItem(PREVIEW_KEY, raw);
     }
@@ -91,7 +99,7 @@ function previewPromo(): Promo | null {
     const base = serverPromo ?? { id: 'preview', price: 899, was: 1899 };
     return {
       id: `preview-${theme}`, theme, plan: 'yearly', preview: true,
-      price: base.price, was: base.was,
+      price: base.price, was: base.was, nextPrice: serverPromo?.nextPrice, nextPriceAt: serverPromo?.nextPriceAt,
       startsAt: new Date(startedAt).toISOString(),
       endsAt: new Date(startedAt + 24 * 3600 * 1000).toISOString(),
     };
@@ -114,3 +122,19 @@ export function getActivePromo(now: number = serverNow()): { promo: Promo; phase
 }
 
 export const promoDiscountPercent = (p: Promo) => Math.round((1 - p.price / p.was) * 100);
+
+type T = (key: string, def: string, opts?: Record<string, unknown>) => string;
+
+/** Short name of the offer (bar tag, pricing strip). */
+export const promoTag = (t: T, theme: PromoTheme) =>
+  theme === 'newyear' ? t('promo.ny.tag', 'New Year offer') : theme === 'christmas' ? t('promo.xmas.tag', 'Christmas') : t('promo.bf.tag', 'Black Friday');
+
+/**
+ * A date in Morocco time (UTC+1, as the offer dates are written), e.g. "31 December" / "31 دجنبر".
+ * Browsers disagree on Africa/Casablanca, so the hour is added by hand and read in UTC.
+ */
+export const promoDate = (iso: string, ar: boolean, year = false) =>
+  new Date(Date.parse(iso) + 3600 * 1000).toLocaleDateString(ar ? 'ar-MA' : 'en-GB', { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+
+/** Last day of the offer (it ends at midnight, so the day before its end). */
+export const promoLastDay = (p: Promo, ar: boolean) => promoDate(new Date(Date.parse(p.endsAt) - 1000).toISOString(), ar);
