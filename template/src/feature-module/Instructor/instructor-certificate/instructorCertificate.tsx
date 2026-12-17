@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { all_routes } from '../../router/all_routes';
 import { Certificate } from '../../../services/api/types';
+import { uiLocale } from '../../../utils/uiLocale';
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -58,7 +59,7 @@ const InstructorCertificate = () => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleDateString(i18n.language?.startsWith('ar') ? 'ar-MA' : 'en-US', {
+    return new Date(dateStr).toLocaleDateString(uiLocale(), {
       day: '2-digit', month: 'short', year: 'numeric',
     });
   };

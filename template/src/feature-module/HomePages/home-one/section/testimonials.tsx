@@ -6,6 +6,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import Slider from 'react-slick'
+import { uiLang } from '../../../../utils/uiLocale'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 
@@ -60,6 +61,26 @@ const Testimonials = () => {
                 { name: 'Asmaa El-Alaoui',       role: 'Home Pastry Business Owner · Morocco', text: 'What I loved most is the blend of the artistic and the scientific side. I no longer just follow recipes — I now understand why they work and how to improve them.' },
             ],
         },
+        fr: {
+            ornament: 'Témoignages',
+            title: 'Ce que disent nos élèves',
+            subtitle: 'Les histoires vraies de cake designers et d’artistes pâtissières qui ont affiné leur savoir-faire avec SARALÖWE Academy.',
+            stats: [
+                { value: '98%',  label: 'Élèves satisfaites' },
+                { value: '4.9★', label: 'Note moyenne des cours' },
+                { value: '50+',  label: 'Pays représentés' },
+            ],
+            list: [
+                { name: 'Nahla Bouchaib',        role: 'Cake designer · Maroc',                 text: 'Avec Chef Sara, on sent tout de suite une vraie formation scientifique. Elle ne se contente pas d’expliquer les étapes : elle explique le pourquoi de chaque technique. On apprend plus en profondeur, et on applique bien plus facilement.' },
+                { name: 'Hajar Mansouri',        role: 'Fondatrice d’une pâtisserie · Maroc',   text: 'Pour la première fois, j’ai le sentiment de vraiment comprendre ce que je fais. Chaque leçon regorge d’informations précises et de détails qui donnent la confiance de créer ses propres recettes et de développer son activité.' },
+                { name: 'Aya Ben Omar',          role: 'Cake designer · Tunisie',               text: 'Ce qui distingue SARALÖWE Academy, c’est son niveau de professionnalisme et d’organisation. Le contenu est riche, clair, et reflète de longues années d’expertise réelle.' },
+                { name: 'Rim Al-Zahrani',        role: 'Artiste du gâteau · Arabie saoudite',   text: 'Je suivais le travail de Chef Sara depuis des années, mais apprendre avec elle m’a révélé des secrets et des techniques introuvables ailleurs. Une expérience qui vaut chaque minute.' },
+                { name: 'Mariam El-Kettani',     role: 'Élève en pâtisserie · Maroc',           text: 'Ce qui m’a le plus marquée : Chef Sara ne transmet pas seulement un savoir, elle transmet la façon de penser d’une professionnelle, celle qui se cache derrière chaque projet réussi.' },
+                { name: 'Iman Abdullah',         role: 'Cake designer · Émirats arabes unis',   text: 'Entre art, science et sens du détail, j’ai trouvé chez SARALÖWE ce que je cherchais depuis des années. Un contenu raffiné, à la hauteur des meilleures académies internationales.' },
+                { name: 'Nour El-Houda Bensalem',role: 'Spécialiste du gâteau artistique · Algérie', text: 'La qualité des leçons, l’organisation et l’accompagnement m’ont donné l’impression de suivre une formation personnalisée. Une vraie expérience d’apprentissage professionnelle.' },
+                { name: 'Asmaa El-Alaoui',       role: 'Pâtissière à domicile · Maroc',         text: 'Ce que j’ai le plus aimé, c’est l’alliance de l’art et de la science. Je ne me contente plus de suivre des recettes : je comprends pourquoi elles fonctionnent et comment les améliorer.' },
+            ],
+        },
         ar: {
             ornament: 'آراء',
             title: 'ماذا تقول طالباتنا',
@@ -82,7 +103,7 @@ const Testimonials = () => {
         },
     }
 
-    const L = content[isRtl ? 'ar' : 'en']
+    const L = content[uiLang(i18n.language)]
 
     const sliderSettings = {
         infinite: true,

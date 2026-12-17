@@ -58,6 +58,7 @@ export const all_routes = {
     instructorsettings: '/instructor/instructor-settings',
     instructorPayout: '/instructor/instructor-payout',
     instructorCourseManage: '/instructor/course-manage',
+    instructorCourseTranslations: '/instructor/course-translations',
 
 
 

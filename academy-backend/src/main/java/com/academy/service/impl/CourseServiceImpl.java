@@ -271,6 +271,7 @@ public class CourseServiceImpl implements CourseService {
         translationService.prewarm(course.getTitle());
         translationService.prewarm(course.getShortDescription());
         translationService.prewarm(course.getDescription());
+        prewarmMore(course);
         log.info("Course created: {} (id: {}) by instructor: {}", course.getTitle(), course.getId(), instructor.getEmail());
 
         return buildResponse(course);
@@ -395,6 +396,7 @@ public class CourseServiceImpl implements CourseService {
         translationService.prewarm(course.getTitle());
         translationService.prewarm(course.getShortDescription());
         translationService.prewarm(course.getDescription());
+        prewarmMore(course);
         log.info("Course updated: {}", course.getTitle());
 
         return buildResponse(course);
@@ -858,5 +860,13 @@ public class CourseServiceImpl implements CourseService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** The rest of the text a visitor reads, translated ahead so French/Arabic are ready. */
+    private void prewarmMore(Course course) {
+        translationService.prewarm(course.getTitleEn());
+        translationService.prewarm(course.getDescriptionEn());
+        translationService.prewarm(course.getWhatYouWillLearn());
+        translationService.prewarm(course.getRequirements());
     }
 }

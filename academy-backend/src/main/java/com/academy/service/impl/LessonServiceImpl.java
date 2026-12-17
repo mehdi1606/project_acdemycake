@@ -53,6 +53,7 @@ public class LessonServiceImpl implements LessonService {
     );
 
     private final CourseLessonRepository  lessonRepository;
+    private final com.academy.service.TranslationService translationService;
     private final LessonProgressRepository progressRepository;
     private final ModuleService            moduleService;
     private final UserService              userService;
@@ -158,6 +159,7 @@ public class LessonServiceImpl implements LessonService {
                 .build();
 
         lesson = lessonRepository.save(lesson);
+        prewarm(lesson);
         log.info("Lesson created: {} in module: {}", lesson.getTitle(), module.getTitle());
 
         return LessonResponse.withContent(lesson, fileUrlSigner);
@@ -189,6 +191,7 @@ public class LessonServiceImpl implements LessonService {
         }
 
         lesson = lessonRepository.save(lesson);
+        prewarm(lesson);
         log.info("Lesson updated: {}", lesson.getTitle());
 
         return LessonResponse.withContent(lesson, fileUrlSigner);
@@ -576,5 +579,12 @@ public class LessonServiceImpl implements LessonService {
         UserPrincipal userPrincipal = (UserPrincipal) SecurityContextHolder.getContext()
                 .getAuthentication().getPrincipal();
         return userService.findById(userPrincipal.getId());
+    }
+
+    /** Translate the lesson text ahead so French/Arabic are ready when students open it. */
+    private void prewarm(CourseLesson lesson) {
+        translationService.prewarm(lesson.getTitle());
+        translationService.prewarm(lesson.getDescription());
+        translationService.prewarm(lesson.getTextContent());
     }
 }

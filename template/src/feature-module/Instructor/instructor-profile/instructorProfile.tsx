@@ -5,6 +5,7 @@ import { all_routes } from '../../router/all_routes'
 import { useTranslation } from 'react-i18next'
 import UserBadge from '../../../components/UserBadge';
 import { getBadgeForUser } from '../../../config/badges';
+import { uiLocale } from '../../../utils/uiLocale';
 
 const InstructorProfile = () => {
   const { t, i18n } = useTranslation();
@@ -14,7 +15,7 @@ const InstructorProfile = () => {
   const formatDate = (dateString: string | undefined) => {
     if (!dateString) return '—';
     const date = new Date(dateString);
-    return date.toLocaleDateString(i18n.language?.startsWith('ar') ? 'ar-MA' : 'en-US', {
+    return date.toLocaleDateString(uiLocale(), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

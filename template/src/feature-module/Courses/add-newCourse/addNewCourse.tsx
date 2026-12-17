@@ -555,8 +555,8 @@ const AddNewCourse = () => {
         const lines = (s?: string) => { const a = (s || '').split('\n').filter((x) => x.trim() !== ''); return a.length ? a : ['']; };
         // The API returns the English title/description when one exists; the form
         // treats that as the main text, exactly like when the course was created.
-        const title = c.titleEn || c.title || '';
-        const description = c.descriptionEn || c.description || '';
+        const title = c.titleEn || c.sourceTitle || c.title || '';
+        const description = c.descriptionEn || c.sourceDescription || c.description || '';
         setFormData((prev) => ({
           ...prev,
           title,
@@ -1066,7 +1066,11 @@ const AddNewCourse = () => {
                                     {[
                                       {
                                         value: 'RECORDED',
-                                        icon: 'isax isax-video-play',
+                                        icon: 'isax isax-video-play',
+
+
+
+
                                         title: t('addCourse.step1.recordedTitle', 'Recorded course'),
                                         sub: t('addCourse.step1.recordedSubtitle', 'Students pay online and watch the lessons'),
                                         bullets: [
@@ -1076,7 +1080,11 @@ const AddNewCourse = () => {
                                       },
                                       {
                                         value: 'LIVE',
-                                        icon: 'fa-brands fa-whatsapp',
+                                        icon: 'fa-brands fa-whatsapp',
+
+
+
+
                                         title: t('addCourse.step1.liveTitleV2', 'Live — in-person session'),
                                         sub: t('addCourse.step1.liveSubtitleV2', 'A dated session with limited places'),
                                         bullets: [

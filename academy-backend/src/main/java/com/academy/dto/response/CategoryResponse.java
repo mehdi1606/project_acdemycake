@@ -69,31 +69,25 @@ public class CategoryResponse {
                 .build();
     }
 
-    private static String currentLang() {
-        Locale locale = LocaleContextHolder.getLocale();
-        String lang = locale != null ? locale.getLanguage() : "en";
-        return lang.startsWith("ar") ? "ar" : "en";
+    private static boolean has(String s) {
+        return s != null && !s.isBlank();
     }
 
     private static String pickName(CourseCategory category) {
-        String lang = currentLang();
-        if ("ar".equals(lang) && category.getNameAr() != null && !category.getNameAr().isBlank()) {
-            return category.getNameAr();
-        }
-        if ("en".equals(lang) && category.getNameEn() != null && !category.getNameEn().isBlank()) {
-            return category.getNameEn();
-        }
-        return category.getName();
+        String lang = com.academy.service.TranslationSupport.lang();
+        if ("ar".equals(lang) && has(category.getNameAr())) return category.getNameAr();
+        if ("en".equals(lang) && has(category.getNameEn())) return category.getNameEn();
+        String base = has(category.getNameEn()) ? category.getNameEn() : category.getName();
+        return "en".equals(lang) || "fr".equals(lang)
+                ? com.academy.service.TranslationSupport.localize(base) : category.getName();
     }
 
     private static String pickDescription(CourseCategory category) {
-        String lang = currentLang();
-        if ("ar".equals(lang) && category.getDescriptionAr() != null && !category.getDescriptionAr().isBlank()) {
-            return category.getDescriptionAr();
-        }
-        if ("en".equals(lang) && category.getDescriptionEn() != null && !category.getDescriptionEn().isBlank()) {
-            return category.getDescriptionEn();
-        }
-        return category.getDescription();
+        String lang = com.academy.service.TranslationSupport.lang();
+        if ("ar".equals(lang) && has(category.getDescriptionAr())) return category.getDescriptionAr();
+        if ("en".equals(lang) && has(category.getDescriptionEn())) return category.getDescriptionEn();
+        String base = has(category.getDescriptionEn()) ? category.getDescriptionEn() : category.getDescription();
+        return "en".equals(lang) || "fr".equals(lang)
+                ? com.academy.service.TranslationSupport.localize(base) : category.getDescription();
     }
 }

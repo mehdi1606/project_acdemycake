@@ -9,20 +9,27 @@ import React, { useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { all_routes } from '../../../router/all_routes'
 import { useTranslation } from 'react-i18next'
+import { uiLang } from '../../../../utils/uiLocale'
 
 const BrandGallery = () => {
     const { t, i18n } = useTranslation()
     const route = all_routes
-    const isRtl = i18n.language === 'ar'
+    const lang = uiLang(i18n.language)
     const scrollerRef = useRef<HTMLDivElement>(null)
     const pausedRef = useRef(false)   // pause auto-scroll while hovering
 
-    // Bilingual header (AR / EN)
-    const header = isRtl
+    // Header (AR / FR / EN)
+    const header = lang === 'ar'
         ? {
             ornament: 'الأتيليه',
             title: 'عالم من الكوتور والباتيسري الراقية',
             description: 'من الإبداعات الفنية الحائزة على الجوائز إلى الدورات والماستر كلاس الاحترافية، اكتشفوا عالم SARALÖWE حيث يلتقي الفن، العلم، والتعليم في تجربة استثنائية واحدة.',
+        }
+        : lang === 'fr'
+        ? {
+            ornament: 'L’Atelier',
+            title: 'Un univers de haute couture et de pâtisserie fine',
+            description: 'Des créations artistiques primées aux cours et masterclasses professionnels, découvrez l’univers SARALÖWE, là où l’art, la science et la transmission se rencontrent dans une expérience d’exception.',
         }
         : {
             ornament: 'The Atelier',

@@ -324,7 +324,7 @@ const CourseDetails = () => {
   });
 
   const ALL_TABS = ['overview', 'curriculum', 'comments', 'instructor', 'reviews'] as const;
-  const lessonTitles = Object.fromEntries(curriculum.flatMap((m) => (m.lessons ?? []).map((l) => [l.id, l.title] as [string, string])));
+  const lessonTitles = Object.fromEntries(curriculum.flatMap((m) => (m.lessons ?? []).map((l) => [l.id, l.titleTr || l.title] as [string, string])));
   // A LIVE masterclass has no recorded lessons, so its Curriculum tab is hidden.
   const TABS = ALL_TABS.filter((tab) => !(isLiveMasterclass && tab === 'curriculum'));
 
@@ -395,7 +395,7 @@ const CourseDetails = () => {
 
             {c.shortDescription && (
               <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 15, lineHeight: 1.7, marginBottom: 20, maxWidth: 520 }}>
-                {c.shortDescription}
+                {c.shortDescriptionTr || c.shortDescription}
               </p>
             )}
 
@@ -567,7 +567,7 @@ const CourseDetails = () => {
                 <div style={cardStyle}>
                   <SectionTitle>{t('courses.details.overview', 'Overview')}</SectionTitle>
                   <div style={{ color: '#4b5563', lineHeight: 1.8, fontSize: 15, wordBreak: 'break-word', overflowWrap: 'break-word', overflow: 'hidden' }}
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.description || c.shortDescription || '') }} />
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.description || c.shortDescriptionTr || c.shortDescription || '') }} />
                 </div>
 
                 {c.previewVideoUrl && (
@@ -588,11 +588,11 @@ const CourseDetails = () => {
                   </div>
                 )}
 
-                {c.whatYouWillLearn?.trim() && (
+                {(c.whatYouWillLearnTr || c.whatYouWillLearn)?.trim() && (
                   <div style={{ ...cardStyle, background: 'linear-gradient(135deg,rgba(197,145,62,0.04) 0%,#fff 60%)', border: '1px solid rgba(197,145,62,0.15)' }}>
                     <SectionTitle accent>{t('courses.details.whatYouLearn', "What You'll Learn")}</SectionTitle>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: '8px 16px' }}>
-                      {c.whatYouWillLearn!.split('\n').filter((o) => o.trim()).map((obj, i) => (
+                      {(c.whatYouWillLearnTr || c.whatYouWillLearn)!.split('\n').filter((o) => o.trim()).map((obj, i) => (
                         <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                           <div style={{
                             width: 22, height: 22, borderRadius: '50%', background: 'rgba(16,185,129,0.12)',
@@ -607,11 +607,11 @@ const CourseDetails = () => {
                   </div>
                 )}
 
-                {c.requirements?.trim() && (
+                {(c.requirementsTr || c.requirements)?.trim() && (
                   <div style={cardStyle}>
                     <SectionTitle>{t('courses.details.requirements', 'Requirements')}</SectionTitle>
                     <ul style={{ paddingLeft: 0, listStyle: 'none', margin: 0 }}>
-                      {c.requirements!.split('\n').filter((r) => r.trim()).map((req, i) => (
+                      {(c.requirementsTr || c.requirements)!.split('\n').filter((r) => r.trim()).map((req, i) => (
                         <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 10, color: '#4b5563', fontSize: 14 }}>
                           <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#C5973E', flexShrink: 0, marginTop: 7 }} />
                           {req.trim()}
@@ -676,7 +676,7 @@ const CourseDetails = () => {
                                   {mi + 1}
                                 </div>
                                 <div style={{ flex: 1, minWidth: 0 }}>
-                                  <div style={{ fontWeight: 700, color: '#2C1810', fontSize: 14, marginBottom: 2 }}>{mod.title}</div>
+                                  <div style={{ fontWeight: 700, color: '#2C1810', fontSize: 14, marginBottom: 2 }}>{mod.titleTr || mod.title}</div>
                                   <div style={{ fontSize: 12, color: '#9A8080' }}>
                                     {t('courseDetails.lessonCount', '{{count}} lessons', { count: mod.lessons?.length ?? 0 })}
                                     {mod.totalDurationSeconds ? ` · ${fmtSecDuration(mod.totalDurationSeconds)}` : ''}
@@ -708,7 +708,7 @@ const CourseDetails = () => {
                                       <i className={`fa-solid ${iconCls}`} style={{ color: iconColor, fontSize: 16, flexShrink: 0 }} />
                                     )}
                                     <span style={{ fontSize: 13, color: lesson.isCompleted ? '#10B981' : '#374151', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                      {lesson.title}
+                                      {lesson.titleTr || lesson.title}
                                     </span>
                                     {(lesson.isPreview || lesson.isFreePreview) && (
                                       <span style={{ background: '#ECFDF5', color: '#10B981', fontSize: 10, fontWeight: 800, padding: '1px 7px', borderRadius: 10, flexShrink: 0 }}>{t('courseDetails.preview', 'Preview')}</span>

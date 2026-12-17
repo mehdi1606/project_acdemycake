@@ -710,9 +710,20 @@ const CourseManage: React.FC = () => {
               {course.shortDescription}
             </p>
           </div>
-          <span className={`lx-badge ${st.cls}`} style={{ fontSize: 12, flexShrink: 0 }}>
-            {st.text}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, flexWrap: 'wrap' }}>
+            <span className={`lx-badge ${st.cls}`} style={{ fontSize: 12 }}>
+              {st.text}
+            </span>
+            <button
+              type="button"
+              className="lx-btn lx-btn-sm lx-btn-outline"
+              onClick={() => navigate(`${all_routes.instructorCourseTranslations}/${courseId}`)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}
+            >
+              <i className="isax isax-language-square" style={{ fontSize: 15 }} aria-hidden="true" />
+              {t('instructor.courseManage.translations', 'Translations · FR / AR')}
+            </button>
+          </div>
         </div>
       </div>
 

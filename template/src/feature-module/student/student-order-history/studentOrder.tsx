@@ -8,6 +8,7 @@ import { paymentService } from '../../../services/api/payment.service';
 import { PaymentTransaction, PaymentStatus } from '../../../services/api/types';
 import { Spin } from 'antd';
 import InvoiceDownloadButton from '../../../components/InvoiceDownloadButton';
+import { uiLocale } from '../../../utils/uiLocale';
 
 
 const PAGE_SIZE = 10;
@@ -49,7 +50,7 @@ const formatAmount = (amount: number, currency: string) =>
 
 const StudentOrder: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const dateLocale = i18n.language?.startsWith('ar') ? 'ar-MA' : 'en-US';
+  const dateLocale = uiLocale();
   const fmtDate = (iso?: string) => formatDate(iso, dateLocale);
   const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
   const [totalPages, setTotalPages] = useState(0);

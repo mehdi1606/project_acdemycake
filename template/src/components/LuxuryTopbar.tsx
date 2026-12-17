@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n/i18n';
 import LanguageSwitcher from '../i18n/LanguageSwitcher';
+import { uiLang } from '../utils/uiLocale';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../core/redux/hooks';
 import { logout } from '../core/redux/authSlice';
@@ -28,12 +29,14 @@ function timeAgo(dateStr: string, lang: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
   const isAr = lang === 'ar';
-  if (mins < 1) return isAr ? 'الآن' : 'Just now';
-  if (mins < 60) return isAr ? `منذ ${mins} د` : `${mins}m ago`;
+  const ui = uiLang(lang);
+  const pick = (en: string, fr: string, ar: string) => (ui === 'ar' ? ar : ui === 'fr' ? fr : en);
+  if (mins < 1) return pick('Just now', "À l'instant", 'الآن');
+  if (mins < 60) return pick(`${mins}m ago`, `il y a ${mins} min`, `منذ ${mins} د`);
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return isAr ? `منذ ${hrs} س` : `${hrs}h ago`;
+  if (hrs < 24) return pick(`${hrs}h ago`, `il y a ${hrs} h`, `منذ ${hrs} س`);
   const days = Math.floor(hrs / 24);
-  if (days < 7) return isAr ? `منذ ${days} ي` : `${days}d ago`;
+  if (days < 7) return pick(`${days}d ago`, `il y a ${days} j`, `منذ ${days} ي`);
   return new Date(dateStr).toLocaleDateString(isAr ? 'ar' : undefined);
 }
 

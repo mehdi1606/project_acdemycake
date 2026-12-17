@@ -8,6 +8,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { all_routes } from '../../../router/all_routes'
 import { useTranslation } from 'react-i18next'
+import { uiLang } from '../../../../utils/uiLocale'
 
 // ─── palette ──────────────────────────────────────────────────────────────────
 const MAROON = '#6B1D2A'
@@ -56,6 +57,14 @@ const StorySection: React.FC = () => {
       cta: 'Discover Our Story',
       captions: ['In-Person Workshops', 'Cake Design & Decoration', 'Golden Touches', 'Chocolate Artistry', 'Mastering the Details', 'Boundless Creativity', 'Sugar Flowers', 'Personal Mentoring'],
     },
+    fr: {
+      ornament: 'Notre héritage',
+      title: 'Là où tout a commencé',
+      description: 'Depuis plus de 15 ans, SARALÖWE partage son savoir-faire avec des milliers d’élèves à travers le monde : cours en présentiel, ateliers pratiques et masterclasses professionnelles, qui ont fait naître une véritable communauté de créatrices et de professionnelles.',
+      badge: '15+ ans d’expérience',
+      cta: 'Découvrez notre histoire',
+      captions: ['Ateliers en présentiel', 'Cake design et décoration', 'Touches dorées', 'L’art du chocolat', 'La maîtrise du détail', 'Une créativité sans limites', 'Fleurs en sucre', 'Accompagnement personnalisé'],
+    },
     ar: {
       ornament: 'إرثنا',
       title: 'حيث بدأت الحكاية',
@@ -66,7 +75,7 @@ const StorySection: React.FC = () => {
     },
   }
 
-  const L = content[isRtl ? 'ar' : 'en']
+  const L = content[uiLang(i18n.language)]
   const src = (name: string) => `${process.env.PUBLIC_URL}/assets/img/formation/${name}`
 
   return (

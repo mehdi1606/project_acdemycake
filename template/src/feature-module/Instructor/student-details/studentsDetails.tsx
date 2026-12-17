@@ -17,6 +17,7 @@ import { getBadgeFromRole } from '../../../config/badges'
 
 const StudentsDetails = () => {
   const { t, i18n } = useTranslation();
+import { uiLocale } from '../../../utils/uiLocale';
   const [searchParams] = useSearchParams()
   const studentId = searchParams.get('studentId')
 
@@ -45,7 +46,7 @@ const StudentsDetails = () => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '—'
-    return new Date(dateStr).toLocaleDateString(i18n.language?.startsWith('ar') ? 'ar-MA' : 'en-US', {
+    return new Date(dateStr).toLocaleDateString(uiLocale(), {
       day: '2-digit',
       month: 'short',
       year: 'numeric',

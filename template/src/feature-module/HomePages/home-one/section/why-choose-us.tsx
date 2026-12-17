@@ -7,6 +7,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { all_routes } from '../../../router/all_routes'
 import { useTranslation } from 'react-i18next'
+import { uiLang } from '../../../../utils/uiLocale'
 
 // ─── palette ──────────────────────────────────────────────────────────────────
 const MAROON = '#6B1D2A'
@@ -43,6 +44,20 @@ const WhyChooseUs: React.FC = () => {
         { title: 'Clear Learning Paths',           desc: 'Whether you are a beginner or a professional, you will find a learning path designed to help you reach your goals.', link: 'Find Your Path' },
       ],
     },
+    fr: {
+      script:   'Pourquoi SARALÖWE',
+      title:    'Ce qui vous attend chez SARALÖWE Academy',
+      subtitle: 'Bien plus que des cours : un univers complet qui réunit apprentissage, pratique, communauté et évolution professionnelle, en un seul lieu.',
+      cta:      'Découvrez notre univers',
+      boxes: [
+        { title: 'Des cours professionnels complets', desc: 'Apprenez pas à pas, des bases de la pâtisserie et du cake design jusqu’aux techniques avancées, grâce à une bibliothèque de cours d’exception qui s’enrichit sans cesse.', link: 'Voir les cours' },
+        { title: 'Des masterclasses exclusives',      desc: 'Participez à des masterclasses spécialisées animées par des experts et des chefs reconnus dans le monde entier, pour acquérir des techniques avancées.', link: 'Découvrir les masterclasses' },
+        { title: 'Une communauté internationale',     desc: 'Posez vos questions, partagez vos créations, recevez des retours, participez aux défis et aux événements en direct, et échangez avec des milliers de passionnés.', link: 'Rejoindre la communauté' },
+        { title: 'Certificats et badges',             desc: 'Obtenez des certificats de réussite et des badges numériques qui reflètent votre progression et votre niveau au sein de l’académie.', link: 'Voir les certificats' },
+        { title: 'Concours et défis',                 desc: 'Mettez vos compétences à l’épreuve lors de défis réguliers et de concours exclusifs, avec des prix et l’occasion d’être mise en avant.', link: 'Relever le défi' },
+        { title: 'Des parcours clairs',               desc: 'Débutante ou professionnelle, vous trouverez un parcours pensé pour vous mener jusqu’à vos objectifs.', link: 'Trouver mon parcours' },
+      ],
+    },
     ar: {
       script:   'لماذا SARALÖWE',
       title:    'ماذا ينتظركم داخل أكاديمية SARALÖWE؟',
@@ -59,7 +74,7 @@ const WhyChooseUs: React.FC = () => {
     },
   }
 
-  const L = content[isRtl ? 'ar' : 'en']
+  const L = content[uiLang(i18n.language)]
 
   return (
     <>

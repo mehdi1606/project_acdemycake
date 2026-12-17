@@ -4,6 +4,7 @@
  */
 import React, { useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { uiLang } from '../../../../utils/uiLocale'
 
 const GOLD   = '#C9A84C'
 const MAROON = '#6B1D2A'
@@ -19,12 +20,14 @@ const MAIN_SPONSOR = 'mastergel-logo.jpeg'
 
 const SponsorsSection: React.FC = () => {
   const { i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const lang = uiLang(i18n.language)
   const src = (n: string) => `${process.env.PUBLIC_URL}/assets/img/sponsor/${encodeURIComponent(n)}`
   const label = (n: string) => n.replace(/\.(webp|png|jpe?g|jpg\.jpeg)$/i, '').replace(/[-_]/g, ' ')
 
-  const L = isRtl
+  const L = lang === 'ar'
     ? { ornament: 'بثقة من', title: 'رعاتنا وشركاؤنا', sub: 'بفخر بدعم من أبرز العلامات التجارية في عالم الباتيسري وفنون الطهي.' }
+    : lang === 'fr'
+    ? { ornament: 'Ils nous font confiance', title: 'Nos sponsors et partenaires', sub: 'Fièrement soutenus par les plus grandes marques de la pâtisserie et des arts culinaires.' }
     : { ornament: 'Trusted By', title: 'Our Sponsors & Partners', sub: 'Proudly supported by leading brands across the pastry and culinary world.' }
 
   const track = [...SPONSORS, ...SPONSORS]
@@ -131,7 +134,7 @@ const SponsorsSection: React.FC = () => {
 
         <div className="container">
           <div className="sl-spon__hero" data-aos="zoom-in" data-aos-duration="700">
-            <span className="sl-spon__hero-label"><i className="isax isax-crown-1" />{isRtl ? 'الراعي الرئيسي' : 'Main Sponsor'}</span>
+            <span className="sl-spon__hero-label"><i className="isax isax-crown-1" />{({ en: 'Main Sponsor', fr: 'Sponsor principal', ar: 'الراعي الرئيسي' })[lang]}</span>
             <div className="sl-spon__hero-card">
               <img
                 src={src(MAIN_SPONSOR)}

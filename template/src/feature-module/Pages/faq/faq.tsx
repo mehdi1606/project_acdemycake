@@ -7,6 +7,7 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { all_routes } from '../../router/all_routes'
 import { useTranslation } from 'react-i18next'
+import { uiLang } from '../../../utils/uiLocale'
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 const BURGUNDY = '#6B1D2A'
@@ -19,7 +20,7 @@ const MUTED    = '#8B6D75'
 interface QA { q: string; a: string }
 interface Category { name: string; items: QA[] }
 
-const content: Record<'en' | 'ar', {
+const content: Record<'en' | 'fr' | 'ar', {
   heroScript: string; heroTitle: string; heroSubtitle: string;
   categories: Category[];
   stillTitle: string; stillText: string; contactBtn: string;
@@ -100,6 +101,84 @@ const content: Record<'en' | 'ar', {
     stillTitle: "Didn't find an answer to your question?",
     stillText:  'Contact us directly and our team will be happy to help.',
     contactBtn: 'Contact us',
+  },
+
+  fr: {
+    heroScript:   'Bon à savoir',
+    heroTitle:    'Questions fréquentes',
+    heroSubtitle: "Tout ce qu'il faut savoir sur les abonnements, les cours, les certificats, les masterclasses et notre communauté.",
+    categories: [
+      {
+        name: 'Général',
+        items: [
+          { q: "Quelle différence entre l'abonnement annuel et les cours à l'unité ?",
+            a: "L'abonnement annuel vous ouvre la bibliothèque de cours incluse dans votre formule, ainsi que la communauté d'apprentissage et des mises à jour continues. Les cours à l'unité et les masterclasses s'achètent séparément." },
+          { q: 'Puis-je résilier mon abonnement ?',
+            a: "Oui. Vous pouvez désactiver le renouvellement automatique à tout moment ; votre compte reste actif jusqu'à la fin de la période en cours." },
+          { q: 'Existe-t-il un essai gratuit ?',
+            a: "Nous proposons du contenu gratuit et des leçons d'introduction pour découvrir le style de l'académie avant de vous abonner." },
+          { q: 'Dans quelle langue sont les cours ?',
+            a: 'Les cours sont donnés en arabe, avec du contenu complémentaire ou une traduction anglaise pour certains programmes.' },
+          { q: "Puis-je suivre les cours depuis n'importe quel pays ?",
+            a: "Oui, l'académie est ouverte aux élèves du monde entier." },
+          { q: 'Et si je rencontre un problème technique ?',
+            a: 'Notre équipe support est là pour vous aider pour toute question de connexion, de paiement ou de lecture des leçons.' },
+          { q: "Qu'est-ce qui rend SARALÖWE Academy différente ?",
+            a: "Elle allie l'art et la science de la pâtisserie, avec plus de 15 ans d'expérience en formation pratique et une communauté arabophone internationale de milliers d'élèves." },
+        ],
+      },
+      {
+        name: 'Cours & apprentissage',
+        items: [
+          { q: "Faut-il de l'expérience ?",
+            a: 'Non. Nos parcours conviennent aux débutants comme aux professionnels : vous pouvez partir des bases et progresser pas à pas.' },
+          { q: 'Puis-je apprendre sur mon téléphone ?',
+            a: 'Oui, tous les cours sont accessibles sur téléphone, tablette et ordinateur.' },
+          { q: 'Puis-je revoir les leçons ?',
+            a: "Bien sûr. Vous regardez les leçons à votre rythme pendant toute la durée d'accès au cours ou à l'abonnement." },
+          { q: 'De nouveaux cours sont-ils ajoutés régulièrement ?',
+            a: 'Oui, de nouveaux contenus arrivent régulièrement, ainsi que des cours exclusifs et des masterclasses avancées.' },
+          { q: 'Puis-je poser des questions pendant mon apprentissage ?',
+            a: "Oui, posez vos questions au sein de la communauté et profitez de l'expérience des formateurs et des autres élèves." },
+        ],
+      },
+      {
+        name: 'Certificats',
+        items: [
+          { q: 'Le certificat est-il reconnu ?',
+            a: 'Un certificat officiel de réussite est délivré par SARALÖWE Academy une fois les exigences du cours remplies.' },
+          { q: 'Comment obtenir mon certificat ?',
+            a: 'Dès que vous terminez le cours avec succès, le certificat est téléchargeable directement depuis votre compte.' },
+          { q: 'Puis-je partager mon certificat sur les réseaux sociaux ?',
+            a: "Oui, vous pouvez le télécharger, le partager sur les réseaux ou l'ajouter à votre profil professionnel." },
+        ],
+      },
+      {
+        name: 'Masterclass',
+        items: [
+          { q: 'Quelle différence entre un cours et une masterclass ?',
+            a: 'Les cours proposent un apprentissage structuré, étape par étape ; les masterclasses offrent une expérience avancée et approfondie, avec des experts de renom et des techniques professionnelles pointues.' },
+          { q: 'Reçoit-on un certificat après une masterclass ?',
+            a: 'Oui, les participants reçoivent un certificat de participation ou de réussite selon le type de masterclass.' },
+          { q: 'La masterclass est-elle en live ou enregistrée ?',
+            a: "Cela dépend du programme : le format est clairement indiqué sur la page d'inscription." },
+        ],
+      },
+      {
+        name: 'La communauté',
+        items: [
+          { q: "Qu'est-ce que la communauté SARALÖWE Academy ?",
+            a: "Une communauté internationale qui réunit passionnés et professionnels de la pâtisserie et du cake design pour échanger, poser des questions et participer à des défis et des événements." },
+          { q: 'Puis-je partager mes réalisations ?',
+            a: 'Oui, partagez les photos de vos créations et recevez avis et conseils de la communauté et des formateurs.' },
+          { q: 'Y a-t-il des défis et des concours ?',
+            a: 'Oui, nous organisons régulièrement des défis, des concours, des lives et des cadeaux pour les membres de la communauté.' },
+        ],
+      },
+    ],
+    stillTitle: "Vous n'avez pas trouvé votre réponse ?",
+    stillText:  'Contactez-nous directement, notre équipe se fera un plaisir de vous aider.',
+    contactBtn: 'Nous contacter',
   },
 
   ar: {
@@ -246,7 +325,7 @@ const FaqItem: React.FC<{ q: string; a: string; isOpen: boolean; onToggle: () =>
 const Faq: React.FC = () => {
   const { i18n } = useTranslation()
   const isRtl = i18n.language === 'ar'
-  const c = content[isRtl ? 'ar' : 'en']
+  const c = content[uiLang(i18n.language)]
   const route = all_routes
   const [openKey, setOpenKey] = useState<string | null>('0-0')
 

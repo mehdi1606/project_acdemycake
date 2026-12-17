@@ -7,6 +7,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { uiLang as toUiLang } from '../../utils/uiLocale';
 import { all_routes } from '../router/all_routes';
 import ebookService, { Ebook } from '../../services/api/ebook.service';
 import { useAppSelector } from '../../core/redux/hooks';
@@ -38,7 +39,7 @@ const EbooksPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { isAuthenticated } = useAppSelector((s) => s.auth);
-  const uiLang: ShowcaseLang = i18n.language?.startsWith('ar') ? 'ar' : 'en';
+  const uiLang: ShowcaseLang = toUiLang(i18n.language);
 
   const [ebooks, setEbooks] = useState<Ebook[]>([]);
   const [loading, setLoading] = useState(true);

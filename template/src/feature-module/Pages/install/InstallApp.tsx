@@ -13,6 +13,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import InstallGuide, { DownloadIcon } from './InstallGuide';
 import './install.css';
+import LanguageSwitcher from '../../../i18n/LanguageSwitcher';
 
 const LOGO = '/assets/img/brand-icon/icon-512.png';
 const PAGE_URL = 'https://www.saralowe.ma/install';
@@ -84,11 +85,11 @@ const InstallApp: React.FC = () => {
   // Opened from the home-screen icon: the app is already there.
   useEffect(() => { if (isStandalone()) navigate('/', { replace: true }); }, [navigate]);
 
-  // Most people who scan the poster read Arabic: start in Arabic unless the phone is in English.
+  // Most people who scan the poster read Arabic: start in Arabic unless the phone is in English or French.
   useEffect(() => {
     let first = false;
     try { first = !sessionStorage.getItem(DEFAULT_LANG_KEY); sessionStorage.setItem(DEFAULT_LANG_KEY, '1'); } catch { /* storage blocked */ }
-    const phoneEnglish = (navigator.language || '').toLowerCase().startsWith('en');
+    const phoneEnglish = /^(en|fr)/.test((navigator.language || '').toLowerCase());
     if (first && !phoneEnglish && !i18n.language.startsWith('ar')) i18n.changeLanguage('ar');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -138,7 +139,6 @@ const InstallApp: React.FC = () => {
     try { await navigator.clipboard.writeText(PAGE_URL); setCopied(true); window.setTimeout(() => setCopied(false), 2500); } catch { /* not allowed */ }
   };
 
-  const toggleLang = () => i18n.changeLanguage(i18n.language.startsWith('ar') ? 'en' : 'ar');
 
   // Where the arrow points: the button to tap first, as each browser lays it out.
   let arrow: Arrow = 'none';
@@ -239,7 +239,7 @@ const InstallApp: React.FC = () => {
 
   return (
     <main className="sl-inst" dir={i18n.language.startsWith('ar') ? 'rtl' : 'ltr'}>
-      <button type="button" className="sl-inst__lang" onClick={toggleLang}>{i18n.language.startsWith('ar') ? 'English' : 'العربية'}</button>
+      <div className="sl-inst__lang"><LanguageSwitcher variant="dark" reload={false} /></div>
       <div className="sl-inst__card">
         <img className="sl-inst__logo" src={LOGO} alt="SARALÖWE" />
         <h1>{t('install.title', 'Add SARALÖWE to your phone')}</h1>

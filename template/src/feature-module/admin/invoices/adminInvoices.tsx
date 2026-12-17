@@ -13,6 +13,7 @@ import invoiceService, {
   Invoice,
   InvoiceCategory,
 } from '../../../services/api/invoice.service';
+import { uiLocale } from '../../../utils/uiLocale';
 
 const PAGE_SIZE = 20;
 
@@ -35,7 +36,7 @@ const quickRange = (kind: 'thisMonth' | 'lastMonth' | 'thisYear'): { from: strin
 const AdminInvoices: React.FC = () => {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.dir?.() === 'rtl' || i18n.language?.startsWith('ar');
-  const locale = i18n.language?.startsWith('ar') ? 'ar-MA' : 'en-GB';
+  const locale = uiLocale();
 
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');

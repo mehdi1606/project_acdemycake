@@ -7,7 +7,7 @@
  * Images live in /public/assets/img/ebooks/<slug>/.
  */
 
-export type ShowcaseLang = 'en' | 'ar';
+export type ShowcaseLang = 'en' | 'fr' | 'ar';
 
 export interface ShowcaseRecipe {
   title: string;
@@ -95,6 +95,52 @@ const cupcake: EbookShowcase = {
         { icon: 'isax-category', title: 'Varied portfolio', text: '10 different flavours for a unique, diverse portfolio.' },
       ],
       editionNote: 'English edition',
+    },
+    fr: {
+      tagline: 'Saralöwe — Collection exclusive',
+      intro:
+        'Bienvenue dans un univers où le cupcake n’est plus un simple petit gâteau, mais une véritable œuvre d’art à croquer. ' +
+        'Découvrez 10 créations uniques, chacune pensée pour surprendre, inspirer et émerveiller. ' +
+        'Loin des classiques, ces recettes marient saveurs inattendues, techniques raffinées et une touche de créativité qui fait de chaque bouchée une expérience.',
+      highlight: 'Des recettes précises, testées par nos élèves',
+      bullets: [
+        'Des recettes pensées pour des cupcakes parfaits',
+        'L’alliance de la science et de la créativité',
+        '10 créations exclusives et innovantes',
+      ],
+      aboutTitle: 'Un guide révolutionnaire',
+      about:
+        'Chaque recette est le fruit d’années de mise au point pour atteindre l’équilibre parfait entre goût, texture et présentation.',
+      cards: [
+        { icon: 'isax-tick-circle', title: 'Recettes testées', text: 'Chaque recette a été soigneusement testée pour un résultat parfait.' },
+        { icon: 'isax-star-1', title: 'Saveurs uniques', text: 'Des associations de saveurs inédites qui séduiront tous vos invités.' },
+        { icon: 'isax-award', title: 'Esthétique parfaite', text: 'Des créations spectaculaires, à la structure et au style impeccables.' },
+        { icon: 'isax-magic-star', title: 'Le guide essentiel', text: 'Pour toutes celles qui veulent des cupcakes qui marquent les esprits.' },
+      ],
+      recipesIntro: 'Une sélection de recettes de cupcakes uniques, chacune avec ses saveurs en couches et ses finitions élégantes.',
+      recipes: [
+        { title: 'Fraise & romarin', points: ['Gâteau : cupcake vanille moelleux infusé au romarin et au miel', 'Insert : compotée de fraises légèrement mixée, parfumée au romarin', 'Crème : chantilly mascarpone miel-romarin'] },
+        { title: 'Poire & bleu', points: ['Gâteau : cupcake vanille au miel tiède et aux morceaux de poire', 'Insert : crème miel et fromage bleu', 'Crème : frosting cream cheese au miel et aux noix'] },
+        { title: 'Myrtille & kumquat', points: ['Gâteau : cupcake vanille au zeste et au jus de kumquat', 'Insert : compotée kumquat-myrtille', 'Crème : frosting cream cheese aux zestes de kumquat confits'] },
+        { title: 'Chocolat au lait & sésame noir', points: ['Gâteau : cupcake chocolat au lait à la pâte de sésame noir', 'Insert : praliné sésame noir', 'Crème : crème mascarpone chocolat au lait et pâte de sésame'] },
+        { title: 'Patate douce & épices chai', points: ['Gâteau : cupcake épicé à la purée de patate douce et aux épices chai', 'Insert : caramel épicé', 'Crème : frosting cream cheese au miel épicé'] },
+        { title: 'Rose & framboise lyophilisée', points: ['Gâteau : cupcake parfumé à la rose', 'Insert : gelée framboise-rose', 'Crème : chantilly mascarpone à la rose'] },
+        { title: 'Caramel pécan & banane', points: ['Gâteau : cupcake banane aux noix de pécan concassées', 'Insert : caramel au beurre salé', 'Crème : frosting cream cheese au caramel au beurre salé'] },
+        { title: 'Citron confit & gingembre', points: ['Gâteau : cupcake léger au citron et au gingembre frais râpé', 'Insert : lemon curd infusé au gingembre', 'Crème : chantilly mascarpone au citron'] },
+        { title: 'Matcha & badiane', points: ['Gâteau : cupcake matcha à la badiane', 'Insert : cœur chocolat blanc caramélisé', 'Crème : frosting mascarpone et chocolat blanc'] },
+        { title: 'Safran & amande', points: ['Gâteau : cupcake amande au lait infusé au safran', 'Insert : crème amande-safran', 'Crème : mascarpone au miel infusé au safran'] },
+      ],
+      features: [
+        { icon: 'isax-star-1', title: 'Saveurs rares et d’exception', text: 'Des créations raffinées aux associations de saveurs rares, loin de l’ordinaire.' },
+        { icon: 'isax-cup', title: 'Textures d’une légèreté parfaite', text: 'Des textures incroyablement légères, parfaitement équilibrées.' },
+        { icon: 'isax-magic-star', title: 'Recettes moins sucrées', text: 'Moins de sucre, toujours aussi gourmand.' },
+        { icon: 'isax-tree', title: 'Ingrédients naturels', text: 'Des ingrédients 100% naturels.' },
+        { icon: 'isax-cake', title: 'Idéal pour le cake design', text: 'Des crèmes et ganaches stables, adaptées à toutes les décorations.' },
+        { icon: 'isax-people', title: 'Accessible à toutes', text: 'Pour les professionnelles comme pour les débutantes.' },
+        { icon: 'isax-verify', title: 'Testé et validé', text: 'Déjà testé et validé par nos élèves.' },
+        { icon: 'isax-category', title: 'Une carte variée', text: '10 saveurs différentes pour une carte unique et diversifiée.' },
+      ],
+      editionNote: 'Édition anglaise',
     },
     ar: {
       tagline: 'سارالوف — مجموعة حصرية',
@@ -196,6 +242,51 @@ const alchemy: EbookShowcase = {
         { icon: 'isax-category', title: 'Varied portfolio', text: '10 different flavours to combine for a varied, unique portfolio.' },
       ],
       editionNote: 'French edition',
+    },
+    fr: {
+      tagline: 'Saralöwe — Collection exclusive',
+      intro:
+        'Alchemy in Layers est un voyage au cœur du cake design : 10 recettes exclusives, pensées en couches pour garantir goût, élégance et stabilité. ' +
+        'Chaque base, chaque insert et chaque crème a été soigneusement élaboré pour sublimer vos créations et vous offrir une parfaite maîtrise, entre art et technique.',
+      highlight: 'Des recettes précises, testées par nos élèves',
+      bullets: [
+        'Des recettes pensées pour le cake design',
+        'L’alliance de la science et de la créativité',
+        '10 créations exclusives et innovantes',
+      ],
+      aboutTitle: 'Un guide révolutionnaire',
+      about:
+        'Ce livre allie l’art ancestral de l’alchimie aux techniques de la pâtisserie moderne. Chaque recette est le fruit d’années de mise au point pour atteindre l’équilibre parfait entre goût, texture et présentation.',
+      cards: [
+        { icon: 'isax-tick-circle', title: 'Recettes testées', text: 'Chaque recette a été rigoureusement testée pour garantir un résultat parfait.' },
+        { icon: 'isax-star-1', title: 'Saveurs uniques', text: 'Des associations de saveurs inédites qui séduiront vos invités.' },
+        { icon: 'isax-award', title: 'Esthétique parfaite', text: 'Des créations spectaculaires, d’une tenue irréprochable.' },
+        { icon: 'isax-magic-star', title: 'Le guide essentiel', text: 'Pour toutes celles qui veulent réaliser des gâteaux impressionnants.' },
+      ],
+      recipesIntro: '10 recettes de layer cakes, chacune avec sa base, son insert, sa crème de montage et sa crème de couverture.',
+      recipes: [
+        { title: 'Pistache & fruits rouges', points: ['Base : Molly cake pistache', 'Insert : gelée de fruits rouges', 'Crème de montage : chantilly pistache', 'Crème de couverture : ganache montée pistache structurée'] },
+        { title: 'Brownie praliné croustillant', points: ['Base : brownie fondant au chocolat noir', 'Insert : gianduja praliné croustillant', 'Crème de montage : ganache montée praliné-noisette', 'Couverture : ganache praliné « dure », chocolat noir ou au lait'] },
+        { title: 'Framboise & rose', points: ['Base : gâteau vanille moelleux', 'Insert : compotée de framboises fraîches', 'Crème de montage : chantilly mascarpone à la rose', 'Crème de couverture : crème au beurre meringue suisse à la rose (SMBC)'] },
+        { title: 'Chocolat noir & cerises', points: ['Base : gâteau intense au chocolat noir', 'Insert : cerise amarena texturée', 'Crème de montage : crémeux cacao', 'Crème de couverture : ganache montée chocolat noir structurée'] },
+        { title: 'Passion, mangue & coco', points: ['Base : gâteau exotique à la mangue', 'Insert : gelée mangue-passion', 'Crème de montage : namelaka coco', 'Crème de couverture : ganache montée coco'] },
+        { title: 'Amande, vanille & chocolat blanc', points: ['Base : gâteau moelleux à l’amande', 'Insert : fondant chocolat blanc (ganache gélifiée)', 'Crème de montage : crème diplomate vanille', 'Crème de couverture : ganache structurée chocolat blanc et praliné amande'] },
+        { title: 'Caramel beurre salé & noisette', points: ['Base : gâteau noisette-vanille', 'Insert : caramel au beurre salé et noisettes caramélisées', 'Crème de montage : namelaka caramel-noisette', 'Crème de couverture : ganache montée chocolat au lait, praliné et gianduja'] },
+        { title: 'Honey cake signature aux épices douces', points: ['Base : génoise au miel', 'Insert : sirop d’imbibage léger miel-citron (facultatif)', 'Crème de montage : ganache montée vanille-citron ultra-stable'] },
+        { title: 'Dulcey croustillant & fleur de sel', points: ['Base : gâteau au muscovado et chocolat Dulcey', 'Insert : croustillant dulce de leche et fleur de sel', 'Crème de montage : chantilly dulce de leche et mascarpone', 'Couverture : ganache Dulcey structurée (alternative à la SMBC)'] },
+        { title: 'Pâte d’amande, orange & chocolat au lait', points: ['Base : gâteau pâte d’amande et zestes d’orange', 'Insert 1 : fondant orange confite et miel', 'Insert 2 (bonus) : crémeux pâte d’amande', 'Crème de montage : chocolat au lait et mascarpone', 'Crème de couverture : ganache chocolat au lait structurée'] },
+      ],
+      features: [
+        { icon: 'isax-star-1', title: 'Les saveurs les plus demandées', text: 'Les saveurs les plus prisées, pour répondre aux attentes de vos clients.' },
+        { icon: 'isax-cup', title: 'Textures légères et parfaites', text: 'Des textures incroyablement légères, parfaitement équilibrées.' },
+        { icon: 'isax-magic-star', title: 'Recettes moins sucrées', text: 'Moins de sucre, toujours aussi gourmand.' },
+        { icon: 'isax-tree', title: 'Ingrédients naturels', text: 'Des ingrédients 100% naturels.' },
+        { icon: 'isax-cake', title: 'Idéal pour le cake design', text: 'Des crèmes et ganaches stables, adaptées à toutes les décorations.' },
+        { icon: 'isax-people', title: 'Accessible à toutes', text: 'Pour les professionnelles comme pour les débutantes.' },
+        { icon: 'isax-verify', title: 'Testé et validé', text: 'Déjà testé et validé par nos élèves.' },
+        { icon: 'isax-category', title: 'Une carte variée', text: '10 saveurs différentes à combiner pour une carte unique et variée.' },
+      ],
+      editionNote: 'Édition française',
     },
     ar: {
       tagline: 'سارالوف — مجموعة حصرية',

@@ -15,13 +15,14 @@ import { assignmentService } from '../services/api/assignment.service';
 import { messageService } from '../services/api/message.service';
 import { setServerNow, serverNowMs } from '../feature-module/lives/LiveParts';
 import './for-you.css';
+import { uiLocale } from '../utils/uiLocale';
 
 type Tone = 'live' | 'gold' | 'rose' | 'plain';
 interface Item { key: string; tone: Tone; icon: string; kicker: string; title: string; sub?: string; cta: string; to: string; rank: number }
 
 const LIVE_SOON_DAYS = 21;
 /** Dates in the page's language (not the phone's), in Morocco time. */
-const loc = (ar: boolean) => (ar ? 'ar-MA' : 'en-GB');
+const loc = (ar: boolean) => ((ar ? 'ar-MA' : uiLocale()));
 const fmtDay = (iso: string, ar: boolean) =>
   new Date(iso).toLocaleDateString(loc(ar), { day: 'numeric', month: 'long', timeZone: 'Africa/Casablanca' });
 const fmtWhen = (iso: string, ar: boolean) =>

@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { uiLang as toUiLang } from '../../utils/uiLocale';
 import { message, Modal } from 'antd';
 import { all_routes } from '../router/all_routes';
 import ebookService, { Ebook } from '../../services/api/ebook.service';
@@ -20,10 +21,10 @@ import { getShowcase, ShowcaseLang, ShowcaseText } from './ebookShowcase';
 import './ebooks-library.css';
 import './ebook-detail.css';
 
-const LANG_NAMES: Record<string, { en: string; ar: string }> = {
-  en: { en: 'English', ar: 'الإنجليزية' },
-  fr: { en: 'French', ar: 'الفرنسية' },
-  ar: { en: 'Arabic', ar: 'العربية' },
+const LANG_NAMES: Record<string, Record<ShowcaseLang, string>> = {
+  en: { en: 'English', fr: 'Anglais', ar: 'الإنجليزية' },
+  fr: { en: 'French', fr: 'Français', ar: 'الفرنسية' },
+  ar: { en: 'Arabic', fr: 'Arabe', ar: 'العربية' },
 };
 
 const localized = (e: Ebook, lang: string) => {
@@ -156,7 +157,7 @@ const EbookDetail: React.FC = () => {
     );
   }
 
-  const uiLang: ShowcaseLang = i18n.language?.startsWith('ar') ? 'ar' : 'en';
+  const uiLang: ShowcaseLang = toUiLang(i18n.language);
   const { title, desc } = localized(ebook, i18n.language);
   const showcase = getShowcase(ebook.slug);
   const sc: ShowcaseText | undefined = showcase?.text[uiLang];

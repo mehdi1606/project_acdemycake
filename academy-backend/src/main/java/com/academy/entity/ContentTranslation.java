@@ -29,4 +29,12 @@ public class ContentTranslation extends BaseEntity {
 
     @Column(name = "translated", nullable = false, columnDefinition = "TEXT")
     private String translated;
+
+    /** True once a person checked or corrected it: never overwritten by the machine. */
+    @Builder.Default
+    @Column(name = "reviewed", nullable = false)
+    private Boolean reviewed = false;
+
+    @Column(name = "source_text", columnDefinition = "TEXT")
+    private String sourceText;
 }

@@ -1,4 +1,4 @@
-/* Language button — names the other language, in its own script */
+/* Language button + menu of the three languages, each in its own script */
 .sl-lang {
   display: inline-flex;
   align-items: center;
@@ -28,7 +28,22 @@
 }
 /* Arabic name always in an Arabic face, even on the English page */
 .sl-lang[lang='ar'] .sl-lang__name { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; font-size: 15px; font-weight: 700; }
-.sl-lang[lang='en'] .sl-lang__name { font-family: 'Montserrat', 'Segoe UI', sans-serif; letter-spacing: 0.02em; }
+.sl-lang[lang='en'] .sl-lang__name,
+.sl-lang[lang='fr'] .sl-lang__name { font-family: 'Montserrat', 'Segoe UI', sans-serif; letter-spacing: 0.04em; }
+.sl-lang__caret {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  margin-inline-start: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+  transition: transform 0.2s ease;
+}
+.sl-lang[aria-expanded='true'] .sl-lang__caret { transform: rotate(180deg); }
 
 /* on burgundy */
 .sl-lang--dark {
@@ -47,3 +62,52 @@
 }
 .sl-lang--light .sl-lang__globe { color: #C5912C; }
 .sl-lang--light:hover { border-color: #C5912C; background: #FBF7EE; }
+
+/* the menu (rendered in <body>, fixed under the button) */
+.sl-lang-menu {
+  position: fixed;
+  z-index: 3000;
+  min-width: 168px;
+  padding: 6px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid rgba(101, 28, 50, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(40, 12, 22, 0.18);
+  animation: sl-lang-in 0.16s ease-out;
+}
+@keyframes sl-lang-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sl-lang-menu { animation: none; } }
+.sl-lang-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #3A1220;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: 'Montserrat', 'Segoe UI', sans-serif;
+  cursor: pointer;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+.sl-lang-menu__item[lang='ar'] { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; font-size: 16px; font-weight: 600; }
+.sl-lang-menu__item:hover { background: #FBF7EE; }
+.sl-lang-menu__item:focus-visible { outline: 2px solid #C5912C; outline-offset: -2px; }
+.sl-lang-menu__item[aria-checked='true'] { color: #651C32; font-weight: 600; background: #F7EFE0; }
+.sl-lang-menu__check {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: #C5912C;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

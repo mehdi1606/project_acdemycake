@@ -13,6 +13,7 @@
  * public URL (`?promo=off` stops it). Preview is visual only — it never changes the price.
  */
 import subscriptionService from '../services/api/subscription.service';
+import { uiLocale } from '../utils/uiLocale';
 
 export type PromoTheme = 'blackfriday' | 'christmas' | 'newyear';
 /** The visual look a theme uses (the New Year offer wears the burgundy Christmas look). */
@@ -134,7 +135,7 @@ export const promoTag = (t: T, theme: PromoTheme) =>
  * Browsers disagree on Africa/Casablanca, so the hour is added by hand and read in UTC.
  */
 export const promoDate = (iso: string, ar: boolean, year = false) =>
-  new Date(Date.parse(iso) + 3600 * 1000).toLocaleDateString(ar ? 'ar-MA' : 'en-GB', { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+  new Date(Date.parse(iso) + 3600 * 1000).toLocaleDateString((ar ? 'ar-MA' : uiLocale()), { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 
 /** Last day of the offer (it ends at midnight, so the day before its end). */
 export const promoLastDay = (p: Promo, ar: boolean) => promoDate(new Date(Date.parse(p.endsAt) - 1000).toISOString(), ar);

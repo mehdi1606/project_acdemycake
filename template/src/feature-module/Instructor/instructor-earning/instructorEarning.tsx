@@ -198,7 +198,8 @@ const StatusBadge = ({ status }: { status?: string }) => {
 
 const InstructorEarning = () => {
   const { t, i18n } = useTranslation();
-  const dateLocale = i18n.language?.startsWith('ar') ? 'ar-MA' : 'en-US'
+import { uiLocale } from '../../../utils/uiLocale';
+  const dateLocale = uiLocale()
   const [activeTab, setActiveTab] = useState<ActiveTab>('earnings')
 
   const [summary, setSummary] = useState<EarningsSummary | null>(null)

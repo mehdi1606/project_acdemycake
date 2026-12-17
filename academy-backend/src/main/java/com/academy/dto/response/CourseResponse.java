@@ -83,6 +83,14 @@ public class CourseResponse {
     private String descriptionAr;
     private String descriptionFr;
 
+    // ── Display text in the visitor's language (null = show the original) ──────
+    private String shortDescriptionTr;
+    private String whatYouWillLearnTr;
+    private String requirementsTr;
+    /** The text as typed, never translated: edit forms start from these. */
+    private String sourceTitle;
+    private String sourceDescription;
+
     @Data
     @Builder
     @NoArgsConstructor
@@ -160,34 +168,43 @@ public class CourseResponse {
                 .titleFr(course.getTitleFr())
                 .descriptionAr(course.getDescriptionAr())
                 .descriptionFr(course.getDescriptionFr())
+                .shortDescriptionTr(com.academy.service.TranslationSupport.translated(course.getShortDescription()))
+                .whatYouWillLearnTr(com.academy.service.TranslationSupport.translated(course.getWhatYouWillLearn()))
+                .requirementsTr(com.academy.service.TranslationSupport.translated(course.getRequirements()))
+                .sourceTitle(course.getTitle())
+                .sourceDescription(course.getDescription())
                 .build();
     }
 
-    private static String currentLang() {
-        Locale locale = LocaleContextHolder.getLocale();
-        String lang = locale != null ? locale.getLanguage() : "en";
-        return lang.startsWith("ar") ? "ar" : "en";
+    private static boolean has(String s) {
+        return s != null && !s.isBlank();
     }
 
+    /**
+     * Title in the visitor's language: a translation typed in the course form wins;
+     * otherwise the machine (or reviewed) translation of the English/original text.
+     */
     private static String pickTitle(Course course) {
-        String lang = currentLang();
-        if ("ar".equals(lang) && course.getTitleAr() != null && !course.getTitleAr().isBlank()) {
-            return course.getTitleAr();
-        }
-        if ("en".equals(lang) && course.getTitleEn() != null && !course.getTitleEn().isBlank()) {
-            return course.getTitleEn();
-        }
-        return course.getTitle();
+        String lang = com.academy.service.TranslationSupport.lang();
+        String typed = switch (lang) {
+            case "ar" -> course.getTitleAr();
+            case "fr" -> course.getTitleFr();
+            default -> course.getTitleEn();
+        };
+        if (has(typed)) return typed;
+        String base = has(course.getTitleEn()) ? course.getTitleEn() : course.getTitle();
+        return com.academy.service.TranslationSupport.localize(base);
     }
 
     private static String pickDescription(Course course) {
-        String lang = currentLang();
-        if ("ar".equals(lang) && course.getDescriptionAr() != null && !course.getDescriptionAr().isBlank()) {
-            return course.getDescriptionAr();
-        }
-        if ("en".equals(lang) && course.getDescriptionEn() != null && !course.getDescriptionEn().isBlank()) {
-            return course.getDescriptionEn();
-        }
-        return course.getDescription();
+        String lang = com.academy.service.TranslationSupport.lang();
+        String typed = switch (lang) {
+            case "ar" -> course.getDescriptionAr();
+            case "fr" -> course.getDescriptionFr();
+            default -> course.getDescriptionEn();
+        };
+        if (has(typed)) return typed;
+        String base = has(course.getDescriptionEn()) ? course.getDescriptionEn() : course.getDescription();
+        return com.academy.service.TranslationSupport.localize(base);
     }
 }

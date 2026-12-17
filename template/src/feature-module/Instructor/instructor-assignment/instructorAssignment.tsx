@@ -382,6 +382,7 @@ const ModalHeader: React.FC<{ title: string; onClose: () => void }> = ({ title, 
 
 const InstructorAssignment: React.FC = () => {
   const { t, i18n } = useTranslation();
+import { uiLocale } from '../../../utils/uiLocale';
   const [assignments, setAssignments] = useState<Assignment[]>([])
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState<boolean>(true)
@@ -447,7 +448,7 @@ const InstructorAssignment: React.FC = () => {
   }, [])
 
   const formatDate = (dateStr?: string) =>
-    dateStr ? new Date(dateStr).toLocaleDateString(i18n.language?.startsWith('ar') ? 'ar-MA' : 'en-US', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'
+    dateStr ? new Date(dateStr).toLocaleDateString(uiLocale(), { day: '2-digit', month: 'short', year: 'numeric' }) : '—'
 
   const openSubmissions = useCallback(async (a: Assignment) => {
     setSelected(a)

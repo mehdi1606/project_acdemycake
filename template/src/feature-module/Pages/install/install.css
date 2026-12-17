@@ -19,11 +19,7 @@
 }
 .sl-inst *, .sl-inst *::before, .sl-inst *::after { box-sizing: border-box; }
 
-.sl-inst__lang {
-  position: absolute; top: 14px; left: 16px;
-  padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(244, 217, 160, 0.45);
-  background: transparent; color: var(--inst-gold-soft); font-size: 0.82rem; font-weight: 600; cursor: pointer;
-}
+.sl-inst__lang { position: absolute; top: 14px; left: 16px; }
 
 .sl-inst__card {
   width: 100%; max-width: 440px; padding: 28px 22px 22px; border-radius: 24px;

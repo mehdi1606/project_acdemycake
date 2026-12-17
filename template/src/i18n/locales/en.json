@@ -1803,7 +1803,8 @@
       "videoTooLarge": "This video is larger than 4 GB. Please compress it or choose a smaller file.",
       "videoUploadError": "The video couldn't be uploaded. Check your connection and try again.",
       "videoUploaded": "Video uploaded successfully! It is ready to stream immediately.",
-      "videoUploading": "Uploading"
+      "videoUploading": "Uploading",
+      "translations": "Translations · FR / AR"
     },
     "coursesPage": {
       "deleteCourse": "Delete Course",
@@ -6251,5 +6252,45 @@
     "unread_one": "{{count}} unread message",
     "unread_other": "{{count}} unread messages",
     "read": "Read"
+  },
+  "courseTr": {
+    "eyebrow": "Translations",
+    "lead": "Type your course in English: the platform translates it into French and Arabic by itself. Read the translations here, fix what is wrong, and mark the good ones as checked. A checked translation is never replaced.",
+    "download": "Download for polishing",
+    "import": "Import polished file",
+    "loading": "Loading translations…",
+    "loadError": "Could not load the translations.",
+    "all": "All texts",
+    "todo": "To check",
+    "translating": "The translator is still working; new translations appear by themselves.",
+    "allChecked": "Every translation of this course is checked.",
+    "original": "Original",
+    "chipWait": "Translating…",
+    "chipChecked": "Checked",
+    "chipMachine": "Machine",
+    "waitPlaceholder": "The translation will appear here. You can also type it yourself.",
+    "looksGood": "Looks good",
+    "saveRegion": "Unsaved changes",
+    "unsaved_one": "{{count}} change not saved",
+    "unsaved_other": "{{count}} changes not saved",
+    "discard": "Undo",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved_one": "{{count}} translation saved",
+    "saved_other": "{{count}} translations saved",
+    "saveError": "Could not save. Please try again.",
+    "importOtherCourse": "This file belongs to another course.",
+    "importEmpty": "This file has no translations to import.",
+    "importBad": "This is not a translations file from this platform.",
+    "module": "Module {{n}}",
+    "lesson": "Lesson {{n}}",
+    "field": {
+      "title": "Title",
+      "shortDescription": "Short description",
+      "description": "Description",
+      "whatYouWillLearn": "What you will learn",
+      "requirements": "Requirements",
+      "text": "Lesson text"
+    }
   }
 }

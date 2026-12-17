@@ -221,12 +221,21 @@ export interface Course {
   titleFr?: string;
   descriptionAr?: string;
   descriptionFr?: string;
+  /** In the visitor's language when it needed translating (null = show the original). */
+  shortDescriptionTr?: string | null;
+  whatYouWillLearnTr?: string | null;
+  requirementsTr?: string | null;
+  /** As typed, never translated: edit forms start from these. */
+  sourceTitle?: string;
+  sourceDescription?: string;
 }
 
 export interface CourseModule {
   id: string;
   title: string;
   description?: string;
+  titleTr?: string | null;
+  descriptionTr?: string | null;
   orderIndex: number;
   lessonsCount?: number;
   totalDurationSeconds?: number;
@@ -236,6 +245,8 @@ export interface CourseModule {
 }
 
 export interface CourseLesson {
+  titleTr?: string | null;
+  descriptionTr?: string | null;
   id: string;
   title: string;
   description?: string;
@@ -256,6 +267,7 @@ export interface CourseLesson {
 export interface LessonDetail extends CourseLesson {
   videoUrl?: string;
   textContent?: string;
+  textContentTr?: string | null;
   resources: LessonResource[];
 }
 

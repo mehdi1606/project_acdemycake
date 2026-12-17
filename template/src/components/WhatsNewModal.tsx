@@ -7,6 +7,7 @@ import { BADGES } from '../config/badges';
 import { LATEST_RELEASE, OPEN_WHATS_NEW_EVENT, PatchTag } from '../config/whatsNew';
 import { OPEN_BADGE_GUIDE_EVENT } from './BadgeGuide';
 import './whats-new.css';
+import { uiLocale } from '../utils/uiLocale';
 
 const SEEN_PREFIX = 'sl_whats_new_seen_';
 
@@ -80,7 +81,7 @@ const WhatsNewModal: React.FC = () => {
     improved: t('whatsNew.tag.improved', 'Improved'),
     admin: t('whatsNew.tag.admin', 'Admin'),
   }[tag]);
-  const date = new Date(release.date).toLocaleDateString(i18n.language === 'ar' ? 'ar-MA' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = new Date(release.date).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
     <div className="sl-wn-overlay" onClick={close}>

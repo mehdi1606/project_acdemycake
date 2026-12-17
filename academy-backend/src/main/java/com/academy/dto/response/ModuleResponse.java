@@ -22,6 +22,9 @@ public class ModuleResponse {
     private String titleAr;
     private String descriptionEn;
     private String descriptionAr;
+    /** Title/description in the visitor's language (null = show the original). */
+    private String titleTr;
+    private String descriptionTr;
     private Integer orderIndex;
     private Integer lessonsCount;
     private Integer totalDurationSeconds;
@@ -40,6 +43,8 @@ public class ModuleResponse {
                 .titleAr(module.getTitleAr())
                 .descriptionEn(module.getDescriptionEn())
                 .descriptionAr(module.getDescriptionAr())
+                .titleTr(com.academy.service.TranslationSupport.translated(module.getTitle()))
+                .descriptionTr(com.academy.service.TranslationSupport.translated(module.getDescription()))
                 .orderIndex(module.getOrderIndex())
                 .lessonsCount(module.getLessons() != null ? module.getLessons().size() : 0)
                 .totalDurationSeconds(module.getTotalDurationSeconds());

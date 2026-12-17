@@ -141,6 +141,8 @@ const CourseWatch: React.FC = () => {
   const [modules,         setModules]         = useState<CourseModule[]>([]);
   const [selectedLesson,  setSelectedLesson]  = useState<CourseLesson | null>(null);
   const [lessonDetail,    setLessonDetail]    = useState<LessonDetail | null>(null);
+  /** Lesson text in the visitor's language when the server translated it. */
+  const lessonText = lessonDetail?.textContentTr || lessonDetail?.textContent;
   const [videoUrl,        setVideoUrl]        = useState<string | null>(null);
   const [videoStartAt,    setVideoStartAt]    = useState<number>(0);
   const [videoAutoPlay,   setVideoAutoPlay]   = useState<boolean>(false);
@@ -672,7 +674,7 @@ const CourseWatch: React.FC = () => {
   const canStart      = !quizPassed && attLeft > 0;
 
   // ── Loading screen ────────────────────────────────────────────────────────
-  const lessonTitles = Object.fromEntries(modules.flatMap((m) => (m.lessons ?? []).map((l) => [l.id, l.title] as [string, string])));
+  const lessonTitles = Object.fromEntries(modules.flatMap((m) => (m.lessons ?? []).map((l) => [l.id, l.titleTr || l.title] as [string, string])));
 
   if (loading) return (
     <div style={{ display:'flex', minHeight:'100vh', background:SIDEBAR_BG, alignItems:'center', justifyContent:'center', flexDirection:'column', gap:16 }}>
@@ -834,7 +836,7 @@ const CourseWatch: React.FC = () => {
                     {allDone ? <i className="fa-solid fa-check" style={{ fontSize:10 }} /> : mi+1}
                   </div>
                   <div style={{ flex:1, minWidth:0 }}>
-                    <p style={{ margin:0, fontSize:12, fontWeight:700, color:WHITE, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{mod.title}</p>
+                    <p style={{ margin:0, fontSize:12, fontWeight:700, color:WHITE, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{mod.titleTr || mod.title}</p>
                     <p style={{ margin:0, fontSize:12, color:'rgba(255,255,255,0.55)', fontWeight:600 }}>{mDone}/{mTotal} {t('common.lessons', 'lessons')}</p>
                   </div>
                   <i className={`fa-solid ${isOpen?'fa-chevron-up':'fa-chevron-down'}`} style={{ fontSize:9, color:'rgba(255,255,255,0.25)', flexShrink:0 }} />
@@ -854,7 +856,7 @@ const CourseWatch: React.FC = () => {
                           key={lesson.id}
                           role="button"
                           onClick={() => { if (!locked) { doSelectLesson(lesson); if (isPhone) setDrawerOpen(false); } }}
-                          title={locked ? t('courseWatch.completePrevFirst', 'Complete the previous lesson first') : lesson.title}
+                          title={locked ? t('courseWatch.completePrevFirst', 'Complete the previous lesson first') : (lesson.titleTr || lesson.title)}
                           style={{
                             display:'flex', alignItems:'center', gap:10,
                             padding: isPhone ? '12px 12px' : '8px 12px', borderRadius:8,
@@ -871,7 +873,7 @@ const CourseWatch: React.FC = () => {
                             fontWeight: isAct ? 700 : 500,
                             color: isAct ? GOLD_L : done ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.7)',
                             overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap',
-                          }}>{lesson.title}</p>
+                          }}>{lesson.titleTr || lesson.title}</p>
                           {!locked && fmtDuration(lesson.videoDurationSeconds) && (
                             <span style={{ fontSize:12, color:'rgba(255,255,255,0.5)', flexShrink:0, fontWeight:700 }}>
                               {fmtDuration(lesson.videoDurationSeconds)}
@@ -929,7 +931,7 @@ const CourseWatch: React.FC = () => {
               </>
             )}
             <span style={{ color:GOLD, fontSize: isPhone ? 13 : 12, fontWeight:700, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth: isPhone ? '100%' : 260 }}>
-              {selectedLesson?.title ?? localCourse?.title ?? course?.title ?? ''}
+              {(selectedLesson?.titleTr || selectedLesson?.title) ?? localCourse?.title ?? course?.title ?? ''}
             </span>
           </div>
 
@@ -962,7 +964,7 @@ const CourseWatch: React.FC = () => {
                   <>
                     <VideoPlayer
                       src={videoUrl}
-                      title={selectedLesson.title}
+                      title={selectedLesson.titleTr || selectedLesson.title}
                       startAt={videoStartAt}
                       autoPlay={videoAutoPlay}
                       onTimeUpdate={handleVideoTimeUpdate}
@@ -1012,18 +1014,18 @@ const CourseWatch: React.FC = () => {
 
                 {/* TEXT */}
                 {selectedLesson.contentType === 'TEXT' && (
-                  <div style={contentHasPdf(lessonDetail?.textContent)
+                  <div style={contentHasPdf(lessonText)
                     ? { padding: isPhone ? '12px 10px 16px' : '20px 24px', maxWidth:1200, margin:'0 auto', width:'100%' }
                     : { padding: isPhone ? '24px 18px' : '32px 48px', maxWidth:820 }}>
-                    {lessonDetail?.textContent ? (
-                      contentHasPdf(lessonDetail.textContent) ? (
+                    {lessonText ? (
+                      contentHasPdf(lessonText) ? (
                         /* PDFs are drawn page by page with pdf.js (no browser PDF reader: no save, no print) */
                         <div className="sl-cw-text-content" style={{ color:'rgba(255,255,255,0.85)', lineHeight:1.8, fontSize:15 }}>
-                          {splitLessonHtml(lessonDetail.textContent).map((part, i) => part.pdfRaw ? (
+                          {splitLessonHtml(lessonText).map((part, i) => part.pdfRaw ? (
                             <div key={`pdf-${i}`} style={{ maxWidth: isPhone ? undefined : 920, margin: '0 auto' }}>
                             <PdfCanvasViewer
                               url={getFileUrl(part.pdfRaw) ?? part.pdfRaw}
-                              title={selectedLesson.title}
+                              title={selectedLesson.titleTr || selectedLesson.title}
                               fallback={<div dangerouslySetInnerHTML={{ __html: renderLessonHtml(`<div class="sl-pdf-embed" data-pdf-url="${part.pdfRaw}"></div>`) }} />}
                             />
                             </div>
@@ -1033,7 +1035,7 @@ const CourseWatch: React.FC = () => {
                         </div>
                       ) : (
                         <div className="sl-cw-text-content" style={{ color:'rgba(255,255,255,0.85)', lineHeight:1.85, fontSize:15 }}
-                          dangerouslySetInnerHTML={{ __html: renderLessonHtml(lessonDetail.textContent) }}
+                          dangerouslySetInnerHTML={{ __html: renderLessonHtml(lessonText) }}
                         />
                       )
                     ) : (
@@ -1048,7 +1050,7 @@ const CourseWatch: React.FC = () => {
                     <div style={{ width:80, height:80, borderRadius:'50%', margin:'0 auto 18px', background: quizPassed ? 'rgba(74,222,128,0.1)' : 'rgba(197,151,62,0.1)', border:`2px solid ${quizPassed?'rgba(74,222,128,0.25)':'rgba(197,151,62,0.25)'}`, display:'flex', alignItems:'center', justifyContent:'center' }}>
                       <i className={`fa-solid ${quizPassed?'fa-trophy':'fa-circle-question'}`} style={{ fontSize:34, color:quizPassed?'#4ADE80':GOLD }} />
                     </div>
-                    <h5 style={{ color:WHITE, fontWeight:800, fontSize:18, marginBottom:8 }}>{selectedLesson.title}</h5>
+                    <h5 style={{ color:WHITE, fontWeight:800, fontSize:18, marginBottom:8 }}>{selectedLesson.titleTr || selectedLesson.title}</h5>
 
                     {quizLoading ? (
                       <div><div style={{ width:26, height:26, borderRadius:'50%', border:`3px solid rgba(197,151,62,0.25)`, borderTopColor:GOLD, animation:'spin 1s linear infinite', margin:'16px auto 10px' }} /></div>
@@ -1125,7 +1127,7 @@ const CourseWatch: React.FC = () => {
               }}>
                 <div style={{ minWidth:0, width: isPhone ? '100%' : undefined }}>
                   <h5 style={{ fontFamily:"'Playfair Display',serif", fontSize: isPhone ? 16 : 17, fontWeight:800, color:'#2C1810', margin:'0 0 3px', overflow:'hidden', textOverflow:'ellipsis', whiteSpace: isPhone ? 'normal' : 'nowrap', lineHeight: isPhone ? 1.35 : undefined }}>
-                    {selectedLesson.title}
+                    {selectedLesson.titleTr || selectedLesson.title}
                   </h5>
                   <span style={{ fontSize:12, color:'#9A8080', fontWeight:600 }}>
                     {t('courseWatch.lessonProgress', { current: lessonIdx+1, total: totalLessons, defaultValue: 'Lesson {{current}} of {{total}}' })}
@@ -1196,7 +1198,7 @@ const CourseWatch: React.FC = () => {
                     {lessonDetail?.description && (
                       <div style={panelStyle}>
                         <h6 style={panelTitle}>{t('courseWatch.aboutThisLesson', 'About this lesson')}</h6>
-                        <p style={{ color:'#4b5563', lineHeight:1.8, margin:0, fontSize:14 }}>{lessonDetail.description}</p>
+                        <p style={{ color:'#4b5563', lineHeight:1.8, margin:0, fontSize:14 }}>{lessonDetail.descriptionTr || lessonDetail.description}</p>
                       </div>
                     )}
                     {course?.shortDescription && (
@@ -1205,11 +1207,11 @@ const CourseWatch: React.FC = () => {
                         <p style={{ color:'#4b5563', lineHeight:1.8, margin:0, fontSize:14 }}>{localCourse?.shortDescription || course.shortDescription}</p>
                       </div>
                     )}
-                    {course?.whatYouWillLearn && (
+                    {(course?.whatYouWillLearnTr || course?.whatYouWillLearn) && (
                       <div style={{ ...panelStyle, background:`linear-gradient(135deg,rgba(197,151,62,0.03),${WHITE})`, border:`1px solid rgba(197,151,62,0.1)` }}>
                         <h6 style={panelTitle}>{t('courseWatch.whatYouWillLearn', "What You'll Learn")}</h6>
                         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))', gap:'8px 16px' }}>
-                          {course.whatYouWillLearn.split('\n').filter(Boolean).map((item, i) => (
+                          {(course.whatYouWillLearnTr || course.whatYouWillLearn)!.split('\n').filter(Boolean).map((item, i) => (
                             <div key={i} style={{ display:'flex', alignItems:'flex-start', gap:8 }}>
                               <div style={{ width:20, height:20, borderRadius:'50%', background:'rgba(16,185,129,0.1)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:1 }}>
                                 <i className="fa-solid fa-check" style={{ color:'#10B981', fontSize:9 }} />
@@ -1220,11 +1222,11 @@ const CourseWatch: React.FC = () => {
                         </div>
                       </div>
                     )}
-                    {course?.requirements && (
+                    {(course?.requirementsTr || course?.requirements) && (
                       <div style={panelStyle}>
                         <h6 style={panelTitle}>{t('courseWatch.requirements', 'Requirements')}</h6>
                         <ul style={{ listStyle:'none', padding:0, margin:0, display:'flex', flexDirection:'column', gap:8 }}>
-                          {course.requirements.split('\n').filter(Boolean).map((item, i) => (
+                          {(course.requirementsTr || course.requirements)!.split('\n').filter(Boolean).map((item, i) => (
                             <li key={i} style={{ display:'flex', alignItems:'flex-start', gap:8, color:'#4b5563', fontSize:13 }}>
                               <div style={{ width:5, height:5, borderRadius:'50%', background:GOLD, flexShrink:0, marginTop:7 }} />
                               {item.replace(/^[-•*]\s*/,'')}

@@ -29,7 +29,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # ── LibreTranslate (self-hosted AR↔EN translation) ──────────────
+  # ── LibreTranslate (self-hosted EN↔FR↔AR translation) ───────────
   libretranslate:
     image: libretranslate/libretranslate:latest
     container_name: academy-translate
@@ -38,7 +38,7 @@ services:
     # (a fresh Docker volume is root-owned; the default non-root user can't write to it).
     user: root
     environment:
-      LT_LOAD_ONLY: "en,ar"        # only load English + Arabic models (faster start)
+      LT_LOAD_ONLY: "en,fr,ar"     # English, French and Arabic models only (faster start)
       LT_UPDATE_MODELS: "false"
     volumes:
       - libretranslate_models:/home/libretranslate/.local/share/argos-translate

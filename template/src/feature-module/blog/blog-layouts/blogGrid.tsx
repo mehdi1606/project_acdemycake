@@ -2,6 +2,7 @@ import MemberBadgeAvatar from '../../../components/MemberBadgeAvatar';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { hideOnError } from '../../../core/common/imageFallback';
 import { useTranslation } from 'react-i18next';
+import { uiLang } from '../../../utils/uiLocale';
 import { Link, useNavigate } from 'react-router-dom';
 import { all_routes } from '../../router/all_routes';
 import AOS from 'aos';
@@ -28,9 +29,11 @@ import { CommentMention } from '../../../services/api/types';
 function timeAgo(dateStr: string, lang: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const days = Math.floor(diff / 86400000);
-  if (days === 0) return lang === 'ar' ? 'اليوم' : 'Today';
-  if (days === 1) return lang === 'ar' ? 'أمس' : 'Yesterday';
-  if (days < 7)  return lang === 'ar' ? `منذ ${days} أيام` : `${days} days ago`;
+  const ui = uiLang(lang);
+  const pick = (en: string, fr: string, ar: string) => (ui === 'ar' ? ar : ui === 'fr' ? fr : en);
+  if (days === 0) return pick('Today', "Aujourd'hui", 'اليوم');
+  if (days === 1) return pick('Yesterday', 'Hier', 'أمس');
+  if (days < 7)  return pick(`${days} days ago`, `il y a ${days} jours`, `منذ ${days} أيام`);
   return new Date(dateStr).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 

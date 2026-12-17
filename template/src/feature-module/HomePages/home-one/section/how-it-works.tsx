@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { all_routes } from '../../../router/all_routes'
 import { useTranslation } from 'react-i18next'
+import { uiLang } from '../../../../utils/uiLocale'
 
 const Howitworks = () => {
     const { i18n } = useTranslation()
@@ -27,6 +28,23 @@ const Howitworks = () => {
                 phrases: ['For Experts & Creators', 'Would you like to teach with us?', 'Join the Elite Instructors program', 'Apply to Join →'],
             },
         },
+        fr: {
+            ornament: 'Votre parcours',
+            title: 'Votre parcours avec SARALÖWE commence ici',
+            subtitle: 'De la passion à la création, de l’apprentissage à l’excellence : SARALÖWE Academy vous accompagne à chaque étape de votre parcours professionnel.',
+            cta: 'Commencez dès aujourd’hui',
+            steps: [
+                { num: '01', icon: 'isax isax-user-add',   title: 'Rejoignez l’Académie',          text: 'Créez votre compte en quelques minutes et choisissez l’abonnement qui correspond à vos objectifs et à vos ambitions.' },
+                { num: '02', icon: 'isax isax-discover-1', title: 'Explorez l’univers des cours', text: 'Parcourez les cours, masterclasses et ressources pensés pour faire progresser vos compétences pas à pas.' },
+                { num: '03', icon: 'isax isax-video-play', title: 'Apprenez et pratiquez',        text: 'Suivez les leçons, réalisez des projets concrets et partagez vos créations pour recevoir les conseils des experts et de la communauté.' },
+                { num: '04', icon: 'isax isax-medal-star', title: 'Franchissez vos étapes',       text: 'Terminez vos cours, collectionnez les badges et obtenez des certificats qui reflètent votre progression et votre niveau au sein de l’académie.' },
+                { num: '05', icon: 'isax isax-teacher',    title: 'Rejoignez les Elite Instructors', text: 'Vous êtes chef, formateur ou expert en pâtisserie et en cake design ? Demandez un compte formateur et rejoignez le réseau Elite Instructors pour proposer vos cours et masterclasses à des milliers d’élèves dans le monde.', highlight: true },
+            ],
+            ad: {
+                aria: 'Devenez Elite Instructor chez SARALÖWE Academy',
+                phrases: ['Pour les experts et créateurs', 'Envie d’enseigner avec nous ?', 'Rejoignez le programme Elite Instructors', 'Postulez maintenant →'],
+            },
+        },
         ar: {
             ornament: 'رحلتكم التعليمية',
             title: 'كيف تبدؤون رحلتكم مع SARALÖWE',
@@ -46,7 +64,7 @@ const Howitworks = () => {
         },
     }
 
-    const L = content[isRtl ? 'ar' : 'en']
+    const L = content[uiLang(i18n.language)]
 
     return (
         <>
@@ -228,7 +246,7 @@ const Howitworks = () => {
                             }} />
                             <img
                                 src={`${process.env.PUBLIC_URL}/assets/img/cake/11.webp`}
-                                alt={isRtl ? 'أكاديمية SARALÖWE — فن الباتيسري' : 'SARALÖWE Academy — Couture Pastry'}
+                                alt={({ en: 'SARALÖWE Academy — Couture Pastry', fr: 'SARALÖWE Academy — Pâtisserie couture', ar: 'أكاديمية SARALÖWE — فن الباتيسري' })[uiLang(i18n.language)]}
                                 style={{ width: '100%', display: 'block', filter: 'brightness(0.96) contrast(1.04)' }}
                                 onError={(e) => {
                                     (e.target as HTMLImageElement).src = `${process.env.PUBLIC_URL}/assets/img/cake/12.webp`

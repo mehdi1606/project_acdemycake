@@ -6,6 +6,7 @@
  */
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { uiLang } from '../../../utils/uiLocale'
 import { contactService, ContactMessagePayload } from '../../../services/api/ticket.service'
 
 // ── Palette (matches home / about pages) ────────────────────────────────────
@@ -72,6 +73,63 @@ const content = {
         { icon: '⏱', heading: 'Fast Response',    body: 'We reply to every message within 48 hours, guaranteed.' },
         { icon: '🌍', heading: 'Arabic & English', body: 'Our team is fully bilingual — write to us in either language.' },
         { icon: '🎂', heading: 'Expert Advice',    body: 'Questions about courses or pastry techniques get answered by Chef Sara herself.' },
+      ],
+    },
+  },
+  fr: {
+    hero: {
+      eyebrow:  'Écrivez-nous',
+      title:    'Contacter SARALÖWE Academy',
+      subtitle: 'Une question, une idée de collaboration, envie de rejoindre notre communauté ? Nous serons ravis de vous lire.',
+    },
+    info: [
+      {
+        icon: '✉',
+        label: 'E-mail',
+        value: 'contact@saralowe.com',
+        href:  'mailto:contact@saralowe.com',
+      },
+      {
+        icon: '📱',
+        label: 'WhatsApp',
+        value: '+212 664 576 477',
+        href:  'https://wa.me/212664576477',
+      },
+      {
+        icon: '📸',
+        label: 'Instagram',
+        value: '@saralowe.academy',
+        href:  'https://www.instagram.com/saracakeartist/',
+      },
+    ],
+    form: {
+      title:       'Envoyez-nous un message',
+      subtitle:    'Nous répondons généralement sous 24 à 48 heures.',
+      name:        'Nom complet',
+      namePh:      'Chef Sara Alawi',
+      email:       'Adresse e-mail',
+      emailPh:     'vous@exemple.com',
+      phone:       'Téléphone / WhatsApp (facultatif)',
+      phonePh:     '+212 6 00 00 00 00',
+      subject:     'Objet',
+      subjectPh:   'Question sur un cours, collaboration…',
+      message:     'Votre message',
+      messagePh:   'Dites-nous comment nous pouvons vous aider…',
+      send:        'Envoyer le message',
+      sending:     'Envoi…',
+      successTitle: 'Message envoyé !',
+      successText:  'Merci de nous avoir écrit. Notre équipe vous répondra sous 24 à 48 heures.',
+      sendAnother:  'Envoyer un autre message',
+      required:     'Champ obligatoire',
+      errorFill:    'Merci de remplir tous les champs obligatoires.',
+      errorFailed:  "Votre message n'a pas pu être envoyé. Réessayez dans une minute, ou contactez-nous directement par e-mail ou WhatsApp (coordonnées sur cette page).",
+    },
+    promise: {
+      title:  'Notre engagement',
+      items: [
+        { icon: '⏱', heading: 'Réponse rapide',      body: 'Nous répondons à chaque message sous 48 heures, c’est promis.' },
+        { icon: '🌍', heading: 'Arabe & anglais',     body: 'Notre équipe est parfaitement bilingue : écrivez-nous dans la langue de votre choix.' },
+        { icon: '🎂', heading: 'Conseils d’experte',  body: 'Les questions sur les cours ou les techniques de pâtisserie reçoivent une réponse de Chef Sara elle-même.' },
       ],
     },
   },
@@ -163,7 +221,7 @@ const labelSt: React.CSSProperties = {
 // ─────────────────────────────────────────────────────────────────────────────
 const ContactUs: React.FC = () => {
   const { i18n } = useTranslation()
-  const lang = i18n.language?.startsWith('ar') ? 'ar' : 'en'
+  const lang = uiLang(i18n.language)
   const c    = content[lang]
   const isAr = lang === 'ar'
   const dir  = isAr ? 'rtl' : 'ltr'
@@ -542,6 +600,8 @@ const ContactUs: React.FC = () => {
               }}>
                 {lang === 'ar'
                   ? '"تصميم الكعك ليس مجرد زينة — إنه سرد القصص بالسكر."'
+                  : lang === 'fr'
+                  ? '« Le cake design n’est pas de la décoration. C’est raconter une histoire en sucre. »'
                   : '"Cake design is not decoration. It is storytelling in sugar."'}
               </p>
               <p style={{ margin: 0, fontSize: 12, color: GOLD, fontWeight: 600, letterSpacing: '0.1em' }}>

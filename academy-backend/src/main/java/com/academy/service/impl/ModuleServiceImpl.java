@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 public class ModuleServiceImpl implements ModuleService {
 
     private final CourseModuleRepository moduleRepository;
+    private final com.academy.service.TranslationService translationService;
     private final CourseService courseService;
     private final UserService userService;
     private final com.academy.security.FileUrlSigner fileUrlSigner;
@@ -71,6 +72,8 @@ public class ModuleServiceImpl implements ModuleService {
                 .build();
 
         module = moduleRepository.save(module);
+        translationService.prewarm(module.getTitle());
+        translationService.prewarm(module.getDescription());
         log.info("Module created: {} in course: {}", module.getTitle(), course.getTitle());
 
         return ModuleResponse.fromEntity(module);
@@ -105,6 +108,8 @@ public class ModuleServiceImpl implements ModuleService {
         }
 
         module = moduleRepository.save(module);
+        translationService.prewarm(module.getTitle());
+        translationService.prewarm(module.getDescription());
         log.info("Module updated: {}", module.getTitle());
 
         return ModuleResponse.fromEntity(module);

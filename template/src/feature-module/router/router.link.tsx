@@ -17,6 +17,7 @@ const CourseCheckout                = lazy(() => import("../Courses/course-check
 const CourseDetails                 = lazy(() => import("../Courses/course-details/courseDetails"));
 const AddNewCourse                  = lazy(() => import("../Courses/add-newCourse/addNewCourse"));
 const CourseManage                  = lazy(() => import("../Instructor/instructor-course/CourseManage"));
+const CourseTranslations            = lazy(() => import("../Instructor/instructor-course/CourseTranslations"));
 
 const InstructorDashboard           = lazy(() => import("../Instructor/instructor-dashboard/instructorDashboard"));
 const InstructorProfile             = lazy(() => import("../Instructor/instructor-profile/instructorProfile"));
@@ -449,6 +450,11 @@ export const publicRoutes = [
   {
     path: `${routes.instructorCourseManage}/:courseId`,
     element: <RoleGuard allowedRoles={['INSTRUCTOR', 'ADMIN']}><CourseManage /></RoleGuard>,
+    route: Route,
+  },
+  {
+    path: `${routes.instructorCourseTranslations}/:courseId`,
+    element: <RoleGuard allowedRoles={['INSTRUCTOR', 'ADMIN']}><CourseTranslations /></RoleGuard>,
     route: Route,
   },
   {

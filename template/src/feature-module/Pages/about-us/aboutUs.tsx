@@ -14,6 +14,7 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { all_routes } from '../../router/all_routes'
+import { uiLang } from '../../../utils/uiLocale'
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 const BURGUNDY = '#6B1D2A'
@@ -129,6 +130,113 @@ const content = {
     ctaTitle:  'Begin Your Journey',
     ctaText:   'Join thousands of Arabic-speaking learners who have discovered the art of cake design under Chef Sara Alawi.',
     ctaBtn:    'Explore Courses',
+  },
+
+  fr: {
+    heroScript:    'Notre histoire',
+    heroTitle:     'SARALÖWE Academy',
+    heroSubtitle:  "Là où l'excellence de la pâtisserie rencontre les élèves arabophones du monde entier — née d'une passion, façonnée par un titre mondial.",
+
+    whoWeScript: 'Qui sommes-nous',
+    whoWeTitle:  "À propos de l'académie",
+    whoWeParagraphs: [
+      "SARALÖWE Academy est une plateforme d'enseignement et une communauté arabophone dédiée aux arts de la pâtisserie et du cake design, fondée par Chef Sara Alaoui — artiste en cake design, formatrice internationale et vice-championne du monde de pâtisserie 2025.",
+      "Cette académie est née d'un rêve commencé au Maroc, nourri par des années d'enseignement, de formation et de communautés privées qui ont réuni des milliers de passionnés à travers le monde. Avec le temps, cette communauté est devenue une ambition plus grande : créer un espace arabe professionnel qui rassemble savoir, créativité et expertise en un seul lieu.",
+      "Nous sommes convaincus que les talents arabes méritent d'atteindre les plus hauts niveaux internationaux, et qu'un enseignement de qualité ouvre de nouvelles portes vers la réussite et la création. C'est pourquoi nous proposons une expérience d'apprentissage moderne, qui allie l'art et la science, pour aider chaque élève à développer ses compétences selon les standards internationaux.",
+      "Notre mission : permettre aux talents arabes d'apprendre, de progresser et de bâtir un avenir professionnel réussi dans l'univers de la pâtisserie.",
+      "Le monde arabe regorge de talents, et il est temps de voir davantage de nos noms, de nos projets et de nos réussites briller sur la scène internationale.",
+      "Bienvenue chez SARALÖWE Academy — une communauté bâtie sur la passion, qui grandit par le savoir et rêve en grand.",
+    ],
+
+    founderScript: 'Qui suis-je',
+    founderTitle:  'Chef Sara Alaoui',
+    founderBadge:  'Vice-championne du monde 2025 · Maroc',
+    founderParagraphs: [
+      'Bonjour, je suis Chef Sara Alaoui.',
+      "Si je devais résumer mon parcours en quelques mots, je dirais qu'il a commencé par la curiosité, qu'il a grandi avec la passion, et qu'il continue encore aujourd'hui.",
+      "Depuis de longues années, je suis attirée par l'univers de la pâtisserie et du cake design — mais je le regardais un peu différemment. Peut-être parce que je viens d'une formation scientifique, j'ai toujours cherché le pourquoi de chaque chose. Savoir comment une recette fonctionne ne me suffisait pas : je voulais comprendre pourquoi elle fonctionne. Je ne visais pas seulement le résultat final, mais la science et les détails qui se cachent derrière.",
+      "Avec le temps, j'ai compris que c'est ainsi que j'aime apprendre — et enseigner. Quand je transmets à mes élèves, je ne m'arrête donc pas au « comment » : j'essaie toujours d'expliquer le « pourquoi », car je crois que la vraie compréhension donne la confiance et la capacité de créer et d'évoluer.",
+      "Tout au long de mon parcours, j'ai eu l'honneur d'accompagner des milliers d'élèves du monde entier, et de voir des personnes arrivées à pas hésitants devenir des professionnels, des chefs d'entreprise et des formateurs à leur tour. Je ne vous le cache pas : ces moments m'ont toujours été plus précieux que n'importe quel titre ou trophée.",
+      "Et même si j'ai eu la chance de représenter le Maroc à l'international et de décrocher le titre de vice-championne du monde de pâtisserie 2025, ce qui me rend le plus heureuse aujourd'hui, c'est de voir le savoir passer d'une personne à l'autre, et de faire partie d'une nouvelle histoire de réussite.",
+      "Je crois qu'apprendre est un voyage sans fin, et que le plus beau, c'est de ne jamais le faire seul. C'est pour cela qu'est née SARALÖWE Academy : un espace qui réunit des personnes animées par la même passion, pour apprendre, grandir et rêver ensemble.",
+      "Je suis ravie de partager avec vous ce que j'ai appris au fil de ces années, et j'ai hâte de faire partie de votre parcours, comme vous faites désormais partie du mien.",
+    ],
+    founderQuote:  "« Bienvenue — j'espère que vous trouverez ici non seulement du savoir, mais aussi de l'inspiration. »",
+
+    blogScript:    'Édition spéciale',
+    blogTitle:     'Sous le soleil de la mandarine',
+    blogSubtitle:  "L'histoire derrière le Championnat du monde",
+    blogIntro:     "Un voyage littéraire au cœur de la création d'une pièce primée — du silence avant l'appel aux lumières de Rome.",
+
+    chapters: [
+      {
+        num: 'I',
+        title: "L'annonce",
+        text: "Quand les résultats ont été annoncés, j'ai eu l'impression que le temps s'arrêtait. Pour la première fois de l'histoire du Maroc — et pour la première fois en Afrique — notre équipe a remporté la deuxième place en cake design. Une victoire pour les hommes comme pour les femmes. Un instant gravé à jamais, une nouvelle page de notre histoire culinaire. C'était ma première expérience : juste un rêve, une équipe et une détermination sans faille. Je suis Chef Sara Alawi, cake designer. Voici mon histoire.",
+        pullQuote: 'Pour la première fois en Afrique — notre équipe a remporté la deuxième place en cake design.',
+      },
+      {
+        num: 'II',
+        title: 'Avant le silence',
+        text: "Il y a une part de cette histoire que je n'avais jamais racontée. Avant Rome, avant les projecteurs et la fièvre de la compétition, j'étais dans un calme absolu. J'avais pris du recul, convaincue d'avoir besoin d'une longue pause — peut-être plus longue que nécessaire. Certains jours, je pensais ne jamais revenir. Mon retour n'a pas commencé par un plan ou une stratégie, mais par un appel téléphonique. M. Amin, PDG de Mastergill, suivait discrètement mon travail depuis 2012 et croyait en moi sans me le dire. Puis il m'a demandé : « Seriez-vous intéressée pour représenter le Maroc au concours de cake design à Rome ? »",
+        pullQuote: "Mon retour n'a pas commencé par un plan — mais par un appel téléphonique.",
+      },
+      {
+        num: 'III',
+        title: 'La partenaire',
+        text: "La réponse est sortie plus vite que les battements de mon cœur : « Absolument — Sara El-Fattouh. » Depuis dix ans, elle était mon bras droit, mon miroir, ma partenaire dans le chaos et la beauté de ce métier. Nous avions partagé de longues nuits, des victoires discrètes, des échecs douloureux, et ces rares moments où tout se passe parfaitement. Si je devais porter le Maroc jusqu'à Rome, c'est elle qui méritait d'être à mes côtés.",
+        pullQuote: null,
+      },
+      {
+        num: 'IV',
+        title: 'Le thème',
+        text: "Le thème était : « Représentez la beauté de votre nature. » Dès que je l'ai lu, quelque chose s'est illuminé en moi. La nature marocaine — nos couleurs, nos paysages, notre âme. Avec cette joie est arrivée une vague de responsabilité. Ce n'était plus seulement un gâteau : c'était devenu le portrait d'un pays. L'idée s'est imposée, nette et audacieuse : représenter le Maroc du Sahara jusqu'au Nord. Un seul gâteau, une seule structure, un voyage le long de la colonne vertébrale du pays.",
+        pullQuote: "Ce n'était plus seulement un gâteau : c'était devenu le portrait d'un pays.",
+      },
+      {
+        num: 'V',
+        title: 'Les couleurs',
+        text: "Puis est venue la palette — sans doute le deuxième plus grand défi. Les couleurs portent des émotions profondes ; elles donnent toute sa personnalité à une œuvre. Pourquoi était-ce si difficile ? Parce que le Maroc a tout. Le souffle doré et chaud du Sahara, le bleu profond du Nord, le rouge terreux de l'architecture traditionnelle, le vert luxuriant de nos vallées, et des couchers de soleil couleur mandarine. Comment choisir quelques couleurs quand votre pays est un spectre entier ? Le bleu profond pour le Nord, l'or chaud pour le Sud, le vert des vallées, et cette lueur orangée qui nous suit partout. Une palette qui vibre de l'âme du Maroc dans chaque nuance.",
+        pullQuote: 'Comment choisir quelques couleurs quand votre pays est un spectre entier ?',
+      },
+      {
+        num: 'VI',
+        title: 'La saveur',
+        text: "Je suis allée droit vers la mandarine et l'orange : elles collaient au concept, représentaient le Maroc et apportaient fraîcheur et éclat à l'idée. Mais la saveur seule ne suffisait pas. Je voulais une touche marocaine qui apporte une texture singulière et une vraie identité ; j'ai donc choisi de fins rouleaux de filo croustillants. Le gâteau entier était recouvert d'une ganache au chocolat noir 72 % pour stabiliser l'extérieur, liée à une ganache au chocolat blanc et à une purée de mandarine. Cette composition est devenue la base de la mélodie « Sous le soleil de la mandarine ».",
+        pullQuote: null,
+      },
+      {
+        num: 'VII',
+        title: 'Sous le soleil de la mandarine',
+        text: "« Sous le soleil de la mandarine » — le titre du projet m'est venu tout naturellement. La mandarine (Youssfi), comme chacun sait, vient de Tanger, la ville où je suis née. J'ai choisi « Sous le soleil » parce que le Maroc commence tout au nord — à Tanger, ma ville — et s'étend au sud jusqu'au Sahara. Tout le pays vit sous une même longue ligne de soleil, de couleurs et de paysages. Ce titre m'a semblé parfait dès le premier instant : il réunissait l'idée, l'atmosphère, la culture et mon histoire personnelle en une seule phrase.",
+        pullQuote: 'Tanger, la ville où je suis née — et d’où vient la mandarine.',
+      },
+      {
+        num: 'VIII',
+        title: 'Les figurines',
+        text: "Pendant la phase de décoration, nous avons travaillé les figurines, les arbres et les feuilles — plus de deux mille feuilles, au passage. Nous avons créé des personnages représentant le Maroc du nord au sud : une femme de la montagne en tenue traditionnelle tenant son chat, symbole du Nord et des montagnes de Tanger et Chefchaouen ; un lion fort et fier, symbole du Moyen Atlas ; un homme du désert pour le Sahara ; et à la base de la pièce, un dromadaire traversant le désert. Aucun moule, aucun outil en silicone : tout a été fait à la main. Pas de raccourcis, pas de formes toutes faites — seulement nos mains, notre culture et notre vision.",
+        pullQuote: 'Plus de deux mille feuilles — pas de raccourcis, pas de formes toutes faites.',
+      },
+      {
+        num: 'IX',
+        title: 'La pression',
+        text: "Je plaisantais sans cesse avec Chef Sara El-Fattouh en disant que nous arriverions au concours comme des morts-vivants — et ce n'était pas loin de la vérité. Mon fils passait ses examens, et mon bébé avait encore besoin d'être allaité. Imaginez devoir vous concentrer sur le modelage et des structures architecturales quand votre enfant a besoin de vous toutes les quelques heures. Mes mains tremblaient de fatigue, et mon corps lâchait complètement. Ce que les gens ne voient pas, c'est le poids émotionnel derrière ce travail : ce n'est pas seulement du sucre, du chocolat et de la décoration. C'est une question de sacrifices, de choix entre être mère, enseignante, cheffe d'entreprise et compétitrice — tout à la fois.",
+        pullQuote: "Ce n'est pas seulement du sucre et du chocolat. C'est choisir entre être mère, enseignante et compétitrice — tout à la fois.",
+      },
+      {
+        num: 'X',
+        title: 'Départ pour Rome',
+        text: "Le moment est venu de quitter Tanger, de traverser le pays jusqu'à l'aéroport de Casablanca et d'ouvrir le chapitre qui poursuivait mes rêves depuis des mois. Mon mari a tenu à conduire lui-même : il voulait me souhaiter bonne chance et me tenir la main une dernière fois avant Rome. Toute l'équipe marocaine était à l'aéroport. Une petite armée, portée par le même rêve. Nous avons décollé. Nous sommes arrivés à Rome — fatigués, sains et saufs, pleins d'espoir et prêts à écrire une nouvelle page de l'histoire artistique du Maroc. ...À suivre.",
+        pullQuote: 'Une petite armée, portée par le même rêve.',
+      },
+    ],
+
+    readMore:  'Lire la suite',
+    readLess:  'Réduire',
+    ctaScript: 'Votre parcours vous attend',
+    ctaTitle:  'Commencez votre parcours',
+    ctaText:   "Rejoignez des milliers d'élèves arabophones qui ont découvert l'art du cake design avec Chef Sara Alawi.",
+    ctaBtn:    'Découvrir les cours',
   },
 
   ar: {
@@ -444,7 +552,8 @@ const GoldDivider: React.FC = () => (
 const AboutUs: React.FC = () => {
   const { i18n } = useTranslation()
   const isRtl = i18n.language === 'ar'
-  const c = content[isRtl ? 'ar' : 'en']
+  const lang = uiLang(i18n.language)
+  const c = content[lang]
   const route = all_routes
 
   const pageStyle: React.CSSProperties = {
@@ -906,7 +1015,7 @@ const AboutUs: React.FC = () => {
             fontSize: '1.05rem',
             color: MUTED,
           }}>
-            {isRtl ? '...يتبع' : '...To be continued'}
+            {isRtl ? '...يتبع' : lang === 'fr' ? '...À suivre' : '...To be continued'}
           </div>
         </div>
       </section>

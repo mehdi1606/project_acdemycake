@@ -5,6 +5,7 @@ import { all_routes } from '../../router/all_routes';
 import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
 import certificateService from '../../../services/api/certificate.service';
 import { Certificate } from '../../../services/api/types';
+import { uiLocale } from '../../../utils/uiLocale';
 
 const PINK_BG = '#FBF6F6';
 const CRIMSON = '#651C32';
@@ -61,7 +62,7 @@ const StudentCertificates = () => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleDateString(i18n.language?.startsWith('ar') ? 'ar-MA' : 'en-US', {
+    return new Date(dateStr).toLocaleDateString(uiLocale(), {
       day: '2-digit', month: 'long', year: 'numeric',
     });
   };

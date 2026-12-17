@@ -34,6 +34,10 @@ public class LessonResponse {
     private Boolean isPublished;
     private Integer orderIndex;
     private String textContent;
+    /** Title/description/text in the visitor's language (null = show the original). */
+    private String titleTr;
+    private String descriptionTr;
+    private String textContentTr;
     private List<LessonResourceResponse> resources;
 
     /**
@@ -54,8 +58,13 @@ public class LessonResponse {
         resources.forEach(r -> r.setUrl(signer.sign(r.getUrl())));
         return outline(lesson)
                 .textContent(signer.signReferencesIn(lesson.getTextContent()))
+                .textContentTr(signTr(signer, com.academy.service.TranslationSupport.translated(lesson.getTextContent())))
                 .resources(resources)
                 .build();
+    }
+
+    private static String signTr(FileUrlSigner signer, String text) {
+        return text == null ? null : signer.signReferencesIn(text);
     }
 
     public static List<LessonResourceResponse> parseResources(String json) {
@@ -76,6 +85,8 @@ public class LessonResponse {
                 .moduleId(lesson.getModule().getId())
                 .title(lesson.getTitle())
                 .description(lesson.getDescription())
+                .titleTr(com.academy.service.TranslationSupport.translated(lesson.getTitle()))
+                .descriptionTr(com.academy.service.TranslationSupport.translated(lesson.getDescription()))
                 .contentType(lesson.getContentType())
                 .videoDurationSeconds(lesson.getVideoDurationSeconds())
                 .videoThumbnailUrl(lesson.getVideoThumbnailUrl())

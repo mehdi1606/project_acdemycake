@@ -39,7 +39,7 @@ const ExperienceChooser: React.FC<{ onChoose: (mode: Experience) => void }> = ({
 
   useEffect(() => {
     document.documentElement.setAttribute('dir', ar ? 'rtl' : 'ltr');
-    document.documentElement.setAttribute('lang', ar ? 'ar' : 'en');
+    document.documentElement.setAttribute('lang', ar ? 'ar' : (i18n.language || 'en').slice(0, 2));
   }, [ar]);
   useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
 
@@ -61,7 +61,9 @@ const ExperienceChooser: React.FC<{ onChoose: (mode: Experience) => void }> = ({
     <div className={`exc${leaving ? ` exc--leaving exc--to-${leaving}` : ''}`} role="dialog" aria-modal="true" aria-labelledby="exc-q">
       <div className="exc__sky" aria-hidden="true"><span /><span /></div>
       <div className="exc__lang">
-        <button type="button" className={!ar ? 'is-on' : ''} onClick={() => i18n.changeLanguage('en')} lang="en">EN</button>
+        <button type="button" className={(i18n.language || 'en').startsWith('en') ? 'is-on' : ''} onClick={() => i18n.changeLanguage('en')} lang="en">EN</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" className={(i18n.language || '').startsWith('fr') ? 'is-on' : ''} onClick={() => i18n.changeLanguage('fr')} lang="fr">FR</button>
         <span aria-hidden="true">·</span>
         <button type="button" className={ar ? 'is-on' : ''} onClick={() => i18n.changeLanguage('ar')} lang="ar">العربية</button>
       </div>
