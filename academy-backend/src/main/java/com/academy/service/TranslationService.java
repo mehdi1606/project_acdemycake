@@ -108,7 +108,7 @@ public class TranslationService {
 
         String target = normalizeLang(targetLang);
         String source = sourceLang(text);
-        if (source.equals(target)) return text;          // already in the wanted language
+        if (source.equals(target)) return sameLanguage(text, target);   // already in the wanted language
 
         String hash   = sha256(text);
         String memKey = hash + ':' + target;
@@ -141,6 +141,34 @@ public class TranslationService {
             }
         }
         return text;
+    }
+
+    private static final String NO_OVERRIDE = "\u0000";
+    private static final java.util.regex.Pattern LATIN_WORD = java.util.regex.Pattern.compile("[A-Za-z]{3,}");
+
+    /**
+     * A text already in the visitor's language is shown as written, unless a person
+     * stored a checked version for that language: used for Arabic texts written
+     * bilingually (Arabic + English), where Arabic visitors get the Arabic part only.
+     */
+    private String sameLanguage(String text, String target) {
+        if (!"ar".equals(target) || !LATIN_WORD.matcher(text).find()) return text;
+        String key = sha256(text) + ':' + target;
+        String cached = memCache.get(key);
+        if (cached != null) return NO_OVERRIDE.equals(cached) ? text : cached;
+        String out = text;
+        try {
+            var row = repository.findByTextHashAndTargetLang(sha256(text), target);
+            if (row.isPresent() && Boolean.TRUE.equals(row.get().getReviewed())
+                    && row.get().getTranslated() != null && !row.get().getTranslated().isBlank()) {
+                out = row.get().getTranslated();
+            }
+        } catch (Exception e) {
+            log.debug("translation override lookup failed: {}", e.getMessage());
+            return text;
+        }
+        memCache.put(key, out.equals(text) ? NO_OVERRIDE : out);
+        return out;
     }
 
     /** Like {@link #localize} but null when no translation is available (yet) or none is needed. */
