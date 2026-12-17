@@ -1,3 +1,4 @@
+import { uiLocale } from '../../../utils/uiLocale';
 import React, { useState, useEffect, useCallback } from 'react'
 import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout'
 import LxEmptyState from '../../../components/LxEmptyState';
@@ -382,7 +383,6 @@ const ModalHeader: React.FC<{ title: string; onClose: () => void }> = ({ title, 
 
 const InstructorAssignment: React.FC = () => {
   const { t, i18n } = useTranslation();
-import { uiLocale } from '../../../utils/uiLocale';
   const [assignments, setAssignments] = useState<Assignment[]>([])
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState<boolean>(true)

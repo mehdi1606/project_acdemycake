@@ -1,3 +1,4 @@
+import { uiLocale } from '../../../utils/uiLocale';
 import React, { useState, useEffect, useCallback } from 'react';
 import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
 import { Link } from 'react-router-dom';
@@ -198,7 +199,6 @@ const StatusBadge = ({ status }: { status?: string }) => {
 
 const InstructorEarning = () => {
   const { t, i18n } = useTranslation();
-import { uiLocale } from '../../../utils/uiLocale';
   const dateLocale = uiLocale()
   const [activeTab, setActiveTab] = useState<ActiveTab>('earnings')
 

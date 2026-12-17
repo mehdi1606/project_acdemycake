@@ -1,3 +1,4 @@
+import { uiLocale } from '../../../utils/uiLocale';
 import MemberBadgeAvatar from '../../../components/MemberBadgeAvatar';
 import React, { useState, useEffect } from 'react'
 import { fallbackTo } from '../../../core/common/imageFallback';
@@ -17,7 +18,6 @@ import { getBadgeFromRole } from '../../../config/badges'
 
 const StudentsDetails = () => {
   const { t, i18n } = useTranslation();
-import { uiLocale } from '../../../utils/uiLocale';
   const [searchParams] = useSearchParams()
   const studentId = searchParams.get('studentId')
 
