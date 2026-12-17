@@ -66,6 +66,13 @@ public class LiveSessionController {
         return ResponseEntity.ok(ApiResponse.success("Question sent", service.ask(id, body, user(p))));
     }
 
+    /** A photo to attach to a question (uploaded first; its address goes with the question). */
+    @PostMapping(value = "/api/v1/lives/{id}/questions/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<String>> questionPhoto(@PathVariable UUID id, @RequestParam("file") MultipartFile file,
+                                                             @AuthenticationPrincipal UserPrincipal p) {
+        return ResponseEntity.ok(ApiResponse.success("Photo added", service.uploadQuestionPhoto(id, file, user(p))));
+    }
+
     @PutMapping("/api/v1/lives/{id}/questions/{questionId}")
     public ResponseEntity<ApiResponse<QuestionsView>> editQuestion(@PathVariable UUID id, @PathVariable long questionId,
                                                                    @RequestBody QuestionRequest body,

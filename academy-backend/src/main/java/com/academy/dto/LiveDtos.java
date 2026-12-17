@@ -69,17 +69,18 @@ public final class LiveDtos {
     public record LiveConfig(int maxCapacity, int defaultCapacity, boolean streamingConfigured) {}
 
     /** A question for the chef, sent before (or during) the live. */
-    public record QuestionRequest(String text) {}
+    /** images: addresses returned by the question photo upload (up to 3). */
+    public record QuestionRequest(String text, List<String> images) {}
     public record AnsweredRequest(boolean answered) {}
 
-    public record LiveQuestion(long id, String name, String avatarUrl, String text, boolean answered,
+    public record LiveQuestion(long id, String name, String avatarUrl, String text, List<String> images, boolean answered,
                                @JsonProperty("isMine") boolean isMine, Instant at) {}
 
     /**
      * The questions of one live: the host and staff see them all; everyone else sees their own
      * and whether they may still ask.
      */
-    public record QuestionsView(boolean canAsk, boolean canSeeAll, int maxPerPerson, int maxLength,
+    public record QuestionsView(boolean canAsk, boolean canSeeAll, int maxPerPerson, int maxLength, int maxImages,
                                 long total, List<LiveQuestion> questions) {}
 
     /** One chat line, as sent by the browser (the id lets everyone drop a line they already have). */

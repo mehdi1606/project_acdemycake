@@ -42,6 +42,8 @@ export interface LiveQuestion {
   name: string;
   avatarUrl?: string | null;
   text: string;
+  /** Photos sent with the question (up to maxImages). */
+  images?: string[];
   answered: boolean;
   isMine: boolean;
   at: string;
@@ -53,6 +55,7 @@ export interface QuestionsView {
   canSeeAll: boolean;
   maxPerPerson: number;
   maxLength: number;
+  maxImages?: number;
   total: number;
   questions: LiveQuestion[];
 }
@@ -154,8 +157,15 @@ export const liveService = {
   join: (id: string) => d<JoinInfo>(api.post(`/lives/${id}/join`)),
   goLive: (id: string) => d<LiveCard>(api.post(`/lives/${id}/go-live`)),
   questions: (id: string) => d<QuestionsView>(api.get(`/lives/${id}/questions`)),
-  ask: (id: string, text: string) => d<QuestionsView>(api.post(`/lives/${id}/questions`, { text })),
-  editQuestion: (id: string, qid: number, text: string) => d<QuestionsView>(api.put(`/lives/${id}/questions/${qid}`, { text })),
+  ask: (id: string, text: string, images: string[] = []) => d<QuestionsView>(api.post(`/lives/${id}/questions`, { text, images })),
+  editQuestion: (id: string, qid: number, text: string, images: string[] = []) =>
+    d<QuestionsView>(api.put(`/lives/${id}/questions/${qid}`, { text, images })),
+  /** Uploads one photo for a question and returns its address. */
+  uploadQuestionPhoto: (id: string, file: Blob) => {
+    const fd = new FormData();
+    fd.append('file', file, 'photo.jpg');
+    return apiMultipart.post<string>(`/lives/${id}/questions/photo`, fd).then((r) => r.data);
+  },
   deleteQuestion: (id: string, qid: number) => d<QuestionsView>(api.delete(`/lives/${id}/questions/${qid}`)),
   markAnswered: (id: string, qid: number, answered: boolean) =>
     d<QuestionsView>(api.put(`/lives/${id}/questions/${qid}/answered`, { answered })),

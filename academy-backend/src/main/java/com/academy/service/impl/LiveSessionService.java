@@ -370,6 +370,8 @@ public class LiveSessionService {
 
     public static final int QUESTIONS_PER_PERSON = 3;
     public static final int QUESTION_MAX = 600;
+    public static final int QUESTION_IMAGES_MAX = 3;
+    private static final String QUESTION_PHOTO_DIR = "live-questions";
 
     private long questionCount(UUID sessionId) {
         Long n = jdbc.queryForObject("SELECT count(*) FROM live_questions WHERE session_id = ?", Long.class, sessionId);
@@ -387,25 +389,60 @@ public class LiveSessionService {
                 && (isStaff(me) || mayWatch(me));
     }
 
-    private record QuestionRow(long id, UUID userId, String text, boolean answered, Instant at) {}
+    private record QuestionRow(long id, UUID userId, String text, String images, boolean answered, Instant at) {}
 
     @Transactional(readOnly = true)
     public QuestionsView questions(UUID id, User me) {
         LiveSession s = visibleTo(byId(id), me);
         boolean all = seesAllQuestions(s, me);
-        String sql = "SELECT id, user_id, text, answered, created_at FROM live_questions WHERE session_id = ?"
+        String sql = "SELECT id, user_id, text, images, answered, created_at FROM live_questions WHERE session_id = ?"
                 + (all ? "" : " AND user_id = ?") + " ORDER BY id";
         Object[] args = all ? new Object[]{id} : new Object[]{id, me.getId()};
         List<QuestionRow> rows = jdbc.query(sql, (rs, i) -> new QuestionRow(rs.getLong(1), rs.getObject(2, UUID.class),
-                rs.getString(3), rs.getBoolean(4), rs.getTimestamp(5).toInstant()), args);
+                rs.getString(3), rs.getString(4), rs.getBoolean(5), rs.getTimestamp(6).toInstant()), args);
         Map<UUID, User> people = new HashMap<>();
         users.findAllById(rows.stream().map(QuestionRow::userId).distinct().toList()).forEach(u -> people.put(u.getId(), u));
         List<LiveQuestion> list = rows.stream().map(r -> {
             User u = people.get(r.userId());
             return new LiveQuestion(r.id(), u == null ? "—" : displayName(u), u == null ? null : u.getAvatarUrl(),
-                    r.text(), r.answered(), me.getId().equals(r.userId()), r.at());
+                    r.text(), splitImages(r.images()), r.answered(), me.getId().equals(r.userId()), r.at());
         }).toList();
-        return new QuestionsView(mayAsk(s, me), all, QUESTIONS_PER_PERSON, QUESTION_MAX, questionCount(id), list);
+        return new QuestionsView(mayAsk(s, me), all, QUESTIONS_PER_PERSON, QUESTION_MAX, QUESTION_IMAGES_MAX, questionCount(id), list);
+    }
+
+    private static List<String> splitImages(String stored) {
+        if (stored == null || stored.isBlank()) return List.of();
+        return java.util.Arrays.stream(stored.split("\n")).map(String::trim).filter(x -> !x.isEmpty()).toList();
+    }
+
+    /** Only photos uploaded through the question photo upload are kept (at most 3), one per line. */
+    private String cleanImages(List<String> raw) {
+        if (raw == null || raw.isEmpty()) return null;
+        String base = files.getFileUrl(QUESTION_PHOTO_DIR + "/");
+        java.util.LinkedHashSet<String> ok = new java.util.LinkedHashSet<>();
+        for (String u : raw) {
+            if (u == null) continue;
+            String url = u.trim();
+            if (!url.startsWith(base) || !url.substring(base.length()).matches("[0-9a-fA-F-]{36}\\.(jpg|png|webp)")) {
+                throw new BadRequestException("A photo could not be attached. Add it again.");
+            }
+            ok.add(url);
+        }
+        if (ok.size() > QUESTION_IMAGES_MAX) throw new BadRequestException("Up to " + QUESTION_IMAGES_MAX + " photos per question.");
+        return ok.isEmpty() ? null : String.join("\n", ok);
+    }
+
+    /** A photo for a question (JPG, PNG or WebP, checked by its bytes), by someone who may ask. */
+    public String uploadQuestionPhoto(UUID id, MultipartFile file, User me) {
+        LiveSession s = visibleTo(byId(id), me);
+        if (!mayAsk(s, me) && !seesAllQuestions(s, me)) throw new ForbiddenException("Questions are closed for this live.");
+        if (file == null || file.isEmpty()) throw new BadRequestException("Choose a photo.");
+        if (file.getSize() > MAX_COVER_BYTES) throw new BadRequestException("The photo must be 8 MB or less.");
+        byte[] bytes;
+        try { bytes = file.getBytes(); } catch (IOException e) { throw new BadRequestException("The photo could not be read."); }
+        String ext = imageType(bytes);
+        if (ext == null) throw new BadRequestException("Use a JPG, PNG or WebP photo.");
+        return files.getFileUrl(files.storeBytes(bytes, QUESTION_PHOTO_DIR, ext));
     }
 
     private static String cleanQuestion(String raw) {
@@ -424,7 +461,8 @@ public class LiveSessionService {
         if (mine != null && mine >= QUESTIONS_PER_PERSON) {
             throw new BadRequestException("You already sent " + QUESTIONS_PER_PERSON + " questions for this live: edit one of them.");
         }
-        jdbc.update("INSERT INTO live_questions (session_id, user_id, text) VALUES (?, ?, ?)", id, me.getId(), text);
+        String images = cleanImages(req.images());
+        jdbc.update("INSERT INTO live_questions (session_id, user_id, text, images) VALUES (?, ?, ?, ?)", id, me.getId(), text, images);
         return questions(id, me);
     }
 
@@ -436,8 +474,9 @@ public class LiveSessionService {
             throw new BadRequestException("The live has started: questions can no longer be changed.");
         }
         String text = cleanQuestion(req == null ? null : req.text());
-        int n = jdbc.update("UPDATE live_questions SET text = ?, updated_at = now() WHERE id = ? AND session_id = ? AND user_id = ?",
-                text, questionId, id, me.getId());
+        String images = cleanImages(req.images());
+        int n = jdbc.update("UPDATE live_questions SET text = ?, images = ?, updated_at = now() WHERE id = ? AND session_id = ? AND user_id = ?",
+                text, images, questionId, id, me.getId());
         if (n == 0) throw new ResourceNotFoundException("Question not found");
         return questions(id, me);
     }
