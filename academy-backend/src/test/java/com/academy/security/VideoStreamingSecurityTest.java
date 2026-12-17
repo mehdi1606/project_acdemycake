@@ -151,6 +151,7 @@ class VideoStreamingSecurityTest {
 
         lessonService = new LessonServiceImpl(
                 lessonRepository,
+                org.mockito.Mockito.mock(com.academy.service.TranslationService.class),
                 progressRepository,
                 moduleService,
                 userService,
