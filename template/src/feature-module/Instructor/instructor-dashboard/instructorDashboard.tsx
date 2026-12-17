@@ -12,6 +12,7 @@ import { useAppSelector } from '../../../core/redux/hooks';
 import { instructorService } from '../../../services/api/instructor.service';
 import { InstructorDashboard as InstructorDashboardType, Course } from '../../../services/api/types';
 import BadgePopup from '../../../components/BadgePopup';
+import ForYou from '../../../components/ForYou';
 import { getBadgeForUser } from '../../../config/badges';
 import { liveSeatInfo, formatSessionDate } from '../../Courses/course-details/LiveMasterclassBooking';
 import { DashSkeleton } from '../../../components/DashSkeleton';
@@ -147,6 +148,8 @@ const InstructorDashboard = () => {
           </Link>
         </div>
       </div>
+
+      <ForYou />
 
       {loading ? (
         <DashSkeleton stats={4} />

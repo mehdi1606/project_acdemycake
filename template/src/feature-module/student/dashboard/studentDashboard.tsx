@@ -15,6 +15,7 @@ import {
 import { getFileUrl, getImageUrl } from '../../../environment';
 import { hideOnError } from '../../../core/common/imageFallback';
 import BadgePopup from '../../../components/BadgePopup';
+import ForYou from '../../../components/ForYou';
 import InvoiceDownloadButton from '../../../components/InvoiceDownloadButton';
 import { getBadgeForUser, isBadgeEarned, progressOf } from '../../../config/badges';
 
@@ -81,6 +82,9 @@ const StudentDashboard = () => {
           </Link>
         </div>
       </div>
+
+      {/* ── What this member should do next: lives, challenge, homework, messages ── */}
+      <ForYou />
 
       {/* ── Continue where you stopped ── */}
       {!isLoading && resume && (

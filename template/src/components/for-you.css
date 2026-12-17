@@ -1,0 +1,29 @@
+/* "For you today": what this person should do next, on every dashboard. */
+.lx-foryou { margin: 0 0 22px; }
+.lx-foryou, .lx-foryou * { box-sizing: border-box; }
+.lx-foryou__h { margin: 0 0 10px; font-family: 'Playfair Display', Georgia, serif; font-size: 18px; color: #651C32; }
+.lx-foryou__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lx-foryou__item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(101, 28, 50, 0.08), 0 6px 18px rgba(60, 20, 35, 0.05); }
+.lx-foryou__item.is-live { background: linear-gradient(135deg, #651C32, #3E0F20); box-shadow: 0 10px 28px rgba(101, 28, 50, 0.3); }
+.lx-foryou__item.is-gold { box-shadow: 0 0 0 1px rgba(197, 151, 62, 0.45), 0 6px 18px rgba(197, 151, 62, 0.12); }
+.lx-foryou__icon { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 21px;
+  color: #651C32; background: rgba(101, 28, 50, 0.07); }
+.is-gold .lx-foryou__icon { color: #855A0E; background: rgba(197, 151, 62, 0.16); }
+.is-rose .lx-foryou__icon { color: #9E1B32; background: rgba(158, 27, 50, 0.08); }
+.is-live .lx-foryou__icon { background: rgba(255, 255, 255, 0.12); }
+.lx-foryou__dot { width: 12px; height: 12px; border-radius: 50%; background: #FF4D5E; box-shadow: 0 0 0 0 rgba(255, 77, 94, 0.6); animation: lxFyPulse 1.6s infinite; }
+@keyframes lxFyPulse { 70% { box-shadow: 0 0 0 10px rgba(255, 77, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0); } }
+.lx-foryou__body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.lx-foryou__kicker { font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: #855A0E; }
+.lx-foryou__title { font-size: 15px; line-height: 1.35; color: #2B0F1E; overflow-wrap: anywhere; }
+.lx-foryou__sub { font-size: 12.5px; color: rgba(43, 15, 30, 0.65); }
+.is-live .lx-foryou__kicker { color: #FFB3BC; }
+.is-live .lx-foryou__title { color: #fff; }
+.lx-foryou__cta { flex: none; white-space: nowrap; }
+@media (max-width: 575px) {
+  .lx-foryou__item { flex-wrap: wrap; padding: 12px 14px; gap: 10px 12px; }
+  .lx-foryou__body { flex-basis: calc(100% - 56px); }
+  .lx-foryou__cta { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .lx-foryou__dot { animation: none; } }

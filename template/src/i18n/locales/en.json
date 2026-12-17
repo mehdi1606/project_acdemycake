@@ -6215,5 +6215,41 @@
         "salt": "Salt"
       }
     }
+  },
+  "forYou": {
+    "title": "For you today",
+    "liveNow": "Live now",
+    "goHost": "Go to my live",
+    "join": "Join the live",
+    "youHost": "You host a live",
+    "questionsToPrepare_one": "{{count}} question to prepare",
+    "questionsToPrepare_other": "{{count}} questions to prepare",
+    "readQuestions": "Read the questions",
+    "seatBooked": "Your seat is booked",
+    "askChef": "Ask the chef a question",
+    "newLive": "New live with the chef",
+    "seatsLeft_one": "{{count}} seat left",
+    "seatsLeft_other": "{{count}} seats left",
+    "bookSeat": "Book my seat",
+    "challenge": "Cake challenge",
+    "chJoin": "Take part in the cake challenge",
+    "until": "Until {{date}}",
+    "before": "Before {{date}}",
+    "chJoinCta": "Take part",
+    "chFix": "Your entry needs a change",
+    "chFixCta": "Fix my entry",
+    "chSend": "Send the photos of your cake",
+    "chSendCta": "Send my photos",
+    "chVote": "Vote for your favourite cake",
+    "staffVote": "Your vote counts 10 points",
+    "chVoteCta": "Vote",
+    "homework_one": "{{count}} assignment to send",
+    "homework_other": "{{count}} assignments to send",
+    "due": "Due {{date}}",
+    "openHomework": "Open",
+    "messages": "Messages",
+    "unread_one": "{{count}} unread message",
+    "unread_other": "{{count}} unread messages",
+    "read": "Read"
   }
 }

@@ -16,6 +16,7 @@ import ticketService from '../../../services/api/ticket.service';
 import { Course } from '../../../services/api/types';
 import { liveSeatInfo, formatSessionDate } from '../../Courses/course-details/LiveMasterclassBooking';
 import { DashSkeleton } from '../../../components/DashSkeleton';
+import ForYou from '../../../components/ForYou';
 
 const AdminDashboard = () => {
   const { t, i18n } = useTranslation();
@@ -142,6 +143,8 @@ const AdminDashboard = () => {
           </Link>
         </div>
       </div>
+
+      <ForYou />
 
       {isLoading ? (
         <DashSkeleton stats={4} />
