@@ -42,6 +42,23 @@ const NouvelAn: React.FC = () => {
   const [muted, setMuted] = useState(true);
   const video = useRef<HTMLVideoElement>(null);
   const formRef = useRef<HTMLElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  // Phone: a "Order · 450 DH" bar sticks to the bottom once the hero buttons are scrolled past,
+  // and hides again when the form itself is on screen.
+  const [heroOut, setHeroOut] = useState(false);
+  const [formIn, setFormIn] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const a = actionsRef.current;
+    const f = formRef.current;
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.target === a) setHeroOut(!e.isIntersecting && e.boundingClientRect.top < 0);
+      if (e.target === f) setFormIn(e.isIntersecting);
+    }), { threshold: 0 });
+    if (a) io.observe(a);
+    if (f) io.observe(f);
+    return () => io.disconnect();
+  }, [open, done]);
 
   useEffect(() => {
     document.title = 'Le Coffret du Nouvel An · Maison SARALÖWE';
@@ -129,7 +146,7 @@ const NouvelAn: React.FC = () => {
             <strong>450</strong><span>{t('coffret.dh', 'DH')}</span>
           </div>
           <p className="ny-pay">{t('coffret.payNote', 'No online payment: we call you to confirm, you pay on delivery or at pickup.')}</p>
-          <div className="ny-actions">
+          <div className="ny-actions" ref={actionsRef}>
             {open === false ? (
               <span className="ny-closed-pill">{t('coffret.closedPill', 'Orders are closed')}</span>
             ) : (
@@ -295,6 +312,15 @@ const NouvelAn: React.FC = () => {
           </form>
         )}
       </section>
+
+      {open !== false && !done && (
+        <div className={`ny-bar${heroOut && !formIn ? ' is-on' : ''}`} aria-hidden={!(heroOut && !formIn)}>
+          <div className="ny-bar__price"><strong>450</strong> {t('coffret.dh', 'DH')}</div>
+          <button type="button" className="ny-btn ny-btn--gold" onClick={toForm} tabIndex={heroOut && !formIn ? 0 : -1}>
+            {t('coffret.orderNow', 'Order the box')}
+          </button>
+        </div>
+      )}
 
       <footer className="ny-foot">
         <img src={LOGO} alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />

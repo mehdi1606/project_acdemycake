@@ -255,3 +255,57 @@
 @media (prefers-reduced-motion: reduce) {
   .ny-hero::after, .ny-card, .ny-done__seal { animation: none; }
 }
+
+/* ── Phone polish ── */
+.ny-title, .ny-kicker, .ny-h2, .ny-contents { text-wrap: balance; }
+.ny-bar { display: none; }
+@media (max-width: 560px) {
+  .ny-top { padding: 10px 14px; }
+  .ny-top__brand span { display: inline; font-size: 13px; letter-spacing: .16em; }
+  .ny-top__brand img { display: none; }
+  .ny-top__cta { padding: 8px 12px; font-size: 11px; letter-spacing: .08em; }
+  .ny-hero { padding: 32px 18px 44px; gap: 28px; }
+  .ny-kicker { font-size: 10px; letter-spacing: .22em; }
+  .ny-title { font-size: clamp(38px, 11.5vw, 48px); }
+  .ny-contents { font-size: 12px; letter-spacing: .1em; }
+  .ny-btn { padding: 15px 18px; letter-spacing: .06em; font-size: 12.5px; }
+  .ny-film { width: min(280px, 78vw); }
+
+  /* What is inside: a swipe row instead of three tall stacked cards */
+  .ny-inside { padding: 48px 0 44px; }
+  .ny-inside > .ny-kicker, .ny-inside > .ny-h2 { padding: 0 18px; }
+  .ny-cards {
+    display: flex; gap: 12px; max-width: none; margin-top: 24px; padding: 4px 18px 16px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .ny-cards::-webkit-scrollbar { display: none; }
+  .ny-card { flex: 0 0 78%; scroll-snap-align: start; animation: none; }
+  .ny-card__img { aspect-ratio: 1 / 1; }
+  .ny-card__body { padding: 16px 16px 18px; }
+  .ny-card__body h3 { font-size: 21px; }
+  .ny-strip { padding: 0 18px; margin-top: 14px; }
+
+  .ny-steps { padding: 48px 18px; }
+  .ny-steps ol { margin-top: 26px; gap: 20px; }
+  .ny-order { padding: 40px 12px 110px; }
+  .ny-form, .ny-done { padding: 24px 16px; border-radius: 18px; }
+  .ny-foot { padding-bottom: 96px; }
+
+  .ny-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(46, 7, 16, .96); border-top: 1px solid rgba(201, 163, 95, .35);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, .25);
+    transform: translateY(110%); transition: transform .3s ease;
+  }
+  .ny-bar.is-on { transform: none; }
+  .ny-bar__price { color: var(--ny-gold); font-weight: 600; font-size: 13px; letter-spacing: .1em; white-space: nowrap; }
+  .ny-bar__price strong { font: 500 28px/1 var(--ny-serif); color: var(--ny-gold-2); letter-spacing: 0; }
+  .ny-bar .ny-btn { flex: 1; max-width: 220px; padding: 13px 14px; }
+}
+@media (max-width: 340px) {
+  .ny-bar__price strong { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .ny-bar { transition: none; } }
