@@ -12,6 +12,7 @@ import PushOptIn from './PushOptIn';
 import MemberOfferPrompt from './promo/MemberOfferPrompt';
 import DashboardTabBar from './DashboardTabBar';
 import BackButton from './BackButton';
+import HelpAssistant from './help/HelpAssistant';
 import { useLocation } from 'react-router-dom';
 import { all_routes } from '../feature-module/router/all_routes';
 
@@ -98,6 +99,9 @@ const LuxuryDashboardLayout: React.FC<LuxuryDashboardLayoutProps> = ({ children 
 
       {/* Phones: the app-style bottom tab bar */}
       <DashboardTabBar onMenu={handleSidebarToggle} menuOpen={mobileSidebarOpen} />
+
+      {/* Help assistant bubble (sits above the WhatsApp button) */}
+      <HelpAssistant variant="dashboard" />
 
       {/* Floating WhatsApp community button */}
       <a

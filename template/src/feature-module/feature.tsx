@@ -8,6 +8,7 @@ import Footer from "./HomePages/home-one/footer";
 import ChristmasDecor from '../components/season/ChristmasDecor';
 import { useStageAddressSync } from '../experience/useExperience';
 import { ChallengePopup, ChallengeSeal } from '../components/challenge/ChallengeBanners';
+import HelpAssistant from '../components/help/HelpAssistant';
 
 /* Prefixes for dashboard/instructor/admin pages — they provide their
    own luxury layout (topbar + sidebar) via LuxuryDashboardLayout.
@@ -66,6 +67,7 @@ const Feature = () => {
           <ChristmasDecor />
           <ChallengeSeal />
           <ChallengePopup />
+          <HelpAssistant />
         </div>
         <div className="sidebar-overlay" />
       </div>

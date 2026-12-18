@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import HelpAssistant from "../components/help/HelpAssistant";
 
 /* Auth-route shell — renders the outlet directly.
    Error / maintenance pages keep their bg treatment; all other
@@ -41,7 +42,12 @@ const AuthFeature = () => {
   }
 
   // Login / Register / Forgot-password — full-screen, no wrappers
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <HelpAssistant />
+    </>
+  );
 };
 
 export default AuthFeature;
