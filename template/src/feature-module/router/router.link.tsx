@@ -90,6 +90,8 @@ const AdminInvoices                 = lazy(() => import("../admin/invoices/admin
 const AdminCaptures                 = lazy(() => import("../admin/captures/adminCaptures"));
 const AdminBoutique                 = lazy(() => import("../admin/boutique/adminBoutique"));
 const AdminPlatform                 = lazy(() => import("../admin/platform/adminPlatform"));
+const AdminPackOrders               = lazy(() => import("../admin/pack-orders/adminPackOrders"));
+const NouvelAn                      = lazy(() => import("../coffret/NouvelAn"));
 const AdminMonitoring               = lazy(() => import("../admin/monitoring/adminMonitoring"));
 const BoutiquePage                  = lazy(() => import("../Boutique/boutiquePage"));
 const BoutiqueProducts              = lazy(() => import("../Boutique/boutiqueProducts"));
@@ -682,6 +684,11 @@ export const publicRoutes = [
     route: Route,
   },
   {
+    path: routes.adminPackOrders,
+    element: <RoleGuard allowedRoles={['ADMIN']}><AdminPackOrders /></RoleGuard>,
+    route: Route,
+  },
+  {
     path: routes.adminPlatform,
     element: <RoleGuard allowedRoles={['ADMIN']}><SuperAdminOnly><AdminPlatform /></SuperAdminOnly></RoleGuard>,
     route: Route,
@@ -768,6 +775,12 @@ export const publicRoutes = [
 ];
 
 export const authRoutes = [
+  {
+    // The New Year box: its own full-screen page, open to everyone (order request form).
+    path: routes.nouvelAn,
+    element: <NouvelAn />,
+    route: Route,
+  },
   {
     path: routes.connect,
     element: <Connect />,

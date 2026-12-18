@@ -176,6 +176,20 @@ public class SettingsService {
         return v != null && "true".equalsIgnoreCase(v.trim());
     }
 
+    public static final String KEY_COFFRET_OPEN = "pack.coffret.open";
+
+    /** New Year box orders (/ordern): open until the admin closes them. */
+    public boolean isCoffretOpen() {
+        String v = get(KEY_COFFRET_OPEN);
+        return v == null || !"false".equalsIgnoreCase(v.trim());
+    }
+
+    @Transactional
+    public void setCoffretOpen(boolean open) {
+        upsert(KEY_COFFRET_OPEN, Boolean.toString(open));
+        log.info("New Year box orders open={}", open);
+    }
+
     @Transactional
     public void updatePlatformSwitches(Boolean maintenance, Boolean boutiqueOnHold, Boolean livesOpenToFree, Boolean businessLaunched) {
         if (maintenance != null) {

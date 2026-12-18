@@ -62,6 +62,7 @@
 .isax-edit-2:before {content: "\ea30";}
 .isax-element-3:before {content: "\ea33";}
 .isax-element-4:before {content: "\ea34";}
+.isax-export-3:before {content: "\ea45";}
 .isax-eye:before {content: "\ea47";}
 .isax-eye-slash:before {content: "\ea48";}
 .isax-filter:before {content: "\ea4b";}
@@ -149,6 +150,7 @@
 .isax-setting-2:before {content: "\ebde";}
 .isax-shield-cross:before {content: "\ebe7";}
 .isax-shield-tick:before {content: "\ebea";}
+.isax-shop:before {content: "\ebec";}
 .isax-shopping-cart:before {content: "\ebef";}
 .isax-sms:before {content: "\ec05";}
 .isax-sms-notification:before {content: "\ec07";}
@@ -165,17 +167,20 @@
 .isax-timer-pause:before {content: "\ec3b";}
 .isax-trash:before {content: "\ec44";}
 .isax-tree:before {content: "\ec45";}
+.isax-truck-fast:before {content: "\ec4a";}
 .isax-unlimited:before {content: "\ec50";}
 .isax-user:before {content: "\ec52";}
 .isax-user-add:before {content: "\ec53";}
 .isax-user-edit:before {content: "\ec55";}
 .isax-user-search:before {content: "\ec59";}
+.isax-user-tick:before {content: "\ec5c";}
 .isax-verify:before {content: "\ec5d";}
 .isax-video:before {content: "\ec5e";}
 .isax-video-add:before {content: "\ec5f";}
 .isax-video-circle:before {content: "\ec60";}
 .isax-video-play:before {content: "\ec63";}
 .isax-volume-high:before {content: "\ec6d";}
+.isax-volume-slash:before {content: "\ec71";}
 .isax-wallet:before {content: "\ec73";}
 .isax-wallet-2:before {content: "\ec75";}
 .isax-wallet-money:before {content: "\ec7b";}

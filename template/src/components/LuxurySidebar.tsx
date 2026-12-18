@@ -200,6 +200,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
         { title: t('sidebar.subscriptions', 'Subscriptions'), icon: 'isax isax-crown',         route: all_routes.adminSubscriptions },
         { title: t('adminInvoices.nav', 'Invoices'),           icon: 'isax isax-receipt-2',     route: all_routes.adminInvoices },
         { title: t('sidebar.boutique', 'Boutique & brands'),   icon: 'isax isax-shopping-cart', route: all_routes.adminBoutique },
+        { title: t('sidebar.packOrders', 'New Year box orders'), icon: 'isax isax-gift',        route: all_routes.adminPackOrders },
         { title: t('sidebar.coupons', 'Coupons'),                    icon: 'isax isax-discount-shape',   route: all_routes.adminCoupons },
         { title: t('sidebar.analytics', 'Analytics'),                icon: 'isax isax-chart-2',          route: all_routes.adminAnalytics },
         { title: t('sidebar.reports', 'Reports'),                    icon: 'isax isax-document-text',    route: all_routes.adminReports },
