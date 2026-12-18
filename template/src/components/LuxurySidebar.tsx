@@ -64,6 +64,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       items: [
         { title: t('sidebar.cakeServings', 'Cake servings'), icon: 'isax isax-cake',       route: all_routes.toolCakeServings },
         { title: t('sidebar.recipeScaling', 'Recipe scaling'), icon: 'isax isax-maximize-3', route: all_routes.toolRecipeScaling },
+        { title: t('sidebar.gelatin', 'Gelatin converter'), icon: 'isax isax-convert', route: all_routes.toolGelatin },
         { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-element-3', route: all_routes.tools },
       ],
     },
@@ -107,6 +108,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       items: [
         { title: t('sidebar.cakeServings', 'Cake servings'), icon: 'isax isax-cake',       route: all_routes.toolCakeServings },
         { title: t('sidebar.recipeScaling', 'Recipe scaling'), icon: 'isax isax-maximize-3', route: all_routes.toolRecipeScaling },
+        { title: t('sidebar.gelatin', 'Gelatin converter'), icon: 'isax isax-convert', route: all_routes.toolGelatin },
         { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-element-3', route: all_routes.tools },
       ],
     },
@@ -166,6 +168,7 @@ const LuxurySidebar: React.FC<LuxurySidebarProps> = ({ collapsed, onToggle }) =>
       items: [
         { title: t('sidebar.cakeServings', 'Cake servings'), icon: 'isax isax-cake',       route: all_routes.toolCakeServings },
         { title: t('sidebar.recipeScaling', 'Recipe scaling'), icon: 'isax isax-maximize-3', route: all_routes.toolRecipeScaling },
+        { title: t('sidebar.gelatin', 'Gelatin converter'), icon: 'isax isax-convert', route: all_routes.toolGelatin },
         { title: t('sidebar.allTools', 'All tools'),         icon: 'isax isax-element-3', route: all_routes.tools },
       ],
     },

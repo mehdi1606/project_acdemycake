@@ -98,6 +98,7 @@ const BoutiqueBasket                = lazy(() => import("../Boutique/boutiqueBas
 const ToolsPage                     = lazy(() => import("../tools/ToolsPage"));
 const CakeServingCalculator         = lazy(() => import("../tools/CakeServingCalculator"));
 const RecipeScaler                  = lazy(() => import("../tools/RecipeScaler"));
+const GelatinConverter              = lazy(() => import("../tools/GelatinConverter"));
 const BrandSpace                    = lazy(() => import("../brand/brandSpace"));
 const AdminTickets                  = lazy(() => import("../admin/tickets/adminTickets"));
 const AdminMessages                 = lazy(() => import("../admin/messages/adminMessages"));
@@ -545,6 +546,11 @@ export const publicRoutes = [
   {
     path: routes.toolRecipeScaling,
     element: <ProtectedRoute><RecipeScaler /></ProtectedRoute>,
+    route: Route,
+  },
+  {
+    path: routes.toolGelatin,
+    element: <ProtectedRoute><GelatinConverter /></ProtectedRoute>,
     route: Route,
   },
   {

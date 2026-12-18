@@ -366,7 +366,8 @@
     "tools": "Outils",
     "cakeServings": "Parts de gâteau",
     "allTools": "Tous les outils",
-    "recipeScaling": "Adapter une recette"
+    "recipeScaling": "Adapter une recette",
+    "gelatin": "Convertisseur de gélatine"
   },
   "auth": {
     "comingSoon": {
@@ -6234,6 +6235,115 @@
         "butter": "Beurre fondu",
         "vanilla": "Extrait de vanille",
         "salt": "Sel"
+      }
+    },
+    "gelatin": {
+      "title": "Convertisseur de gélatine",
+      "card": "Poudre, feuilles ou masse gélatine, tous les Bloom : le poids exact, l’eau et le nombre de feuilles.",
+      "lead": "Votre recette demande une gélatine et vous en avez une autre ? Obtenez le poids sec exact, l’eau froide et le nombre de feuilles, Bloom par Bloom.",
+      "srcTitle": "Ma recette utilise",
+      "dstTitle": "La gélatine que j’ai",
+      "resTitle": "Utilisez ceci",
+      "example": "Essayer un exemple",
+      "reset": "Recommencer",
+      "typeLabel": "Type de gélatine",
+      "type": {
+        "POWDER": "Poudre",
+        "SHEETS": "Feuilles",
+        "GELATIN_MASS": "Masse gélatine"
+      },
+      "typeSub": {
+        "POWDER": "Granulés secs",
+        "SHEETS": "En feuilles",
+        "GELATIN_MASS": "Déjà hydratée"
+      },
+      "qty": "Quantité dans la recette",
+      "qtyMass": "Masse gélatine dans la recette",
+      "unitLabel": "Compté en",
+      "unit": {
+        "grams": "grammes",
+        "sheets": "feuilles"
+      },
+      "sheetWeight": "Poids d’une feuille",
+      "sheetWeightMine": "Poids d’une de mes feuilles",
+      "sheetHelp": "Divisez le poids du paquet par le nombre de feuilles. Poids habituels :",
+      "srcBloom": "Bloom de la gélatine de la recette",
+      "dstBloom": "Bloom de ma gélatine",
+      "bloomChoose": "Choisir le Bloom",
+      "bloomCustom": "Autre valeur…",
+      "bloomCustomLabel": "Valeur Bloom",
+      "bloomHelp": "Indiqué sur l’emballage. Sinon, demandez au vendeur : nous ne le devinons jamais.",
+      "srcRatio": "Ratio d’eau de cette masse gélatine",
+      "srcRatioHelp": "1:6 signifie 1 g de gélatine pour 6 g d’eau. Le convertisseur retire l’eau avant de convertir.",
+      "dstRatio": "Eau pour l’hydrater",
+      "dstRatioHelp": "Grammes d’eau froide par gramme de poudre. SARALÖWE travaille à 1:6.",
+      "ratioDefault": "SARALÖWE",
+      "ratioCustom": "Autre",
+      "ratioCustomLabel": "Grammes d’eau par gramme de gélatine",
+      "grade": {
+        "bronze": "Bronze",
+        "silver": "Argent",
+        "gold": "Or",
+        "platinum": "Platine"
+      },
+      "need": {
+        "qty": "Saisissez la quantité utilisée dans votre recette.",
+        "srcSheet": "Saisissez le poids d’une feuille utilisée dans la recette.",
+        "srcRatio": "Choisissez le ratio d’eau de la masse gélatine de la recette.",
+        "srcBloom": "Choisissez le Bloom de la gélatine de la recette.",
+        "dstBloom": "Choisissez le Bloom de la gélatine que vous avez."
+      },
+      "err": {
+        "quantity": "La quantité doit être un nombre supérieur à zéro.",
+        "bloom": "Le Bloom doit être un nombre supérieur à zéro.",
+        "targetRatio": "Le ratio d’eau doit être un nombre supérieur à zéro.",
+        "sourceRatio": "Le ratio d’eau doit être un nombre supérieur à zéro.",
+        "targetSheetWeight": "Le poids d’une feuille doit être un nombre supérieur à zéro.",
+        "sourceSheetWeight": "Le poids d’une feuille doit être un nombre supérieur à zéro.",
+        "range": "Ces valeurs dépassent ce que le convertisseur peut calculer.",
+        "sourceType": "Choisissez le type de gélatine.",
+        "targetType": "Choisissez le type de gélatine.",
+        "unit": "Choisissez grammes ou feuilles.",
+        "sheetCountNeedsSheets": "Le nombre de feuilles ne s’utilise qu’avec la gélatine en feuilles."
+      },
+      "res": {
+        "dryOf": "Gélatine sèche à peser",
+        "sheetsOf": "Feuilles de ma gélatine",
+        "sheetsWeigh": "Soit, en poids sec",
+        "water": "Eau froide",
+        "mass": "Masse gélatine prête à l’emploi",
+        "srcDry": "Gélatine sèche dans la recette",
+        "dry": "Gélatine sèche",
+        "sheets": "Feuilles"
+      },
+      "strength": {
+        "same": "Même Bloom : le poids sec ne change pas.",
+        "less": "Votre gélatine est plus forte : ⁦{{pct}} %⁩ de moins suffit.",
+        "more": "Votre gélatine est plus faible : il en faut ⁦{{pct}} %⁩ de plus."
+      },
+      "note": {
+        "noSheetWeight": "Ajoutez le poids d’une feuille pour obtenir le nombre de feuilles. En attendant, pesez les grammes ci-dessus.",
+        "sheets": "Faites tremper les feuilles dans beaucoup d’eau froide, puis essorez-les. Leur eau n’est pas mesurée, donc aucune quantité d’eau n’est indiquée.",
+        "partSheet": "Une partie de feuille : coupez-la, ou pesez les grammes secs pour un résultat exact.",
+        "waterMore": "Cette préparation apporte ⁦{{g}} g⁩ d’eau de plus que la masse gélatine de la recette.",
+        "waterLess": "Cette préparation apporte ⁦{{g}} g⁩ d’eau de moins que la masse gélatine de la recette.",
+        "waterKeep": "Les autres ingrédients ne sont pas modifiés."
+      },
+      "copyBtn": "Copier le résultat",
+      "copy": {
+        "from": "Recette",
+        "to": "Avec ma gélatine"
+      },
+      "disclaimer": "Les conversions de gélatine sont approximatives. La texture finale peut varier selon la formulation, l’origine de la gélatine et le fabricant.",
+      "onlyGelatin": "Pour la gélatine uniquement : pas pour l’agar-agar, la pectine ni les autres gélifiants.",
+      "ref": {
+        "title": "Bloom et grades des feuilles : la référence",
+        "bloom": "Le Bloom mesure la force de gélification : plus le chiffre est élevé, plus le gel est ferme, donc moins il en faut. Le convertisseur applique la règle de la racine carrée utilisée en pâtisserie : une estimation d’un pouvoir gélifiant équivalent, pas une loi physique exacte.",
+        "grade": "Grade",
+        "bloomCol": "Bloom habituel",
+        "sheetCol": "Poids approx. d’une feuille",
+        "note": "Valeurs indicatives, pas des spécifications fabricant. Fiez-vous toujours au Bloom et au poids indiqués sur votre paquet.",
+        "mass": "Masse gélatine : poudre déjà hydratée dans l’eau (par exemple 10 g de poudre + 60 g d’eau = 70 g de masse). Les recettes professionnelles donnent souvent cette masse ; le convertisseur en retire l’eau avant de comparer les Bloom."
       }
     }
   },

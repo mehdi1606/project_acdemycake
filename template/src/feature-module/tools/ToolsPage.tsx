@@ -9,6 +9,8 @@ import LuxuryDashboardLayout from '../../components/LuxuryDashboardLayout';
 import { useAppSelector } from '../../core/redux/hooks';
 import { all_routes } from '../router/all_routes';
 import { ShapeIcon } from './CakeArt';
+import { GelArt } from './GelArt';
+import './gelatin.css';
 import './tools.css';
 
 type ToolUser = { role?: string; subscriptionStatus?: string; subscriptionEndDate?: string } | null | undefined;
@@ -65,6 +67,21 @@ const ToolsPage: React.FC = () => {
             <span className="ck-tool__body">
               <b>{t('tools.recipe.title', 'Recipe Scaling Calculator')}</b>
               <span>{t('tools.recipe.card', 'Double a recipe, adapt it to your mould or to the eggs you have: every quantity, ready to weigh.')}</span>
+            </span>
+            <span className="ck-tool__go">
+              {!allowed && <i className="isax isax-lock-1" aria-label={t('tools.membersOnly', 'Members only')} />}
+              <i className="isax isax-arrow-right-3 ck-flip" />
+            </span>
+          </Link>
+
+          <Link to={all_routes.toolGelatin} className="ck-tool">
+            <span className="ck-tool__art ck-tool__art--gelatin">
+              <GelArt kind="POWDER" />
+              <GelArt kind="SHEETS" />
+            </span>
+            <span className="ck-tool__body">
+              <b>{t('tools.gelatin.title', 'Gelatin Converter')}</b>
+              <span>{t('tools.gelatin.card', 'Powder, sheets or gelatin mass, any Bloom: the exact weight, water and number of sheets.')}</span>
             </span>
             <span className="ck-tool__go">
               {!allowed && <i className="isax isax-lock-1" aria-label={t('tools.membersOnly', 'Members only')} />}

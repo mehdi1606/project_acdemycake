@@ -108,6 +108,7 @@ export const all_routes = {
     tools: '/tools',
     toolCakeServings: '/tools/cake-servings',
     toolRecipeScaling: '/tools/recipe-scaling',
+    toolGelatin: '/tools/gelatin',
     brandSpace: '/brand/space',
     adminTickets: '/admin/tickets',
     adminMessages: '/admin/messages',

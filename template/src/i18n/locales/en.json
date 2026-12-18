@@ -366,7 +366,8 @@
     "tools": "Tools",
     "cakeServings": "Cake servings",
     "allTools": "All tools",
-    "recipeScaling": "Recipe scaling"
+    "recipeScaling": "Recipe scaling",
+    "gelatin": "Gelatin converter"
   },
   "auth": {
     "comingSoon": {
@@ -6214,6 +6215,115 @@
         "butter": "Melted butter",
         "vanilla": "Vanilla extract",
         "salt": "Salt"
+      }
+    },
+    "gelatin": {
+      "title": "Gelatin Converter",
+      "card": "Powder, sheets or gelatin mass, any Bloom: the exact weight, water and number of sheets.",
+      "lead": "Your recipe asks for one gelatin and you have another? Get the exact dry weight, the cold water and the number of sheets, Bloom by Bloom.",
+      "srcTitle": "My recipe uses",
+      "dstTitle": "The gelatin I have",
+      "resTitle": "Use this",
+      "example": "Try an example",
+      "reset": "Start again",
+      "typeLabel": "Type of gelatin",
+      "type": {
+        "POWDER": "Powder",
+        "SHEETS": "Sheets",
+        "GELATIN_MASS": "Gelatin mass"
+      },
+      "typeSub": {
+        "POWDER": "Dry granules",
+        "SHEETS": "Leaves",
+        "GELATIN_MASS": "Already bloomed"
+      },
+      "qty": "Quantity in the recipe",
+      "qtyMass": "Gelatin mass in the recipe",
+      "unitLabel": "Counted in",
+      "unit": {
+        "grams": "grams",
+        "sheets": "sheets"
+      },
+      "sheetWeight": "Weight of one sheet",
+      "sheetWeightMine": "Weight of one of my sheets",
+      "sheetHelp": "Divide the pack weight by the number of sheets. Typical weights:",
+      "srcBloom": "Bloom of the recipe’s gelatin",
+      "dstBloom": "Bloom of my gelatin",
+      "bloomChoose": "Choose the Bloom",
+      "bloomCustom": "Other value…",
+      "bloomCustomLabel": "Bloom value",
+      "bloomHelp": "Written on the packaging. If it isn’t, ask the seller: we never guess it.",
+      "srcRatio": "Water ratio of this gelatin mass",
+      "srcRatioHelp": "1:6 means 1 g of gelatin for 6 g of water. The converter takes the water out before converting.",
+      "dstRatio": "Water to bloom it",
+      "dstRatioHelp": "Grams of cold water per gram of powder. SARALÖWE works at 1:6.",
+      "ratioDefault": "SARALÖWE",
+      "ratioCustom": "Other",
+      "ratioCustomLabel": "Grams of water per gram of gelatin",
+      "grade": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum"
+      },
+      "need": {
+        "qty": "Type the quantity your recipe uses.",
+        "srcSheet": "Type the weight of one sheet used in the recipe.",
+        "srcRatio": "Choose the water ratio of the recipe’s gelatin mass.",
+        "srcBloom": "Choose the Bloom of the recipe’s gelatin.",
+        "dstBloom": "Choose the Bloom of the gelatin you have."
+      },
+      "err": {
+        "quantity": "The quantity must be a number above zero.",
+        "bloom": "The Bloom must be a number above zero.",
+        "targetRatio": "The water ratio must be a number above zero.",
+        "sourceRatio": "The water ratio must be a number above zero.",
+        "targetSheetWeight": "The sheet weight must be a number above zero.",
+        "sourceSheetWeight": "The sheet weight must be a number above zero.",
+        "range": "These numbers are outside what the converter can handle.",
+        "sourceType": "Choose the type of gelatin.",
+        "targetType": "Choose the type of gelatin.",
+        "unit": "Choose grams or sheets.",
+        "sheetCountNeedsSheets": "Counting sheets only works with sheet gelatin."
+      },
+      "res": {
+        "dryOf": "Dry gelatin to weigh",
+        "sheetsOf": "Sheets of my gelatin",
+        "sheetsWeigh": "That is, in dry weight",
+        "water": "Cold water",
+        "mass": "Gelatin mass ready to use",
+        "srcDry": "Dry gelatin in the recipe",
+        "dry": "Dry gelatin",
+        "sheets": "Sheets"
+      },
+      "strength": {
+        "same": "Same Bloom: the dry weight doesn’t change.",
+        "less": "Your gelatin is stronger: ⁦{{pct}}%⁩ less is enough.",
+        "more": "Your gelatin is weaker: you need ⁦{{pct}}%⁩ more."
+      },
+      "note": {
+        "noSheetWeight": "Add the weight of one sheet to get the number of sheets. Until then, weigh the grams above.",
+        "sheets": "Soak the sheets in plenty of cold water, then squeeze them. Their water isn’t measured, so no water quantity is given.",
+        "partSheet": "Part of a sheet: cut it, or weigh the dry grams for an exact result.",
+        "waterMore": "This preparation brings ⁦{{g}} g⁩ more water than the recipe’s gelatin mass.",
+        "waterLess": "This preparation brings ⁦{{g}} g⁩ less water than the recipe’s gelatin mass.",
+        "waterKeep": "The other ingredients aren’t changed."
+      },
+      "copyBtn": "Copy the result",
+      "copy": {
+        "from": "Recipe",
+        "to": "With my gelatin"
+      },
+      "disclaimer": "Gelatin conversions are approximate. Final texture may vary depending on the formulation, gelatin origin and manufacturer.",
+      "onlyGelatin": "For gelatin only: not for agar-agar, pectin or other gelling agents.",
+      "ref": {
+        "title": "Bloom & sheet grades: the reference",
+        "bloom": "Bloom measures how firm a gelatin sets: the higher the number, the firmer the gel, so the less you need. The converter uses the square-root rule pastry chefs use: an estimate of equal setting power, not an exact physical law.",
+        "grade": "Grade",
+        "bloomCol": "Typical Bloom",
+        "sheetCol": "Approx. sheet weight",
+        "note": "Indicative values, not manufacturer specifications. Always trust the Bloom and the weight written on your pack.",
+        "mass": "Gelatin mass: powder already bloomed in water (for example 10 g powder + 60 g water = 70 g mass). Professional recipes often give this mass; the converter takes its water out before comparing Blooms."
       }
     }
   },
