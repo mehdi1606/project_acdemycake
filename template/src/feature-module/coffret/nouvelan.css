@@ -374,3 +374,32 @@
 @media (max-width: 560px) {
   .ny-hero { padding-top: 78px; }
 }
+
+/* The four days the box is made */
+.ny-field--wide { grid-column: 1 / -1; margin-top: 16px; }
+.ny-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.ny-day {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; cursor: pointer;
+  border: 1px solid #e3d6c4; border-radius: 14px; background: var(--ny-paper); color: var(--ny-ink);
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.ny-day small { font: 600 11px/1.2 var(--ny-sans); text-transform: uppercase; letter-spacing: .08em; color: var(--ny-muted); }
+.ny-day strong { font: 500 28px/1.1 var(--ny-serif); color: var(--ny-wine); }
+.ny-day:hover:not(:disabled) { border-color: var(--ny-gold); }
+.ny-day.is-on { background: var(--ny-wine); border-color: var(--ny-wine); transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(74, 13, 26, .25); }
+.ny-day.is-on small { color: var(--ny-gold-2); }
+.ny-day.is-on strong { color: #fff; }
+.ny-day:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+.ny-day:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(201, 163, 95, .45); }
+.ny-days__note { display: block; margin-top: 8px; font-style: normal; font-size: 13px; color: var(--ny-muted); }
+@media (max-width: 560px) {
+  .ny-days { gap: 6px; }
+  .ny-day { padding: 10px 2px; }
+  .ny-day strong { font-size: 24px; }
+}
+.ny-when {
+  display: inline-flex; align-items: center; gap: 8px; margin: 18px 0 0; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid rgba(229, 205, 149, .5); background: rgba(229, 205, 149, .08);
+  color: var(--ny-gold-2); font: 600 13px/1.3 var(--ny-sans);
+}

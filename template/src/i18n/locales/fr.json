@@ -6780,7 +6780,6 @@
     "errPhone": "Vérifiez votre numéro de téléphone.",
     "fAddress": "Adresse de livraison",
     "fCity": "Ville",
-    "fDate": "Jour souhaité",
     "fMode": "Comment le recevoir ?",
     "fName": "Nom complet",
     "fNote": "Un mot pour nous (facultatif)",
@@ -6813,7 +6812,7 @@
     "soundOff": "Couper le son",
     "soundOn": "Activer le son",
     "step1": "Remplissez le formulaire",
-    "step1Text": "Votre nom, téléphone, ville et le jour souhaité.",
+    "step1Text": "Votre nom, téléphone, ville et l’un des quatre jours.",
     "step2": "Nous vous appelons",
     "step2Text": "Notre équipe vous appelle ou vous écrit sur WhatsApp pour confirmer les détails.",
     "step3": "Vous recevez votre coffret",
@@ -6828,7 +6827,11 @@
     "merry": "Joyeux Noël & Bonne Année",
     "packaging": "L'Emballage",
     "packagingSub": "Prêt à offrir",
-    "packagingText": "Un coffret blanc et or fermé par le ruban rouge SARALÖWE, prêt à offrir."
+    "packagingText": "Un coffret blanc et or fermé par le ruban rouge SARALÖWE, prêt à offrir.",
+    "fDay": "Jour souhaité",
+    "daysNote": "Le coffret est préparé uniquement ces quatre jours.",
+    "errDay": "Choisissez le jour où vous voulez votre coffret.",
+    "daysHero": "Uniquement les 24, 25, 30 et 31 décembre"
   },
   "packOrders": {
     "address": "Adresse",

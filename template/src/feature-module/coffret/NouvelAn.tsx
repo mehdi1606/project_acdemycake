@@ -58,14 +58,10 @@ const Holly: React.FC<{ className?: string }> = ({ className = '' }) => (
 const PRICE = 450;
 const MAX_QTY = 10;
 
+/** The only days the box is made (the server checks them too). */
+const DAYS = ['2026-12-24', '2026-12-25', '2026-12-30', '2026-12-31'];
 const todayIso = () => {
   const d = new Date();
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 10);
-};
-const inDaysIso = (n: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + n);
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 10);
 };
@@ -135,6 +131,7 @@ const NouvelAn: React.FC = () => {
     if (form.name.trim().length < 2) return setErr(t('coffret.errName', 'Please enter your name.'));
     if (form.phone.replace(/[^0-9]/g, '').length < 9) return setErr(t('coffret.errPhone', 'Please check your phone number.'));
     if (form.city.trim().length < 2) return setErr(t('coffret.errCity', 'Please enter your city.'));
+    if (!DAYS.includes(form.wantedDate)) return setErr(t('coffret.errDay', 'Please choose the day you want your box.'));
     if (form.deliveryMode === 'DELIVERY' && form.address.trim().length < 5) {
       return setErr(t('coffret.errAddress', 'Please enter the delivery address.'));
     }
@@ -197,6 +194,7 @@ const NouvelAn: React.FC = () => {
           <p className="ny-contents">
             {t('coffret.contents', 'Cake for 10 · Gingerbread XL · 6 Madeleines')}
           </p>
+          <p className="ny-when"><i className="isax isax-calendar-1" /> {t('coffret.daysHero', 'Only on 24, 25, 30 and 31 December')}</p>
           <div className="ny-price">
             <strong>450</strong><span>{t('coffret.dh', 'DH')}</span>
           </div>
@@ -312,11 +310,25 @@ const NouvelAn: React.FC = () => {
                 <span>{t('coffret.fCity', 'City')} *</span>
                 <input value={form.city} onChange={(e) => set('city', e.target.value)} autoComplete="address-level2" maxLength={80} required />
               </label>
-              <label className="ny-field">
-                <span>{t('coffret.fDate', 'Preferred day')}</span>
-                <input type="date" value={form.wantedDate} min={todayIso()} max={inDaysIso(45)}
-                  onChange={(e) => set('wantedDate', e.target.value)} />
-              </label>
+              <div className="ny-field ny-field--wide">
+                <span id="ny-day">{t('coffret.fDay', 'Day you want it')} *</span>
+                <div className="ny-days" role="radiogroup" aria-labelledby="ny-day">
+                  {DAYS.map((d) => {
+                    const past = d < todayIso();
+                    const dt = new Date(`${d}T12:00:00`);
+                    const loc = rtl ? 'ar-MA' : (i18n.language || 'fr');
+                    return (
+                      <button key={d} type="button" role="radio" aria-checked={form.wantedDate === d} disabled={past}
+                        className={`ny-day${form.wantedDate === d ? ' is-on' : ''}`} onClick={() => set('wantedDate', d)}>
+                        <small>{dt.toLocaleDateString(loc, { weekday: 'short' })}</small>
+                        <strong>{dt.toLocaleDateString(rtl ? 'ar-MA-u-nu-latn' : loc, { day: 'numeric' })}</strong>
+                        <small>{dt.toLocaleDateString(loc, { month: 'short' })}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+                <em className="ny-days__note">{t('coffret.daysNote', 'The box is only made on these four days.')}</em>
+              </div>
             </div>
 
             <fieldset className="ny-modes">

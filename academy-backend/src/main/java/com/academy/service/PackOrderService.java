@@ -46,6 +46,7 @@ public class PackOrderService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("open", settings.isCoffretOpen());
         out.put("price", PRICE);
+        out.put("days", DAYS.stream().map(LocalDate::toString).toList());
         return out;
     }
 
@@ -153,16 +154,21 @@ public class PackOrderService {
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
+    /** The only days the New Year box is made: 24, 25, 30 and 31 December 2026. */
+    public static final List<LocalDate> DAYS = List.of(
+            LocalDate.of(2026, 12, 24), LocalDate.of(2026, 12, 25),
+            LocalDate.of(2026, 12, 30), LocalDate.of(2026, 12, 31));
+
     private static LocalDate wantedDate(String raw) {
-        if (raw == null || raw.isBlank()) return null;
+        if (raw == null || raw.isBlank()) throw new BadRequestException("Choose the day you want your box");
         LocalDate d;
         try {
             d = LocalDate.parse(raw.trim());
         } catch (Exception e) {
-            throw new BadRequestException("Check the date");
+            throw new BadRequestException("Choose the day you want your box");
         }
-        LocalDate today = LocalDate.now(MOROCCO);
-        if (d.isBefore(today) || d.isAfter(today.plusDays(60))) throw new BadRequestException("Choose a date in the coming weeks");
+        if (!DAYS.contains(d)) throw new BadRequestException("The box is only available on 24, 25, 30 and 31 December");
+        if (d.isBefore(LocalDate.now(MOROCCO))) throw new BadRequestException("This day has passed, choose another one");
         return d;
     }
 

@@ -6768,7 +6768,7 @@
     "altBox": "The open box",
     "howTitle": "How to order",
     "step1": "Fill in the form",
-    "step1Text": "Your name, phone, city and the day you would like it.",
+    "step1Text": "Your name, phone, city and one of the four days.",
     "step2": "We call you",
     "step2Text": "Our team calls or writes to you on WhatsApp to confirm the details.",
     "step3": "You receive your box",
@@ -6785,7 +6785,6 @@
     "fName": "Full name",
     "fPhone": "Phone (WhatsApp)",
     "fCity": "City",
-    "fDate": "Preferred day",
     "fMode": "How do you want it?",
     "delivery": "Delivery",
     "pickup": "Pickup",
@@ -6802,7 +6801,11 @@
     "merry": "Merry Christmas & Happy New Year",
     "packaging": "The Box",
     "packagingSub": "Ready to give",
-    "packagingText": "A white and gold box closed with the red SARALÖWE ribbon, ready to offer."
+    "packagingText": "A white and gold box closed with the red SARALÖWE ribbon, ready to offer.",
+    "fDay": "Day you want it",
+    "daysNote": "The box is only made on these four days.",
+    "errDay": "Please choose the day you want your box.",
+    "daysHero": "Only on 24, 25, 30 and 31 December"
   },
   "packOrders": {
     "sNew": "New",
