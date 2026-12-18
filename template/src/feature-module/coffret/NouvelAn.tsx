@@ -65,10 +65,13 @@ const NouvelAn: React.FC = () => {
     coffretService.info().then((i) => setOpen(i.open)).catch(() => setOpen(true));
   }, []);
 
+  // A signed-in member gets their name and phone filled in (strings as deps: no loop on a new user object).
+  const userName = user?.fullName || '';
+  const userPhone = user?.phone || '';
   useEffect(() => {
-    if (!user) return;
-    setForm((f) => ({ ...f, name: f.name || user.fullName || '', phone: f.phone || user.phone || '' }));
-  }, [user]);
+    if (!userName && !userPhone) return;
+    setForm((f) => (f.name || f.phone ? f : { ...f, name: userName, phone: userPhone }));
+  }, [userName, userPhone]);
 
   const total = useMemo(() => PRICE * (form.quantity || 1), [form.quantity]);
   const set = <K extends keyof CoffretForm>(k: K, v: CoffretForm[K]) => setForm((f) => ({ ...f, [k]: v }));
