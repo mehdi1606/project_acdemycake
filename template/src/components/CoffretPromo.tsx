@@ -21,7 +21,7 @@ const CoffretPromo: React.FC = () => {
   if (!open) return null;
   return (
     <Link to={all_routes.nouvelAn} className="cfp">
-      <span className="cfp__img"><img src={`${IMG}/box-1-sm.webp`} alt="" loading="lazy" /></span>
+      <span className="cfp__img"><img src={`${IMG}/ny-1-sm.webp`} alt="" loading="lazy" /></span>
       <span className="cfp__body">
         <span className="cfp__kicker">{t('coffret.promoKicker', 'Available now · Maison SARALÖWE')}</span>
         <strong className="cfp__title">{t('coffret.promoTitle', 'The New Year Box')}</strong>

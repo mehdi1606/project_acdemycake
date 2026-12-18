@@ -3,13 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 const IMG = '/assets/img/coffret';
 
-type Group = 'box' | 'cake' | 'treats';
-const GROUPS: Group[] = ['box', 'cake', 'treats'];
-const SLIDES: { group: Group; file: string }[] = GROUPS.flatMap((g) =>
-  [1, 2, 3].map((n) => ({ group: g, file: `${g}-${n}` })),
-);
+type Group = 'cake' | 'ginger' | 'madeleines';
+const GROUPS: Group[] = ['cake', 'ginger', 'madeleines'];
+const SLIDES: { group: Group; file: string }[] = [
+  { group: 'cake', file: 'ny-1' },
+  { group: 'cake', file: 'ny-2' },
+  { group: 'ginger', file: 'ny-3' },
+  { group: 'madeleines', file: 'ny-4' },
+];
 
-/** Photo slider of the New Year box, grouped: the box, the cake, the gingerbread and madeleines. */
+/** Photo slider of the New Year box: the cake, the gingerbread and the madeleines. */
 const CoffretGallery: React.FC<{ badge?: React.ReactNode }> = ({ badge }) => {
   const { t } = useTranslation();
   const track = useRef<HTMLDivElement>(null);
@@ -19,9 +22,9 @@ const CoffretGallery: React.FC<{ badge?: React.ReactNode }> = ({ badge }) => {
   const show = (n: number) => { current.current = n; setActive(n); };
 
   const label: Record<Group, string> = {
-    box: t('coffret.galBox', 'The box'),
     cake: t('coffret.galCake', 'The cake'),
-    treats: t('coffret.galTreats', 'Gingerbread & madeleines'),
+    ginger: t('coffret.ginger', 'Gingerbread XL'),
+    madeleines: t('coffret.madeleines', '6 Madeleines'),
   };
 
   // Follow the slide in view while the visitor swipes.
@@ -73,7 +76,7 @@ const CoffretGallery: React.FC<{ badge?: React.ReactNode }> = ({ badge }) => {
                 src={`${IMG}/${s.file}.webp`}
                 srcSet={`${IMG}/${s.file}-sm.webp 640w, ${IMG}/${s.file}.webp 1200w`}
                 sizes="(max-width: 560px) 92vw, 480px"
-                alt={`${label[s.group]} · ${(i % 3) + 1}/3`}
+                alt={`${label[s.group]} · ${i + 1}/${SLIDES.length}`}
                 loading={i === 0 ? 'eager' : 'lazy'}
                 decoding="async"
                 width={1200}
@@ -96,7 +99,7 @@ const CoffretGallery: React.FC<{ badge?: React.ReactNode }> = ({ badge }) => {
       <div className="ny-gal__dots">
         {SLIDES.map((s, i) => (
           <button key={s.file} type="button" className={`ny-gal__dot${i === active ? ' is-on' : ''}`}
-            onClick={() => go(i)} aria-label={`${label[s.group]} ${(i % 3) + 1}`} />
+            onClick={() => go(i)} aria-label={`${label[s.group]} · ${i + 1}/${SLIDES.length}`} />
         ))}
       </div>
     </div>

@@ -328,7 +328,7 @@
   border: 1px solid rgba(201, 163, 95, .55); box-shadow: 0 0 0 6px rgba(201, 163, 95, .12), 0 30px 60px rgba(74, 13, 26, .18); }
 
 .ny-gal__price {
-  position: absolute; bottom: 26px; inset-inline-end: 26px; padding: 10px 16px; border-radius: 999px;
+  position: absolute; top: 26px; inset-inline-end: 26px; padding: 10px 16px; border-radius: 999px;
   background: rgba(46, 7, 16, .9); color: var(--ny-gold); font: 600 12px/1 var(--ny-sans); letter-spacing: .14em;
   border: 1px solid rgba(229, 205, 149, .6);
 }
@@ -367,7 +367,7 @@
   .ny-crest { width: 60px; height: 60px; }
   .ny-show__pic { padding: 8px; }
   .ny-holly--corner { width: 84px; top: -20px; inset-inline-start: -12px; }
-  .ny-gal__price { bottom: 18px; inset-inline-end: 18px; }
+  .ny-gal__price { top: 18px; inset-inline-end: 18px; }
   .ny-show__list { gap: 18px; }
   .ny-show__list h3 { font-size: 20px; }
 }

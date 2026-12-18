@@ -225,7 +225,7 @@ const NouvelAn: React.FC = () => {
             <video
               ref={video}
               src={`${IMG}/coffret-making-of.mp4`}
-              poster={`${IMG}/box-1-sm.webp`}
+              poster={`${IMG}/ny-1-sm.webp`}
               autoPlay muted loop playsInline preload="metadata"
               controlsList="nodownload noplaybackrate"
               disablePictureInPicture
