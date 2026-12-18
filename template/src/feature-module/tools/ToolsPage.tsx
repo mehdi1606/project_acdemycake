@@ -11,6 +11,7 @@ import { all_routes } from '../router/all_routes';
 import { ShapeIcon } from './CakeArt';
 import { GelArt } from './GelArt';
 import './gelatin.css';
+import '../business/business.css';
 import './tools.css';
 
 type ToolUser = { role?: string; subscriptionStatus?: string; subscriptionEndDate?: string } | null | undefined;
@@ -42,6 +43,18 @@ const ToolsPage: React.FC = () => {
             <p>{t('tools.lead', 'Pastry calculators made by SARALÖWE: quick answers for your orders, without maths.')}</p>
           </div>
         </header>
+
+        <Link to={all_routes.business} className="bz-feature">
+          <span className="bz-feature__icons" aria-hidden="true">
+            <i className="isax isax-box" /><i className="isax isax-book-1" /><i className="isax isax-calculator" /><i className="isax isax-receipt-2" />
+          </span>
+          <span className="bz-feature__text">
+            <small>{t('biz.feature.kicker', 'New · Private workspace')}</small>
+            <b>{t('biz.title', 'My Business')}</b>
+            <span>{t('biz.feature.text', 'Pantry, recipes, real costs and prices, quotations, production and shopping lists: all connected, for your own pastry business.')}</span>
+          </span>
+          <span className="bz-feature__go">{t('biz.feature.open', 'Open')} <i className="isax isax-arrow-right-3 ck-flip" /></span>
+        </Link>
 
         <div className="ck-hub__grid">
           <Link to={all_routes.toolCakeServings} className="ck-tool">
