@@ -6761,7 +6761,6 @@
     }
   },
   "coffret": {
-    "altBox": "Le coffret ouvert",
     "askWa": "Une question sur WhatsApp",
     "cake": "Le Gâteau",
     "cakeSub": "Pour 10 personnes",
@@ -6831,7 +6830,13 @@
     "fDay": "Jour souhaité",
     "daysNote": "Le coffret est préparé uniquement ces quatre jours.",
     "errDay": "Choisissez le jour où vous voulez votre coffret.",
-    "daysHero": "Uniquement les 24, 25, 30 et 31 décembre"
+    "daysHero": "Uniquement les 24, 25, 30 et 31 décembre",
+    "noAccount": "Pas besoin de compte : tout le monde peut commander.",
+    "galBox": "Le coffret",
+    "galCake": "Le gâteau",
+    "galTreats": "Gingerbread & madeleines",
+    "galPrev": "Photo précédente",
+    "galNext": "Photo suivante"
   },
   "packOrders": {
     "address": "Adresse",

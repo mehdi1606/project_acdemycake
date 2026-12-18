@@ -6765,7 +6765,6 @@
     "filmCap": "The making-of, filmed in our kitchen",
     "insideKicker": "Inside the box",
     "insideTitle": "Everything in the box, made by hand",
-    "altBox": "The open box",
     "howTitle": "How to order",
     "step1": "Fill in the form",
     "step1Text": "Your name, phone, city and one of the four days.",
@@ -6805,7 +6804,13 @@
     "fDay": "Day you want it",
     "daysNote": "The box is only made on these four days.",
     "errDay": "Please choose the day you want your box.",
-    "daysHero": "Only on 24, 25, 30 and 31 December"
+    "daysHero": "Only on 24, 25, 30 and 31 December",
+    "noAccount": "No account needed: anyone can order.",
+    "galBox": "The box",
+    "galCake": "The cake",
+    "galTreats": "Gingerbread & madeleines",
+    "galPrev": "Previous photo",
+    "galNext": "Next photo"
   },
   "packOrders": {
     "sNew": "New",

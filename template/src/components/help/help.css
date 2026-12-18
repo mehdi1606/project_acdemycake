@@ -254,3 +254,13 @@
 }
 
 @media print { .hx { display: none !important; } }
+
+/* New Year box page (/nouvelan), phones: tuck the bubble into the bottom corner so it
+   never covers the page's full-width buttons, and lift it above the sticky order bar
+   while that bar is showing. */
+@media (max-width: 991.98px) {
+  body.ny-page .hx { --hx-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  body.ny-page.ny-bar-on .hx { --hx-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  body.ny-page .hx-fab { width: 42px; height: 42px; inset-inline-end: 12px; transition: bottom .3s ease, transform .2s ease; }
+  body.ny-page .hx-fab i { font-size: 21px; }
+}

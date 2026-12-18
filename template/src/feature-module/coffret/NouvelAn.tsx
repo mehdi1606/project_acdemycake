@@ -8,6 +8,7 @@ import { extractApiError } from '../../services/api/error.utils';
 import {
   coffretService, CoffretForm, COFFRET_WHATSAPP, COFFRET_WHATSAPP_DISPLAY,
 } from '../../services/api/coffret.service';
+import CoffretGallery from './CoffretGallery';
 import './nouvelan.css';
 
 const IMG = `${process.env.PUBLIC_URL}/assets/img/coffret`;
@@ -86,6 +87,13 @@ const NouvelAn: React.FC = () => {
   // and hides again when the form itself is on screen.
   const [heroOut, setHeroOut] = useState(false);
   const [formIn, setFormIn] = useState(false);
+  const barOn = heroOut && !formIn;
+  // Tell the floating help button where it may sit on this page (see help.css).
+  useEffect(() => {
+    document.body.classList.add('ny-page');
+    return () => document.body.classList.remove('ny-page', 'ny-bar-on');
+  }, []);
+  useEffect(() => { document.body.classList.toggle('ny-bar-on', barOn); }, [barOn]);
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return undefined;
     const a = actionsRef.current;
@@ -217,7 +225,7 @@ const NouvelAn: React.FC = () => {
             <video
               ref={video}
               src={`${IMG}/coffret-making-of.mp4`}
-              poster={`${IMG}/box.webp`}
+              poster={`${IMG}/box-1-sm.webp`}
               autoPlay muted loop playsInline preload="metadata"
               controlsList="nodownload noplaybackrate"
               disablePictureInPicture
@@ -238,11 +246,10 @@ const NouvelAn: React.FC = () => {
         <p className="ny-kicker ny-kicker--dark">{t('coffret.insideKicker', 'Inside the box')}</p>
         <h2 className="ny-h2">{t('coffret.insideTitle', 'Everything in the box, made by hand')}</h2>
         <div className="ny-show">
-          <figure className="ny-show__pic">
+          <div className="ny-show__pic">
             <Holly className="ny-holly--corner" />
-            <img src={`${IMG}/box.webp`} alt={t('coffret.altBox', 'The open box')} loading="lazy" />
-            <figcaption><strong>450</strong> {t('coffret.dh', 'DH')}</figcaption>
-          </figure>
+            <CoffretGallery badge={<p className="ny-gal__price"><strong>450</strong> {t('coffret.dh', 'DH')}</p>} />
+          </div>
           <ul className="ny-show__list">
             {items.map((it) => (
               <li key={it.n}>
@@ -294,6 +301,7 @@ const NouvelAn: React.FC = () => {
               <p className="ny-kicker ny-kicker--dark">{t('coffret.formKicker', 'Order request')}</p>
               <h2 className="ny-h2">{t('coffret.formTitle', 'Reserve your box')}</h2>
               <p className="ny-form__lead">{t('coffret.formLead', 'Leave your details, we contact you to confirm. Nothing to pay now.')}</p>
+              <p className="ny-form__free"><i className="isax isax-user-tick" /> {t('coffret.noAccount', 'No account needed: anyone can order.')}</p>
             </div>
 
             <div className="ny-grid">
