@@ -5,6 +5,7 @@ import com.academy.security.RateLimitingFilter;
 import com.academy.security.UserPrincipal;
 import com.academy.service.BoutiqueService;
 import com.academy.service.SettingsService;
+import com.academy.service.notify.BusinessLaunchAnnouncer;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class BoutiqueController {
 
     private final BoutiqueService service;
     private final SettingsService settings;
+    private final BusinessLaunchAnnouncer businessLaunch;
 
     // ── Public ──────────────────────────────────────────────────────────────
 
@@ -153,11 +155,16 @@ public class BoutiqueController {
 
     // ── Admin ───────────────────────────────────────────────────────────────
 
-    public record SwitchesRequest(Boolean maintenance, Boolean boutiqueOnHold, Boolean livesOpenToFree) {}
+    public record SwitchesRequest(Boolean maintenance, Boolean boutiqueOnHold, Boolean livesOpenToFree, Boolean businessLaunched) {}
 
     @PutMapping("/api/v1/admin/platform")
     public ResponseEntity<ApiResponse<Map<String, Object>>> switches(@RequestBody SwitchesRequest body) {
-        if (body != null) settings.updatePlatformSwitches(body.maintenance(), body.boutiqueOnHold(), body.livesOpenToFree());
+        if (body != null) {
+            boolean wasLaunched = settings.isBusinessLaunched();
+            settings.updatePlatformSwitches(body.maintenance(), body.boutiqueOnHold(), body.livesOpenToFree(), body.businessLaunched());
+            // My Business just opened: tell everyone who pre-registered.
+            if (!wasLaunched && Boolean.TRUE.equals(body.businessLaunched())) businessLaunch.announce();
+        }
         return ResponseEntity.ok(ApiResponse.success("Saved", service.status()));
     }
 

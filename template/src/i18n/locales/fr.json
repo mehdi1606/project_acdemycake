@@ -5841,7 +5841,14 @@
     "livesFreeOn": "Activé : les comptes gratuits peuvent réserver et suivre les lives.",
     "livesFreeOff": "Désactivé : les lives sont réservés aux membres.",
     "manageLives": "Gérer les lives",
-    "confirmLivesClose": "Fermer les lives aux comptes gratuits ? Les comptes gratuits ayant réservé une place ne pourront plus y participer."
+    "confirmLivesClose": "Fermer les lives aux comptes gratuits ? Les comptes gratuits ayant réservé une place ne pourront plus y participer.",
+    "confirmBizLaunch": "Lancer Mon activité ? Les membres pourront l'ouvrir tout de suite, et les {{count}} comptes pré-inscrits sont prévenus maintenant.",
+    "confirmBizClose": "Refermer Mon activité ? Les membres verront la page « Bientôt » ; leurs données sont conservées.",
+    "biz": "Mon activité lancée",
+    "bizText": "Désactivé : les membres voient une bande-annonce des dix modules et peuvent se pré-inscrire ; vous seul pouvez l'utiliser. Activé : les membres peuvent l'ouvrir, et chaque pré-inscrit reçoit une notification, une seule fois.",
+    "bizOn": "Lancé : les membres peuvent utiliser Mon activité.",
+    "bizOff": "Bientôt : {{count}} comptes pré-inscrits.",
+    "bizOpen": "Ouvrir Mon activité"
   },
   "courseComments": {
     "title": "Questions et commentaires",
@@ -6720,7 +6727,36 @@
     "feature": {
       "kicker": "Nouveau · Espace privé",
       "text": "Garde-manger, recettes, vrais coûts et prix, devis, production et listes de courses : tout est relié, pour votre propre activité de pâtisserie.",
-      "open": "Ouvrir"
+      "open": "Ouvrir",
+      "soon": "Bientôt · Pré-inscription",
+      "preview": "Voir l'aperçu"
+    },
+    "soon": {
+      "badge": "Bientôt disponible",
+      "title": "Gérez votre activité de pâtisserie comme une pro",
+      "lead": "Dix outils reliés pour connaître vos vrais coûts, fixer des prix qui vous rémunèrent, envoyer des devis clairs et planifier votre production. Pré-inscrivez-vous et accédez-y dès l'ouverture.",
+      "cta": "Je me pré-inscris",
+      "done": "Vous êtes sur la liste. Nous vous prévenons dès l'ouverture de Mon activité, et vous pourrez commencer tout de suite.",
+      "undo": "Annuler ma pré-inscription",
+      "member": "Mon activité fait partie de l'abonnement SARALÖWE : il faudra un abonnement actif pour l'ouvrir.",
+      "trailer": "Visite de Mon activité",
+      "sample": "Données d'exemple",
+      "prev": "Précédent",
+      "next": "Suivant",
+      "pause": "Pause",
+      "play": "Lecture",
+      "inside": "Ce qu'il y a dedans",
+      "endTitle": "Soyez parmi les premiers",
+      "private": "Votre espace sera privé : vous seul verrez vos prix, vos recettes et vos clients.",
+      "error": "Enregistrement impossible. Réessayez.",
+      "adminNote": "Pas encore lancé : les membres voient la page « Bientôt ». {{count}} pré-inscrits. Lancez-le depuis Admin > Plateforme.",
+      "adminLink": "Ouvrir Plateforme"
+    },
+    "demo": {
+      "shop": "Atelier Sucré",
+      "rent": "Loyer de l'atelier",
+      "gas": "Gaz et électricité",
+      "plan": "Commandes de samedi"
     }
   }
 }

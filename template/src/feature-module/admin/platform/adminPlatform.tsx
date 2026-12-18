@@ -3,6 +3,7 @@
  *  - Maintenance: only admins can use the site; everyone else sees the "something is baking" screen.
  *  - Boutique on hold: the boutique shows the brand boxes and "coming soon" until it is opened.
  *  - Lives open to free accounts: free accounts book a seat and watch, like members.
+ *  - My Business launched: until then members see a trailer and can pre-register; launching notifies them.
  */
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -11,6 +12,7 @@ import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
 import { extractApiError } from '../../../services/api/error.utils';
 import boutiqueService, { PlatformStatus } from '../../../services/api/boutique.service';
 import { all_routes } from '../../router/all_routes';
+import { getLaunch } from '../../business/store';
 import '../challenge/adminChallenge.css';
 import './adminPlatform.css';
 
@@ -20,8 +22,10 @@ const AdminPlatform: React.FC = () => {
   const [busy, setBusy] = useState<keyof PlatformStatus | null>(null);
   const [err, setErr] = useState('');
 
+  const [preCount, setPreCount] = useState<number | null>(null);
   useEffect(() => {
     boutiqueService.status().then(setS).catch((e) => setErr(extractApiError(e)));
+    getLaunch().then((l) => setPreCount(l.preRegisteredCount ?? 0)).catch(() => {});
   }, []);
 
   const flip = async (key: keyof PlatformStatus) => {
@@ -29,6 +33,8 @@ const AdminPlatform: React.FC = () => {
     const next = !s[key];
     if (key === 'maintenance' && next && !window.confirm(t('adminPlatform.confirmMaintenance', 'Put the platform in maintenance? Members and visitors will only see the maintenance screen until you switch it off.'))) return;
     if (key === 'livesOpenToFree' && !next && !window.confirm(t('adminPlatform.confirmLivesClose', 'Close lives to free accounts? Free accounts that booked a seat will no longer be able to join.'))) return;
+    if (key === 'businessLaunched' && next && !window.confirm(t('adminPlatform.confirmBizLaunch', 'Launch My Business? Members can open it right away, and the {{count}} pre-registered accounts are notified now.', { count: preCount ?? 0 }))) return;
+    if (key === 'businessLaunched' && !next && !window.confirm(t('adminPlatform.confirmBizClose', 'Close My Business again? Members will see the coming-soon page; their data is kept.'))) return;
     if (key === 'boutiqueOnHold' && !next && !window.confirm(t('adminPlatform.confirmOpen', 'Open the boutique to everyone? Customers will be able to see the products and order.'))) return;
     setBusy(key);
     setErr('');
@@ -107,6 +113,23 @@ const AdminPlatform: React.FC = () => {
               </div>
             </div>
             <Switch k="livesOpenToFree" on={!!s?.livesOpenToFree} />
+          </section>
+
+          <section className="ap-card">
+            <span className="ap-card__icon"><i className="isax isax-briefcase" /></span>
+            <div className="ap-card__body">
+              <h2>{t('adminPlatform.biz', 'My Business launched')}</h2>
+              <p>{t('adminPlatform.bizText', 'Off: members see a trailer of the ten modules and can pre-register; only you can use it. On: members can open it, and everyone who pre-registered gets a notification once.')}</p>
+              <p className="ap-card__state">
+                {s == null ? t('common.loading', 'Loading…') : s.businessLaunched
+                  ? <><i className="isax isax-tick-circle" /> {t('adminPlatform.bizOn', 'Launched: members can use My Business.')}</>
+                  : <><i className="isax isax-clock" /> {t('adminPlatform.bizOff', 'Coming soon: {{count}} accounts pre-registered.', { count: preCount ?? 0 })}</>}
+              </p>
+              <div className="cha-row__actions">
+                <Link to={all_routes.business} className="cha-btn cha-btn--line">{t('adminPlatform.bizOpen', 'Open My Business')}</Link>
+              </div>
+            </div>
+            <Switch k="businessLaunched" on={!!s?.businessLaunched} />
           </section>
         </div>
       </div>

@@ -355,7 +355,7 @@ const GelatinConverter: React.FC = () => {
                     <li><span>{g('res.sheetsWeigh', 'That is, in dry weight')}</span>{W(result.targetDryWeight)}</li>
                   )}
                   {result.hydrationWater != null && (
-                    <li><span><i className="isax isax-drop" /> {g('res.water', 'Cold water')}</span>{W(result.hydrationWater)}</li>
+                    <li><span><i className="isax isax-drop1" /> {g('res.water', 'Cold water')}</span>{W(result.hydrationWater)}</li>
                   )}
                   {result.gelatinMass != null && (
                     <li className="gc-rows__total"><span>{g('res.mass', 'Gelatin mass ready to use')}</span>{W(result.gelatinMass)}</li>
@@ -385,7 +385,7 @@ const GelatinConverter: React.FC = () => {
                     <p><i className="isax isax-weight" /> {g('note.noSheetWeight', 'Add the weight of one sheet to get the number of sheets. Until then, weigh the grams above.')}</p>
                   )}
                   {dst.type === 'SHEETS' && (
-                    <p><i className="isax isax-drop" /> {g('note.sheets', 'Soak the sheets in plenty of cold water, then squeeze them: their water is not measured, so no water quantity is given.')}</p>
+                    <p><i className="isax isax-drop1" /> {g('note.sheets', 'Soak the sheets in plenty of cold water, then squeeze them: their water is not measured, so no water quantity is given.')}</p>
                   )}
                   {dst.type === 'SHEETS' && result.sheetCount != null && !Number.isInteger(Number(formatGrams(result.sheetCount))) && (
                     <p><i className="isax isax-scissor" /> {g('note.partSheet', 'Part of a sheet: cut it, or weigh the dry grams for an exact result.')}</p>

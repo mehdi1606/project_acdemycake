@@ -38,7 +38,8 @@ describe('searchHelp finds the right article first', () => {
     ['verification email not received', 'verify-email'],
     ['installer application', 'install-app'],
     ['changer la langue', 'language'],
-    ['whatsapp support', 'contact'],
+    ['open a support ticket', 'contact'],
+    ['نفتح تذكرة', 'contact'],
   ])('%s → %s', (q: string, id: string) => {
     const r = searchHelp(q);
     expect(r.length > 0 ? r[0].id : 'nothing').toBe(id);

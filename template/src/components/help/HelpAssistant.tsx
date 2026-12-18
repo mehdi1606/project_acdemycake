@@ -2,15 +2,15 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../../core/redux/hooks';
-import { HELP_ARTICLES, HELP_CATS, HelpArticle, HelpCat, L, Lang, SUPPORT_WHATSAPP } from './helpArticles';
+import { CONTACT_PATH, HELP_ARTICLES, HELP_CATS, HelpArticle, HelpCat, L, Lang, TICKETS_PATH, TicketCategory } from './helpArticles';
 import { searchHelp, suggestFor } from './helpSearch';
 import './help.css';
 
 /**
  * Help assistant: a floating bubble that answers members' common questions
  * from a written guide (no AI, nothing leaves the site), searchable in
- * English, French, Arabic and Darija, with a WhatsApp hand-off when the
- * answer is not enough.
+ * English, French, Arabic and Darija. When the answer is not enough it opens
+ * a support ticket (visitors: the contact form).
  */
 
 const UI: Record<string, L> = {
@@ -28,10 +28,11 @@ const UI: Record<string, L> = {
   yes:       { en: 'Yes, thanks', fr: 'Oui, merci', ar: 'نعم، شكراً' },
   no:        { en: 'No', fr: 'Non', ar: 'لا' },
   glad:      { en: 'Glad it helped. Happy baking!', fr: 'Ravis d\'avoir aidé. Bonne pâtisserie !', ar: 'سعداء بمساعدتك. حلويات موفقة!' },
-  sorry:     { en: 'Sorry about that. Write to us and we will sort it out with you.', fr: 'Désolés. Écrivez-nous et nous réglerons cela avec vous.', ar: 'نعتذر عن ذلك. راسلنا وسنحلّ المشكلة معك.' },
-  whatsapp:  { en: 'Write to us on WhatsApp', fr: 'Nous écrire sur WhatsApp', ar: 'راسلنا على واتساب' },
+  sorry:     { en: 'Sorry about that. Open a ticket and the team will sort it out with you.', fr: 'Désolés. Ouvrez un ticket et l\'équipe réglera cela avec vous.', ar: 'نعتذر عن ذلك. افتح تذكرة وسيحلّ الفريق المشكلة معك.' },
+  sorryVisitor: { en: 'Sorry about that. Write to us with the contact form and we will sort it out with you.', fr: 'Désolés. Écrivez-nous avec le formulaire de contact et nous réglerons cela avec vous.', ar: 'نعتذر عن ذلك. راسلنا عبر استمارة التواصل وسنحلّ المشكلة معك.' },
+  ticket:    { en: 'Open a support ticket', fr: 'Ouvrir un ticket', ar: 'فتح تذكرة دعم' },
+  contact:   { en: 'Contact us', fr: 'Nous contacter', ar: 'تواصل معنا' },
   stuck:     { en: 'Still stuck?', fr: 'Toujours bloqué ?', ar: 'ما زلت عالقاً؟' },
-  waHello:   { en: 'Hello SARALÖWE, I need help', fr: 'Bonjour SARALÖWE, j\'ai besoin d\'aide', ar: 'السلام عليكم SARALÖWE، أحتاج مساعدة' },
 };
 
 /** Pages where the bubble would cover the content that matters. */
@@ -40,7 +41,10 @@ const STAFF = ['ADMIN', 'INSTRUCTOR', 'BRAND'];
 
 type View = { kind: 'home' } | { kind: 'cat'; cat: HelpCat } | { kind: 'article'; a: HelpArticle; from: View };
 
-const waLink = (text: string) => `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(text)}`;
+const TICKET_OF: Record<HelpCat, TicketCategory> = {
+  account: 'ACCOUNT_ISSUES', membership: 'PAYMENT_ISSUES', courses: 'COURSE_ACCESS', lives: 'TECHNICAL_ISSUES',
+  progress: 'COURSE_ACCESS', tools: 'GENERAL_INQUIRY', boutique: 'GENERAL_INQUIRY', app: 'TECHNICAL_ISSUES',
+};
 
 const HelpAssistant: React.FC<{ variant?: 'public' | 'dashboard' }> = ({ variant = 'public' }) => {
   const { i18n } = useTranslation();
@@ -96,6 +100,20 @@ const HelpAssistant: React.FC<{ variant?: 'public' | 'dashboard' }> = ({ variant
 
   const showingArticle = view.kind === 'article';
 
+  /** "Still stuck": a ticket prefilled with the question (signed in), or the contact form (visitors). */
+  const HandOff: React.FC<{ a?: HelpArticle }> = ({ a }) => (
+    user ? (
+      <Link className="hx-ticket" to={TICKETS_PATH} onClick={() => setOpen(false)}
+        state={{ newTicket: { subject: a ? tx(a.title) : '', category: a ? (a.ticket || TICKET_OF[a.cat]) : 'GENERAL_INQUIRY' } }}>
+        <i className="isax isax-ticket" aria-hidden="true" />{tx(UI.ticket)}
+      </Link>
+    ) : (
+      <Link className="hx-ticket" to={CONTACT_PATH} onClick={() => setOpen(false)}>
+        <i className="isax isax-messages-3" aria-hidden="true" />{tx(UI.contact)}
+      </Link>
+    )
+  );
+
   let body: React.ReactNode;
   if (results && view.kind !== 'article') {
     body = (
@@ -132,10 +150,8 @@ const HelpAssistant: React.FC<{ variant?: 'public' | 'dashboard' }> = ({ variant
           {vote === 'yes' && <span className="hx-glad">{tx(UI.glad)}</span>}
           {vote === 'no' && (
             <>
-              <span>{tx(UI.sorry)}</span>
-              <a className="hx-wa" href={waLink(`${tx(UI.waHello)}: ${tx(a.title)}`)} target="_blank" rel="noopener noreferrer">
-                <i className="fa-brands fa-whatsapp" aria-hidden="true" />{tx(UI.whatsapp)}
-              </a>
+              <span>{tx(user ? UI.sorry : UI.sorryVisitor)}</span>
+              <HandOff a={a} />
             </>
           )}
         </div>
@@ -209,12 +225,13 @@ const HelpAssistant: React.FC<{ variant?: 'public' | 'dashboard' }> = ({ variant
             )}
           </header>
           <div className="hx-body">{body}</div>
-          <footer className="hx-foot">
-            <span>{tx(UI.stuck)}</span>
-            <a className="hx-wa" href={waLink(tx(UI.waHello))} target="_blank" rel="noopener noreferrer">
-              <i className="fa-brands fa-whatsapp" aria-hidden="true" />{tx(UI.whatsapp)}
-            </a>
-          </footer>
+          {/* after "No" the article already offers the ticket: no second button */}
+          {!(view.kind === 'article' && vote === 'no') && (
+            <footer className="hx-foot">
+              <span>{tx(UI.stuck)}</span>
+              <HandOff a={view.kind === 'article' ? view.a : undefined} />
+            </footer>
+          )}
         </div>
       )}
       <button

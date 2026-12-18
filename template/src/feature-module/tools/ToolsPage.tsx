@@ -2,13 +2,14 @@
  * Members' pastry tools (/tools). One card per tool; the Cake Serving Calculator is the first.
  * Members with an active membership and the staff use them; others see them with a lock.
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LuxuryDashboardLayout from '../../components/LuxuryDashboardLayout';
 import { useAppSelector } from '../../core/redux/hooks';
 import { all_routes } from '../router/all_routes';
 import { ShapeIcon } from './CakeArt';
+import { getLaunch } from '../business/store';
 import { GelArt } from './GelArt';
 import './gelatin.css';
 import '../business/business.css';
@@ -31,6 +32,13 @@ const ToolsPage: React.FC = () => {
   const { t } = useTranslation();
   const user = useAppSelector((s) => s.auth.user);
   const allowed = hasToolAccess(user);
+  // My Business opens later: until then the card leads to its preview and pre-registration.
+  const [bizSoon, setBizSoon] = useState(false);
+  useEffect(() => {
+    let live = true;
+    getLaunch().then((s) => { if (live) setBizSoon(!s.launched); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
 
   return (
     <LuxuryDashboardLayout>
@@ -49,11 +57,11 @@ const ToolsPage: React.FC = () => {
             <i className="isax isax-box" /><i className="isax isax-book-1" /><i className="isax isax-calculator" /><i className="isax isax-receipt-2" />
           </span>
           <span className="bz-feature__text">
-            <small>{t('biz.feature.kicker', 'New · Private workspace')}</small>
+            <small>{bizSoon ? t('biz.feature.soon', 'Coming soon · Pre-register') : t('biz.feature.kicker', 'New · Private workspace')}</small>
             <b>{t('biz.title', 'My Business')}</b>
             <span>{t('biz.feature.text', 'Pantry, recipes, real costs and prices, quotations, production and shopping lists: all connected, for your own pastry business.')}</span>
           </span>
-          <span className="bz-feature__go">{t('biz.feature.open', 'Open')} <i className="isax isax-arrow-right-3 ck-flip" /></span>
+          <span className="bz-feature__go">{bizSoon ? t('biz.feature.preview', 'See the preview') : t('biz.feature.open', 'Open')} <i className="isax isax-arrow-right-3 ck-flip" /></span>
         </Link>
 
         <div className="ck-hub__grid">

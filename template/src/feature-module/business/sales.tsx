@@ -1,9 +1,9 @@
 /** Quotations (with customers), production planner and shopping lists. */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Customer, Plan, PlanLine, Quote, QuoteLine, planNeeds, quoteTotals, shopping, toBase, baseUnit } from './engine/business';
 import { ShoppingList, Workspace, today } from './store';
-import { Empty, Fmt, NumField, QtyInput, SectionHead, Search, SelectField, Sheet, Stat, TextField, match } from './kit';
+import { Empty, Fmt, NumField, QtyInput, SectionHead, Search, SelectField, Sheet, Stat, TextField, TrailerMode, match } from './kit';
 
 type P = { ws: Workspace; fmt: Fmt; go: (tab: string) => void };
 
@@ -40,7 +40,8 @@ export const Quotes: React.FC<P> = ({ ws, fmt, go }) => {
   const { t } = useTranslation();
   const [view, setView] = useState<'quotes' | 'customers'>('quotes');
   const [q, setQ] = useState('');
-  const [edit, setEdit] = useState<Partial<Quote> | null>(null);
+  const trailer = useContext(TrailerMode);
+  const [edit, setEdit] = useState<Partial<Quote> | null>(() => (trailer ? ws.items.quote[0] || null : null));
   const [cust, setCust] = useState<Partial<Customer> | null>(null);
   const [preview, setPreview] = useState<Quote | null>(null);
   const customers = useMemo(() => new Map(ws.items.customer.map((c) => [c.id, c])), [ws.items.customer]);
@@ -228,7 +229,8 @@ const QuotePreview: React.FC<{ ws: Workspace; fmt: Fmt; quote: Quote; close: () 
 /* ═════════ Production planner ═════════ */
 export const Planner: React.FC<P> = ({ ws, fmt, go }) => {
   const { t } = useTranslation();
-  const [edit, setEdit] = useState<Partial<Plan> | null>(null);
+  const trailer = useContext(TrailerMode);
+  const [edit, setEdit] = useState<Partial<Plan> | null>(() => (trailer ? ws.items.plan[0] || null : null));
   const list = ws.items.plan.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   return (
     <section>
@@ -335,7 +337,8 @@ const PlanSheet: React.FC<{ ws: Workspace; fmt: Fmt; edit: Partial<Plan>; setEdi
 /* ═════════ Shopping lists ═════════ */
 export const Shopping: React.FC<P> = ({ ws, fmt, go }) => {
   const { t } = useTranslation();
-  const [open, setOpen] = useState<string | null>(null);
+  const trailer = useContext(TrailerMode);
+  const [open, setOpen] = useState<string | null>(() => (trailer ? ws.items.shopping[0]?.id || null : null));
   const lists = ws.items.shopping.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const saved = lists.find((l) => l.id === open);
   // ticks show at once; the list is saved in the background

@@ -19,12 +19,17 @@ export interface HelpArticle {
   steps: L[];
   note?: L;
   action?: { to: string; label: L };
+  /** Category of the support ticket opened from this article (default: from its topic). */
+  ticket?: TicketCategory;
   /** Path prefixes where this article is suggested first. */
   pages?: string[];
   keys: string;
 }
 
-export const SUPPORT_WHATSAPP = '212664576477';
+/** Where "still stuck" leads: a support ticket in the member's account (visitors: the contact form). */
+export const TICKETS_PATH = '/student/student-tickets';
+export const CONTACT_PATH = '/pages/contact-us';
+export type TicketCategory = 'PAYMENT_ISSUES' | 'TECHNICAL_ISSUES' | 'COURSE_ACCESS' | 'ACCOUNT_ISSUES' | 'GENERAL_INQUIRY';
 
 export const HELP_CATS: { id: HelpCat; icon: string; label: L }[] = [
   { id: 'account',    icon: 'isax-user',          label: { en: 'Account & sign-in', fr: 'Compte et connexion', ar: 'الحساب وتسجيل الدخول' } },
@@ -108,7 +113,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     steps: [
       { en: 'Confirmation can take a few minutes. Wait a moment, then reload the page.', fr: 'La confirmation peut prendre quelques minutes. Patientez un instant puis rechargez la page.', ar: 'قد يستغرق التأكيد بضع دقائق. انتظر قليلاً ثم أعد تحميل الصفحة.' },
       { en: 'Sign out and sign in again, then open My Subscription: your plan and its dates appear there.', fr: 'Déconnectez-vous puis reconnectez-vous, et ouvrez Mon abonnement : votre formule et ses dates y apparaissent.', ar: 'سجّل الخروج ثم ادخل من جديد، وافتح «اشتراكي»: ستظهر باقتك وتواريخها هناك.' },
-      { en: 'Still locked after 30 minutes? Send us your payment receipt or the email you received on WhatsApp, with the email of your account. We activate it by hand.', fr: 'Toujours bloqué après 30 minutes ? Envoyez-nous sur WhatsApp le reçu ou l\'e-mail de paiement, avec l\'e-mail de votre compte. Nous l\'activons à la main.', ar: 'ما زال مغلقاً بعد 30 دقيقة؟ أرسل لنا على واتساب وصل الدفع أو الرسالة التي وصلتك، مع البريد الإلكتروني لحسابك، وسنفعّله يدوياً.' },
+      { en: 'Still locked after 30 minutes? Open a support ticket with the date, the amount and the payment reference from your receipt or payment email. We activate it by hand.', fr: 'Toujours bloqué après 30 minutes ? Ouvrez un ticket d\'assistance avec la date, le montant et la référence indiqués sur votre reçu ou l\'e-mail de paiement. Nous l\'activons à la main.', ar: 'ما زال مغلقاً بعد 30 دقيقة؟ افتح تذكرة دعم واكتب فيها التاريخ والمبلغ ورقم العملية الموجود في الوصل أو في رسالة الدفع، وسنفعّله يدوياً.' },
     ],
     note: { en: 'A payment that failed or was not finished is not charged. With PayPal, any amount taken is refunded automatically.', fr: 'Un paiement échoué ou non terminé n\'est pas débité. Avec PayPal, tout montant prélevé est remboursé automatiquement.', ar: 'الدفع الفاشل أو غير المكتمل لا يُخصم. ومع PayPal يُسترجع أي مبلغ تلقائياً.' },
     action: { to: '/student/student-subscription', label: { en: 'Open My Subscription', fr: 'Ouvrir Mon abonnement', ar: 'فتح اشتراكي' } },
@@ -147,8 +152,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { en: 'Reload the page, then check your connection: on mobile data, move to Wi-Fi if you can.', fr: 'Rechargez la page, puis vérifiez votre connexion : en données mobiles, passez en Wi-Fi si possible.', ar: 'أعد تحميل الصفحة ثم تحقق من الاتصال: إذا كنت على بيانات الهاتف، انتقل إلى Wi-Fi إن أمكن.' },
       { en: 'Turn off any VPN, data saver or ad blocker, then try again.', fr: 'Désactivez VPN, économiseur de données ou bloqueur de publicité, puis réessayez.', ar: 'أوقف أي VPN أو موفّر البيانات أو مانع الإعلانات ثم حاول من جديد.' },
       { en: 'Use an up-to-date browser: Chrome or Safari work best. Opening the link from inside Instagram or Facebook can block videos; open it in Chrome instead.', fr: 'Utilisez un navigateur à jour : Chrome ou Safari fonctionnent le mieux. Un lien ouvert depuis Instagram ou Facebook peut bloquer les vidéos ; ouvrez-le plutôt dans Chrome.', ar: 'استعمل متصفحاً محدّثاً: Chrome أو Safari هما الأفضل. فتح الرابط من داخل إنستغرام أو فيسبوك قد يمنع الفيديو، فافتحه في Chrome.' },
-      { en: 'Still blocked? Send us on WhatsApp the course name, the lesson and your phone model.', fr: 'Toujours bloqué ? Envoyez-nous sur WhatsApp le nom du cours, la leçon et le modèle de votre téléphone.', ar: 'ما زال لا يعمل؟ أرسل لنا على واتساب اسم الدورة والدرس ونوع هاتفك.' },
+      { en: 'Still blocked? Open a support ticket with the course name, the lesson and your phone model.', fr: 'Toujours bloqué ? Ouvrez un ticket d\'assistance avec le nom du cours, la leçon et le modèle de votre téléphone.', ar: 'ما زال لا يعمل؟ افتح تذكرة دعم واكتب فيها اسم الدورة والدرس ونوع هاتفك.' },
     ],
+    ticket: 'TECHNICAL_ISSUES',
     pages: ['/course/course-watch', '/student/student-courses'],
     keys: 'video vidéo play lecture lire marche pas ne marche bloque loading chargement noir black screen ecran son sound الفيديو فيديو ماخدامش مابغاش يخدم واقف كيدور مابانش الصوت ماكيبانش lvideo makhdamch mabghach ykhdem waqf kaydor',
   },
@@ -283,10 +289,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { en: 'Your private workspace to run your cake business: ingredients and their prices, preparations, recipes, cost and selling price, products, quotations for customers, production planning and shopping lists.', fr: 'Votre espace privé pour gérer votre activité : ingrédients et prix, préparations, recettes, coût et prix de vente, produits, devis clients, planning de production et listes de courses.', ar: 'مساحتك الخاصة لإدارة مشروعك: المكوّنات وأسعارها، التحضيرات، الوصفات، التكلفة وثمن البيع، المنتجات، عروض الأسعار للزبائن، تخطيط الإنتاج وقوائم المشتريات.' },
       { en: 'Start with "Load the example" to see how everything connects, then add your own ingredients.', fr: 'Commencez par « Charger l\'exemple » pour voir comment tout s\'enchaîne, puis ajoutez vos propres ingrédients.', ar: 'ابدأ بـ«تحميل المثال» لترى كيف يرتبط كل شيء، ثم أضف مكوّناتك.' },
       { en: 'Only you can see your data.', fr: 'Vous seul voyez vos données.', ar: 'بياناتك لا يراها أحد غيرك.' },
+      { en: 'If the page says "Coming soon", watch the preview and press "Pre-register now": you are notified the moment it opens.', fr: 'Si la page indique « Bientôt disponible », regardez l\'aperçu et appuyez sur « Je me pré-inscris » : vous êtes prévenu dès l\'ouverture.', ar: 'إذا ظهرت عبارة «قريباً»، شاهد العرض واضغط «سجّلني مسبقاً»: سيصلك إشعار لحظة الافتتاح.' },
     ],
     action: { to: '/business', label: { en: 'Open My Business', fr: 'Ouvrir Mon activité', ar: 'فتح مشروعي' } },
     pages: ['/business'],
-    keys: 'business entreprise projet cost coût cout prix price pricing devis quote quotation client customer stock ingredients ingrédients planning shopping courses مشروعي المشروع التكلفة الثمن الربح الزبون عرض السعر المكونات السلعة machrou3 taklfa rb7',
+    keys: 'business entreprise projet cost coût cout prix price pricing devis quote quotation client customer stock ingredients ingrédients planning shopping courses preregister pré-inscription bientôt soon مشروعي قريبا تسجيل مسبق المشروع التكلفة الثمن الربح الزبون عرض السعر المكونات السلعة machrou3 taklfa rb7',
   },
 
   /* ───────── Boutique ───────── */
@@ -320,10 +327,10 @@ export const HELP_ARTICLES: HelpArticle[] = [
     cat: 'app',
     title: { en: 'How do I contact the team?', fr: "Comment contacter l'équipe ?", ar: 'كيف أتواصل مع الفريق؟' },
     steps: [
-      { en: 'Write to us on WhatsApp with your account email and a short description of the problem.', fr: 'Écrivez-nous sur WhatsApp avec l\'e-mail de votre compte et une courte description du problème.', ar: 'راسلنا على واتساب مع البريد الإلكتروني لحسابك ووصف قصير للمشكلة.' },
-      { en: 'You can also use the form on the Contact page.', fr: 'Vous pouvez aussi utiliser le formulaire de la page Contact.', ar: 'يمكنك أيضاً استعمال الاستمارة في صفحة التواصل.' },
+      { en: 'Open a support ticket from your account: choose a subject, describe the problem, and the team answers you in the same ticket.', fr: 'Ouvrez un ticket d\'assistance depuis votre compte : choisissez un sujet, décrivez le problème, et l\'équipe vous répond dans le même ticket.', ar: 'افتح تذكرة دعم من حسابك: اختر الموضوع، واشرح المشكلة، وسيجيبك الفريق داخل نفس التذكرة.' },
+      { en: 'You will find all your tickets and their answers in Support tickets.', fr: 'Vous retrouvez tous vos tickets et leurs réponses dans Tickets d\'assistance.', ar: 'تجد كل تذاكرك وأجوبتها في «تذاكر الدعم».' },
+      { en: 'No account yet? Use the form on the Contact page.', fr: 'Pas encore de compte ? Utilisez le formulaire de la page Contact.', ar: 'ليس لديك حساب بعد؟ استعمل الاستمارة في صفحة التواصل.' },
     ],
-    action: { to: '/pages/contact-us', label: { en: 'Open the Contact page', fr: 'Ouvrir la page Contact', ar: 'فتح صفحة التواصل' } },
-    keys: 'contact contacter support help aide whatsapp team équipe phone téléphone numero numéro تواصل الدعم واتساب الرقم نتواصل مساعدة 3awn mosa3ada contact',
+    keys: 'contact contacter support help aide ticket tickets réclamation reclamation team équipe phone téléphone numero numéro تواصل الدعم تذكرة تيكي شكاية نتواصل مساعدة 3awn mosa3ada contact',
   },
 ];

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import LuxuryDashboardLayout from '../../../components/LuxuryDashboardLayout';
 import LxEmptyState from '../../../components/LxEmptyState';
 import { Spin, message } from 'antd';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { TFunction } from 'i18next';
 import { all_routes } from '../../router/all_routes';
 import {
@@ -85,6 +85,17 @@ const StudentTickets: React.FC = () => {
     priority: 'MEDIUM',
     category: 'GENERAL_INQUIRY',
   });
+
+  // Coming from the help assistant ("Open a support ticket"): open the form with the question filled in.
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const nt = (location.state as { newTicket?: { subject?: string; category?: CreateTicketPayload['category'] } } | null)?.newTicket;
+    if (!nt) return;
+    setForm((f) => ({ ...f, subject: (nt.subject || '').slice(0, 200), category: nt.category || f.category }));
+    setShowCreateModal(true);
+    navigate(location.pathname, { replace: true, state: null }); // a refresh does not reopen it
+  }, [location.state, location.pathname, navigate]);
 
   const loadTickets = useCallback(async () => {
     setLoading(true);

@@ -11,7 +11,10 @@ import LuxuryDashboardLayout from '../../components/LuxuryDashboardLayout';
 import { useAppSelector } from '../../core/redux/hooks';
 import { all_routes } from '../router/all_routes';
 import { hasToolAccess } from '../tools/ToolsPage';
-import { useWorkspace, Workspace } from './store';
+import { getLaunch, LaunchStatus, setPreRegistered, useWorkspace, Workspace } from './store';
+import ComingSoon from './ComingSoon';
+import { extractApiError } from '../../services/api/error.utils';
+import { TABS } from './tabs';
 import { useFmt } from './kit';
 import { Pantry, Preparations, Recipes, Products } from './catalog';
 import { Costing, Dashboard, SettingsSection } from './money';
@@ -23,18 +26,6 @@ const PUB = process.env.PUBLIC_URL || '';
 const SWAN = `${PUB}/assets/img/Graphics/Graphics%20Elements-20.svg`;
 const TAB_KEY = 'sl_business_tab';
 
-const TABS: { key: string; icon: string; label: string; group: 'kitchen' | 'money' | 'orders' | 'settings' }[] = [
-  { key: 'dashboard', icon: 'isax-chart-21', label: 'Profitability', group: 'money' },
-  { key: 'pantry', icon: 'isax-box', label: 'Pantry', group: 'kitchen' },
-  { key: 'preparations', icon: 'isax-glass', label: 'Preparations', group: 'kitchen' },
-  { key: 'recipes', icon: 'isax-book-1', label: 'Recipes', group: 'kitchen' },
-  { key: 'products', icon: 'isax-cake', label: 'My products', group: 'kitchen' },
-  { key: 'costing', icon: 'isax-calculator', label: 'Costing & pricing', group: 'money' },
-  { key: 'quotes', icon: 'isax-receipt-2', label: 'Quotations', group: 'orders' },
-  { key: 'planner', icon: 'isax-calendar-1', label: 'Production', group: 'orders' },
-  { key: 'shopping', icon: 'isax-shopping-cart', label: 'Shopping lists', group: 'orders' },
-  { key: 'settings', icon: 'isax-setting-2', label: 'Business settings', group: 'settings' },
-];
 
 /** A small starter kit so the member sees how the modules connect, then edits it. */
 const seedExample = async (ws: Workspace, t: (k: string, d: string) => string) => {
@@ -59,7 +50,29 @@ const MyBusiness: React.FC = () => {
   const user = useAppSelector((s) => s.auth.user);
   const allowed = hasToolAccess(user as any);
   const ar = (i18n.language || '').startsWith('ar');
-  const ws = useWorkspace(allowed);
+  const isAdmin = (user as any)?.role === 'ADMIN';
+
+  // Until the admin launches it, members see the trailer and can pre-register; the admin can already use it.
+  const [launch, setLaunch] = useState<LaunchStatus | null>(null);
+  const [launchBusy, setLaunchBusy] = useState(false);
+  const [launchError, setLaunchError] = useState('');
+  useEffect(() => {
+    let live = true;
+    getLaunch().then((s) => { if (live) setLaunch(s); })
+      .catch(() => { if (live) setLaunch({ launched: false, preRegistered: false }); });
+    return () => { live = false; };
+  }, []);
+  const togglePreRegister = async (on: boolean) => {
+    setLaunchBusy(true);
+    setLaunchError('');
+    try { setLaunch(await setPreRegistered(on)); }
+    catch (e) { setLaunchError(extractApiError(e, t('biz.soon.error', 'Could not save. Please try again.'))); }
+    finally { setLaunchBusy(false); }
+  };
+  const open = !!launch && (launch.launched || isAdmin);
+  const soon = !!launch && !open;
+
+  const ws = useWorkspace(allowed && open);
   const fmt = useFmt(ws.settings.currency);
   const [tab, setTab] = useState<string>(() => { try { return localStorage.getItem(TAB_KEY) || 'dashboard'; } catch { return 'dashboard'; } });
   const [seeding, setSeeding] = useState(false);
@@ -72,9 +85,36 @@ const MyBusiness: React.FC = () => {
       products: ws.items.product.length, quotes: ws.items.quote.length, planner: ws.items.plan.length, shopping: ws.items.shopping.length };
     return m[k];
   };
+  if (!open) {
+    return (
+      <LuxuryDashboardLayout>
+        <div className="ck bz bz--soon" dir={ar ? 'rtl' : 'ltr'}>
+          <header className="ck-hero bz-hero">
+            <img src={SWAN} alt="" className="ck-hero__swan" aria-hidden="true" />
+            <div className="ck-hero__text">
+              <Link to={all_routes.tools} className="ck-hero__crumb"><i className="isax isax-element-3" /> {t('tools.title', 'Tools')}</Link>
+              <h1>{t('biz.title', 'My Business')}</h1>
+              <p>{t('biz.lead', 'Your private workspace: ingredients, recipes, real costs and prices, quotations and production, all connected. Only you can see it.')}</p>
+            </div>
+            <span className="bz-hero__lock"><i className="isax isax-clock" /> {t('biz.soon.badge', 'Coming soon')}</span>
+          </header>
+          {soon ? (
+            <ComingSoon status={launch} member={allowed} busy={launchBusy} error={launchError} onToggle={togglePreRegister} />
+          ) : <div className="bz-loading"><span /><span /><span /></div>}
+        </div>
+      </LuxuryDashboardLayout>
+    );
+  }
+
   return (
     <LuxuryDashboardLayout>
       <div className={`ck bz${allowed ? '' : ' ck--locked'}`} dir={ar ? 'rtl' : 'ltr'}>
+        {isAdmin && launch && !launch.launched && (
+          <p className="bz-admin-note" role="note">
+            <i className="isax isax-eye" /> {t('biz.soon.adminNote', 'Not launched yet: members see the coming-soon page. {{count}} pre-registered. Launch it from Admin > Platform.', { count: launch.preRegisteredCount ?? 0 })}{' '}
+            <Link to={all_routes.adminPlatform}>{t('biz.soon.adminLink', 'Open Platform')}</Link>
+          </p>
+        )}
         <header className="ck-hero bz-hero">
           <img src={SWAN} alt="" className="ck-hero__swan" aria-hidden="true" />
           <div className="ck-hero__text">

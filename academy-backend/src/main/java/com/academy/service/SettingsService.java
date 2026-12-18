@@ -142,6 +142,8 @@ public class SettingsService {
     public static final String KEY_BOUTIQUE_ON_HOLD = "boutique.on_hold";
     /** When on, free accounts may book a seat in a live and watch it, like members. */
     public static final String KEY_LIVES_OPEN_TO_FREE = "lives.open_to_free";
+    /** My Business: closed (coming soon + pre-registration) until the admin launches it. */
+    public static final String KEY_BUSINESS_LAUNCHED = "business.launched";
 
     /** Read on every API request by the maintenance gate, so it is kept for a few seconds. */
     private volatile boolean cachedMaintenance;
@@ -168,8 +170,14 @@ public class SettingsService {
         return v == null || !"false".equalsIgnoreCase(v.trim());
     }
 
+    /** My Business is closed until the admin launches it. */
+    public boolean isBusinessLaunched() {
+        String v = get(KEY_BUSINESS_LAUNCHED);
+        return v != null && "true".equalsIgnoreCase(v.trim());
+    }
+
     @Transactional
-    public void updatePlatformSwitches(Boolean maintenance, Boolean boutiqueOnHold, Boolean livesOpenToFree) {
+    public void updatePlatformSwitches(Boolean maintenance, Boolean boutiqueOnHold, Boolean livesOpenToFree, Boolean businessLaunched) {
         if (maintenance != null) {
             upsert(KEY_MAINTENANCE, maintenance.toString());
             cachedMaintenance = maintenance;
@@ -177,7 +185,9 @@ public class SettingsService {
         }
         if (boutiqueOnHold != null) upsert(KEY_BOUTIQUE_ON_HOLD, boutiqueOnHold.toString());
         if (livesOpenToFree != null) upsert(KEY_LIVES_OPEN_TO_FREE, livesOpenToFree.toString());
-        log.info("Platform switches updated → maintenance={} boutiqueOnHold={} livesOpenToFree={}", maintenance, boutiqueOnHold, livesOpenToFree);
+        if (businessLaunched != null) upsert(KEY_BUSINESS_LAUNCHED, businessLaunched.toString());
+        log.info("Platform switches updated → maintenance={} boutiqueOnHold={} livesOpenToFree={} businessLaunched={}",
+                maintenance, boutiqueOnHold, livesOpenToFree, businessLaunched);
     }
 
     // ── Tools: Cake Serving Calculator ────────────────────────────────────────

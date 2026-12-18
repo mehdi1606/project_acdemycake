@@ -5824,7 +5824,14 @@
     "livesFreeOn": "On: free accounts can book and watch lives.",
     "livesFreeOff": "Off: lives are for members only.",
     "manageLives": "Manage the lives",
-    "confirmLivesClose": "Close lives to free accounts? Free accounts that booked a seat will no longer be able to join."
+    "confirmLivesClose": "Close lives to free accounts? Free accounts that booked a seat will no longer be able to join.",
+    "confirmBizLaunch": "Launch My Business? Members can open it right away, and the {{count}} pre-registered accounts are notified now.",
+    "confirmBizClose": "Close My Business again? Members will see the coming-soon page; their data is kept.",
+    "biz": "My Business launched",
+    "bizText": "Off: members see a trailer of the ten modules and can pre-register; only you can use it. On: members can open it, and everyone who pre-registered gets a notification once.",
+    "bizOn": "Launched: members can use My Business.",
+    "bizOff": "Coming soon: {{count}} accounts pre-registered.",
+    "bizOpen": "Open My Business"
   },
   "courseComments": {
     "title": "Questions & comments",
@@ -6694,7 +6701,36 @@
     "feature": {
       "kicker": "New · Private workspace",
       "text": "Pantry, recipes, real costs and prices, quotations, production and shopping lists: all connected, for your own pastry business.",
-      "open": "Open"
+      "open": "Open",
+      "soon": "Coming soon · Pre-register",
+      "preview": "See the preview"
+    },
+    "soon": {
+      "badge": "Coming soon",
+      "title": "Run your cake business like a pro",
+      "lead": "Ten connected tools to know your real costs, set prices that pay you, send clear quotations and plan your production. Pre-register and get access the moment it opens.",
+      "cta": "Pre-register now",
+      "done": "You're on the list. We'll notify you the moment My Business opens, and you can start right away.",
+      "undo": "Cancel my pre-registration",
+      "member": "My Business is part of the SARALÖWE membership: you will need an active membership to open it.",
+      "trailer": "A tour of My Business",
+      "sample": "Example data",
+      "prev": "Previous",
+      "next": "Next",
+      "pause": "Pause",
+      "play": "Play",
+      "inside": "What's inside",
+      "endTitle": "Be the first to use it",
+      "private": "Your workspace will be private: only you will see your prices, recipes and customers.",
+      "error": "Could not save. Please try again.",
+      "adminNote": "Not launched yet: members see the coming-soon page. {{count}} pre-registered. Launch it from Admin > Platform.",
+      "adminLink": "Open Platform"
+    },
+    "demo": {
+      "shop": "Sweet Atelier",
+      "rent": "Workshop rent",
+      "gas": "Gas and electricity",
+      "plan": "Saturday orders"
     }
   }
 }

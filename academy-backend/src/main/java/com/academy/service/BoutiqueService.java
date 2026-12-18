@@ -69,7 +69,7 @@ public class BoutiqueService {
 
     public Map<String, Object> status() {
         return Map.of("maintenance", settings.isMaintenance(), "boutiqueOnHold", settings.isBoutiqueOnHold(),
-                "livesOpenToFree", settings.isLivesOpenToFree());
+                "livesOpenToFree", settings.isLivesOpenToFree(), "businessLaunched", settings.isBusinessLaunched());
     }
 
     public Map<String, Object> publicBrands(UserPrincipal me) {

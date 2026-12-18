@@ -1,5 +1,5 @@
 /** Small building blocks shared by the My Business sections. */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Book, Line, unitCost, baseUnit, fmtQty, BaseUnit } from './engine/business';
 import { readNum } from './store';
@@ -71,6 +71,9 @@ export const SelectField: React.FC<{ label: string; value?: string; onChange: (v
     </label>
   );
 
+/** True inside the "coming soon" trailer: screens open their first example and panels show inline. */
+export const TrailerMode = createContext(false);
+
 /** Editing panel: a centred dialog on desktop, a full sheet on phones. */
 export const Sheet: React.FC<{
   title: string; onClose: () => void; onSave?: () => void; onDelete?: () => void; saving?: boolean; canSave?: boolean;
@@ -78,14 +81,16 @@ export const Sheet: React.FC<{
 }> = ({ title, onClose, onSave, onDelete, saving, canSave = true, children, aside, wide }) => {
   const { t } = useTranslation();
   const [confirm, setConfirm] = useState(false);
+  const trailer = useContext(TrailerMode);
   useEffect(() => {
+    if (trailer) return; // a picture inside the trailer: no keyboard, no scroll lock
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', k);
     document.body.classList.add('bz-noscroll');
     return () => { window.removeEventListener('keydown', k); document.body.classList.remove('bz-noscroll'); };
-  }, [onClose]);
+  }, [onClose, trailer]);
   return (
-    <div className="bz-sheet" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className={`bz-sheet${trailer ? ' bz-sheet--inline' : ''}`} role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={`bz-sheet__card${wide ? ' bz-sheet__card--wide' : ''}`}>
         <header className="bz-sheet__head">
           <h2>{title}</h2>

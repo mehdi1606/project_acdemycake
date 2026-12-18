@@ -120,4 +120,10 @@ export const readNum = (s: string): number | undefined => {
   return Number.isFinite(v) ? v : undefined;
 };
 
+/** Open or "coming soon", and whether this member pre-registered. */
+export interface LaunchStatus { launched: boolean; preRegistered: boolean; preRegisteredCount?: number }
+export const getLaunch = async (): Promise<LaunchStatus> => (await api.get<LaunchStatus>('/workspace/launch')).data;
+export const setPreRegistered = async (on: boolean): Promise<LaunchStatus> =>
+  (on ? await api.post<LaunchStatus>('/workspace/preregister') : await api.delete<LaunchStatus>('/workspace/preregister')).data;
+
 export const today = () => new Date().toISOString().slice(0, 10);

@@ -42,13 +42,45 @@ public class WorkspaceService {
     private final NamedParameterJdbcTemplate jdbc;
     private final UserRepository users;
     private final ObjectMapper mapper;
+    private final SettingsService platform;
 
-    /** Active members and staff, as for the other Chef's tools. */
+    /**
+     * Active members and staff, as for the other Chef's tools. Until the admin launches
+     * My Business, only the admin can open it (everyone else sees "coming soon").
+     */
     public void requireAccess(UserPrincipal me) {
         if (me == null) throw new ForbiddenException("Sign in first");
-        if (me.getRole() == UserRole.ADMIN || me.getRole() == UserRole.INSTRUCTOR) return;
+        if (me.getRole() == UserRole.ADMIN) return;
+        if (!platform.isBusinessLaunched()) throw new ForbiddenException("My Business opens soon");
+        if (me.getRole() == UserRole.INSTRUCTOR) return;
         User u = users.findById(me.getId()).orElseThrow(() -> new ForbiddenException("Sign in first"));
         if (!u.hasActiveSubscription()) throw new ForbiddenException("My Business is for members");
+    }
+
+    // ── Launch and pre-registration ─────────────────────────────────────────────
+
+    /** Whether My Business is open, and whether this member asked to be told when it opens. */
+    public Map<String, Object> launchStatus(UserPrincipal me) {
+        if (me == null) throw new ForbiddenException("Sign in first");
+        Integer mine = jdbc.queryForObject("SELECT COUNT(*) FROM business_waitlist WHERE user_id = :u", Map.of("u", me.getId()), Integer.class);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("launched", platform.isBusinessLaunched());
+        out.put("preRegistered", mine != null && mine > 0);
+        if (me.getRole() == UserRole.ADMIN) {
+            out.put("preRegisteredCount", jdbc.queryForObject("SELECT COUNT(*) FROM business_waitlist", Map.of(), Integer.class));
+        }
+        return out;
+    }
+
+    @Transactional
+    public Map<String, Object> preRegister(UserPrincipal me, boolean on) {
+        if (me == null) throw new ForbiddenException("Sign in first");
+        if (on) {
+            jdbc.update("INSERT INTO business_waitlist (user_id) VALUES (:u) ON CONFLICT (user_id) DO NOTHING", Map.of("u", me.getId()));
+        } else {
+            jdbc.update("DELETE FROM business_waitlist WHERE user_id = :u", Map.of("u", me.getId()));
+        }
+        return launchStatus(me);
     }
 
     /** Everything the member has: settings plus every item, grouped by kind. */

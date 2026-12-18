@@ -21,6 +21,22 @@ public class WorkspaceController {
 
     private final WorkspaceService workspace;
 
+    /** Open or "coming soon", and whether the caller pre-registered. */
+    @GetMapping("/launch")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> launch(@AuthenticationPrincipal UserPrincipal me) {
+        return ResponseEntity.ok(ApiResponse.success(workspace.launchStatus(me)));
+    }
+
+    @PostMapping("/preregister")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> preRegister(@AuthenticationPrincipal UserPrincipal me) {
+        return ResponseEntity.ok(ApiResponse.success(workspace.preRegister(me, true)));
+    }
+
+    @DeleteMapping("/preregister")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> cancelPreRegister(@AuthenticationPrincipal UserPrincipal me) {
+        return ResponseEntity.ok(ApiResponse.success(workspace.preRegister(me, false)));
+    }
+
     @GetMapping
     public ResponseEntity<ApiResponse<Map<String, Object>>> all(@AuthenticationPrincipal UserPrincipal me) {
         return ResponseEntity.ok(ApiResponse.success(workspace.all(me)));
