@@ -6764,9 +6764,7 @@
     "soundOff": "Mute",
     "filmCap": "The making-of, filmed in our kitchen",
     "insideKicker": "Inside the box",
-    "insideTitle": "Three pieces, all made by hand",
-    "altInside": "A slice of the cake",
-    "altSide": "The gingerbread in hand",
+    "insideTitle": "Everything in the box, made by hand",
     "altBox": "The open box",
     "howTitle": "How to order",
     "step1": "Fill in the form",
@@ -6800,7 +6798,11 @@
     "submit": "Send my request",
     "promoKicker": "Available now · Maison SARALÖWE",
     "promoTitle": "The New Year Box",
-    "promoCta": "See and order"
+    "promoCta": "See and order",
+    "merry": "Merry Christmas & Happy New Year",
+    "packaging": "The Box",
+    "packagingSub": "Ready to give",
+    "packagingText": "A white and gold box closed with the red SARALÖWE ribbon, ready to offer."
   },
   "packOrders": {
     "sNew": "New",

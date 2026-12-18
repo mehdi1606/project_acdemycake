@@ -11,7 +11,50 @@ import {
 import './nouvelan.css';
 
 const IMG = `${process.env.PUBLIC_URL}/assets/img/coffret`;
-const LOGO = `${process.env.PUBLIC_URL}/assets/img/Logos/Logo Saralowe Academy-12.svg`;
+const LOGO = `${process.env.PUBLIC_URL}/assets/img/Logos/Logo Saralowe Academy-05.svg`;
+/** Our toile fir tree (Graphics Elements-12), drawn in gold through a CSS mask. */
+const TREE = `${process.env.PUBLIC_URL}/assets/img/Graphics/Graphics Elements-12.svg`;
+
+/** Light snowfall: a few CSS-animated flakes, no image, no script. */
+const FLAKES = Array.from({ length: 22 }, (_, i) => ({
+  x: (i * 37 + 11) % 100, d: 9 + ((i * 7) % 9), delay: -((i * 13) % 17), s: 3 + (i % 4), o: 0.35 + ((i * 3) % 5) / 10,
+}));
+const Snow: React.FC = () => (
+  <div className="ny-snow" aria-hidden="true">
+    {FLAKES.map((f, i) => (
+      <span key={i} style={{ ['--x' as string]: `${f.x}%`, ['--d' as string]: `${f.d}s`, ['--delay' as string]: `${f.delay}s`,
+        ['--s' as string]: `${f.s}px`, ['--o' as string]: f.o } as React.CSSProperties} />
+    ))}
+  </div>
+);
+
+/** A Christmas bauble on its ribbon, gold or ruby, gently swinging. */
+const Bauble: React.FC<{ tone: 'gold' | 'ruby'; className: string }> = ({ tone, className }) => (
+  <svg className={`ny-bauble ${className}`} viewBox="0 0 60 200" aria-hidden="true">
+    <defs>
+      <radialGradient id={`ny-b-${tone}`} cx="35%" cy="35%" r="70%">
+        <stop offset="0%" stopColor={tone === 'gold' ? '#fff3cf' : '#ff8a94'} />
+        <stop offset="45%" stopColor={tone === 'gold' ? '#d9b36a' : '#b3192b'} />
+        <stop offset="100%" stopColor={tone === 'gold' ? '#7d5a22' : '#4d0712'} />
+      </radialGradient>
+    </defs>
+    <line x1="30" y1="0" x2="30" y2="128" stroke="#c9a35f" strokeWidth="1.2" />
+    <rect x="23" y="126" width="14" height="9" rx="2" fill="#c9a35f" />
+    <circle cx="30" cy="160" r="26" fill={`url(#ny-b-${tone})`} />
+    <path d="M10 154 Q30 166 50 154" stroke="rgba(255,255,255,.45)" strokeWidth="1.4" fill="none" />
+  </svg>
+);
+
+/** Holly sprig in the green and red of the cake's bows. */
+const Holly: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg className={`ny-holly ${className}`} viewBox="0 0 120 70" aria-hidden="true">
+    <path d="M58 38 C44 20 26 22 8 30 C18 34 16 42 24 46 C30 40 38 44 40 52 C46 44 52 46 58 38Z" fill="#2f6b3a" />
+    <path d="M62 38 C76 20 94 22 112 30 C102 34 104 42 96 46 C90 40 82 44 80 52 C74 44 68 46 62 38Z" fill="#285d33" />
+    <path d="M58 38 C44 30 30 30 14 31 M62 38 C76 30 90 30 106 31" stroke="rgba(255,255,255,.25)" strokeWidth="1" fill="none" />
+    <circle cx="52" cy="40" r="7" fill="#b3192b" /><circle cx="66" cy="40" r="7" fill="#9b1b2a" /><circle cx="59" cy="29" r="7" fill="#c8243a" />
+    <circle cx="57" cy="27" r="2" fill="rgba(255,255,255,.55)" />
+  </svg>
+);
 const PRICE = 450;
 const MAX_QTY = 10;
 
@@ -112,12 +155,14 @@ const NouvelAn: React.FC = () => {
   const waLink = `https://wa.me/${COFFRET_WHATSAPP}?text=${encodeURIComponent(waText)}`;
 
   const items = [
-    { img: 'cake.webp', title: t('coffret.cake', 'The Cake'), sub: t('coffret.cakeSub', 'For 10 people'),
+    { n: '1', title: t('coffret.cake', 'The Cake'), sub: t('coffret.cakeSub', 'For 10 people'),
       text: t('coffret.cakeText', 'Piped by hand in cream and ruby red, with green bows and pearls, and “2027” written on top.') },
-    { img: 'gingerbread.webp', title: t('coffret.ginger', 'The Gingerbread XL'), sub: t('coffret.gingerSub', 'Decorated by hand'),
+    { n: '2', title: t('coffret.ginger', 'The Gingerbread XL'), sub: t('coffret.gingerSub', 'Decorated by hand'),
       text: t('coffret.gingerText', 'A large flower-shaped gingerbread, lace border, red bow and the new year in relief.') },
-    { img: 'madeleines.webp', title: t('coffret.madeleines', 'The 6 Madeleines'), sub: t('coffret.madeleinesSub', 'The festive bag'),
+    { n: '3', title: t('coffret.madeleines', 'The 6 Madeleines'), sub: t('coffret.madeleinesSub', 'The festive bag'),
       text: t('coffret.madeleinesText', 'Six red madeleines in a clear bag, tied with the SARALÖWE ribbon.') },
+    { n: '4', title: t('coffret.packaging', 'The Box'), sub: t('coffret.packagingSub', 'Ready to give'),
+      text: t('coffret.packagingText', 'A white and gold box closed with the red SARALÖWE ribbon, ready to offer.') },
   ];
 
   return (
@@ -136,8 +181,15 @@ const NouvelAn: React.FC = () => {
 
       {/* ── Hero: the film ── */}
       <section className="ny-hero">
+        <Snow />
+        <Bauble tone="gold" className="ny-bauble--1" />
+        <Bauble tone="ruby" className="ny-bauble--2" />
+        <Bauble tone="gold" className="ny-bauble--3" />
+        <span className="ny-tree ny-tree--l" style={{ ['--tree' as string]: `url("${TREE}")` } as React.CSSProperties} aria-hidden="true" />
+        <span className="ny-tree ny-tree--r" style={{ ['--tree' as string]: `url("${TREE}")` } as React.CSSProperties} aria-hidden="true" />
         <div className="ny-hero__text">
           <p className="ny-kicker">{t('coffret.kicker', 'Maison SARALÖWE · New Year 2027')}</p>
+          <p className="ny-merry">{t('coffret.merry', 'Merry Christmas & Happy New Year')}</p>
           <h1 className="ny-title">
             <small>{t('coffret.titleTop', 'The')}</small>
             {t('coffret.title', 'New Year Box')}
@@ -167,7 +219,7 @@ const NouvelAn: React.FC = () => {
             <video
               ref={video}
               src={`${IMG}/coffret-making-of.mp4`}
-              poster={`${IMG}/hero.webp`}
+              poster={`${IMG}/box.webp`}
               autoPlay muted loop playsInline preload="metadata"
               controlsList="nodownload noplaybackrate"
               disablePictureInPicture
@@ -182,31 +234,34 @@ const NouvelAn: React.FC = () => {
         </div>
       </section>
 
-      {/* ── What is inside ── */}
+      {/* ── What is inside: one picture of the whole box ── */}
       <section className="ny-inside">
+        <img className="ny-crest" src={LOGO} alt="" loading="lazy" />
         <p className="ny-kicker ny-kicker--dark">{t('coffret.insideKicker', 'Inside the box')}</p>
-        <h2 className="ny-h2">{t('coffret.insideTitle', 'Three pieces, all made by hand')}</h2>
-        <div className="ny-cards">
-          {items.map((it, i) => (
-            <article className="ny-card" key={it.img} style={{ ['--i' as string]: i } as React.CSSProperties}>
-              <div className="ny-card__img"><img src={`${IMG}/${it.img}`} alt={it.title} loading="lazy" /></div>
-              <div className="ny-card__body">
-                <h3>{it.title}</h3>
-                <p className="ny-card__sub">{it.sub}</p>
-                <p>{it.text}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-        <div className="ny-strip">
-          <img src={`${IMG}/inside.webp`} alt={t('coffret.altInside', 'A slice of the cake')} loading="lazy" />
-          <img src={`${IMG}/hand.webp`} alt={t('coffret.altSide', 'The gingerbread in hand')} loading="lazy" />
-          <img src={`${IMG}/box.webp`} alt={t('coffret.altBox', 'The open box')} loading="lazy" />
+        <h2 className="ny-h2">{t('coffret.insideTitle', 'Everything in the box, made by hand')}</h2>
+        <div className="ny-show">
+          <figure className="ny-show__pic">
+            <Holly className="ny-holly--corner" />
+            <img src={`${IMG}/box.webp`} alt={t('coffret.altBox', 'The open box')} loading="lazy" />
+            <figcaption><strong>450</strong> {t('coffret.dh', 'DH')}</figcaption>
+          </figure>
+          <ul className="ny-show__list">
+            {items.map((it) => (
+              <li key={it.n}>
+                <span className="ny-show__n">{it.n}</span>
+                <div>
+                  <h3>{it.title} <small>{it.sub}</small></h3>
+                  <p>{it.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* ── How it works ── */}
       <section className="ny-steps">
+        <Snow />
         <h2 className="ny-h2 ny-h2--light">{t('coffret.howTitle', 'How to order')}</h2>
         <ol>
           <li><span>1</span><div><h3>{t('coffret.step1', 'Fill in the form')}</h3><p>{t('coffret.step1Text', 'Your name, phone, city and the day you would like it.')}</p></div></li>
@@ -236,6 +291,7 @@ const NouvelAn: React.FC = () => {
           </div>
         ) : (
           <form className="ny-form" onSubmit={submit} noValidate>
+            <Holly className="ny-holly--top" />
             <div className="ny-form__head">
               <p className="ny-kicker ny-kicker--dark">{t('coffret.formKicker', 'Order request')}</p>
               <h2 className="ny-h2">{t('coffret.formTitle', 'Reserve your box')}</h2>
@@ -328,6 +384,7 @@ const NouvelAn: React.FC = () => {
       <footer className="ny-foot">
         <img src={LOGO} alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
         <p>Maison SARALÖWE</p>
+        <p className="ny-foot__merry">{t('coffret.merry', 'Merry Christmas & Happy New Year')}</p>
         <a href={waLink} target="_blank" rel="noopener noreferrer" dir="ltr">WhatsApp · {COFFRET_WHATSAPP_DISPLAY}</a>
       </footer>
     </div>

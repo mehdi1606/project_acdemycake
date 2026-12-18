@@ -6762,8 +6762,6 @@
   },
   "coffret": {
     "altBox": "Le coffret ouvert",
-    "altInside": "Une part du gâteau",
-    "altSide": "Le gingerbread en main",
     "askWa": "Une question sur WhatsApp",
     "cake": "Le Gâteau",
     "cakeSub": "Pour 10 personnes",
@@ -6798,7 +6796,7 @@
     "gingerText": "Un grand gingerbread en forme de fleur, bordure en dentelle, nœud rouge et la nouvelle année en relief.",
     "howTitle": "Comment commander",
     "insideKicker": "Dans le coffret",
-    "insideTitle": "Trois pièces, toutes faites à la main",
+    "insideTitle": "Tout le coffret, fait à la main",
     "kicker": "Maison SARALÖWE · Nouvel An 2027",
     "madeleines": "Les 6 Madeleines",
     "madeleinesSub": "Le sachet festif",
@@ -6826,7 +6824,11 @@
     "titleTop": "Le",
     "total": "Total",
     "waAsk": "Bonjour Maison SARALÖWE, j'ai une question sur le Coffret du Nouvel An.",
-    "waMsg": "Bonjour Maison SARALÖWE, je viens de demander le Coffret du Nouvel An. Ma référence : {{ref}}"
+    "waMsg": "Bonjour Maison SARALÖWE, je viens de demander le Coffret du Nouvel An. Ma référence : {{ref}}",
+    "merry": "Joyeux Noël & Bonne Année",
+    "packaging": "L'Emballage",
+    "packagingSub": "Prêt à offrir",
+    "packagingText": "Un coffret blanc et or fermé par le ruban rouge SARALÖWE, prêt à offrir."
   },
   "packOrders": {
     "address": "Adresse",

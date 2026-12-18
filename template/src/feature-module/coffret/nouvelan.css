@@ -117,31 +117,9 @@
 .ny-film__cap { margin: 14px 0 0; font: italic 400 14px/1.4 var(--ny-serif); color: rgba(244, 236, 223, .7); }
 
 /* ── Inside ── */
-.ny-inside { padding: clamp(56px, 8vw, 104px) clamp(20px, 6vw, 88px); background: var(--ny-cream); text-align: center; }
+.ny-inside { position: relative; padding: clamp(56px, 8vw, 104px) clamp(20px, 6vw, 88px); background: var(--ny-cream); text-align: center; overflow: hidden; }
 .ny-h2 { font: 500 clamp(30px, 4vw, 46px)/1.15 var(--ny-serif); color: var(--ny-wine); }
 .ny-h2--light { color: #fff; }
-.ny-cards {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 28px);
-  margin: 40px auto 0; max-width: 1180px; text-align: start;
-}
-.ny-card {
-  background: #fff; border-radius: 18px; overflow: hidden;
-  border: 1px solid rgba(201, 163, 95, .35); box-shadow: 0 14px 40px rgba(74, 13, 26, .08);
-  animation: ny-rise .7s ease both; animation-delay: calc(var(--i) * .12s);
-}
-@keyframes ny-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-.ny-card__img { aspect-ratio: 4 / 5; overflow: hidden; background: #efe6d6; }
-.ny-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
-.ny-card:hover .ny-card__img img { transform: scale(1.05); }
-.ny-card__body { padding: 20px 22px 24px; }
-.ny-card__body h3 { font: 500 24px/1.2 var(--ny-serif); color: var(--ny-wine); }
-.ny-card__sub { margin: 6px 0 10px; font: 600 11px/1.4 var(--ny-sans); letter-spacing: .24em; text-transform: uppercase; color: var(--ny-gold); }
-.ny[dir='rtl'] .ny-card__sub { letter-spacing: 0; font-size: 13px; }
-.ny-card__body p:last-child { margin: 0; color: var(--ny-muted); line-height: 1.65; font-size: 15px; }
-.ny-strip {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 1180px; margin: 28px auto 0;
-}
-.ny-strip img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
 
 /* ── Steps ── */
 .ny-steps {
@@ -240,7 +218,6 @@
   .ny-contents, .ny-pay { margin-inline: auto; }
   .ny-price, .ny-actions { justify-content: center; }
   .ny-film { width: min(300px, 82vw); }
-  .ny-cards { grid-template-columns: 1fr; max-width: 460px; }
   .ny-steps ol { grid-template-columns: 1fr; max-width: 460px; }
 }
 @media (max-width: 560px) {
@@ -249,11 +226,9 @@
   .ny-grid { gap: 0; }
   .ny-grid .ny-field { margin-bottom: 16px; }
   .ny-actions .ny-btn { width: 100%; }
-  .ny-strip { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .ny-strip img { border-radius: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ny-hero::after, .ny-card, .ny-done__seal { animation: none; }
+  .ny-hero::after, .ny-done__seal, .ny-snow span, .ny-bauble { animation: none; }
 }
 
 /* ── Phone polish ── */
@@ -271,20 +246,6 @@
   .ny-btn { padding: 15px 18px; letter-spacing: .06em; font-size: 12.5px; }
   .ny-film { width: min(280px, 78vw); }
 
-  /* What is inside: a swipe row instead of three tall stacked cards */
-  .ny-inside { padding: 48px 0 44px; }
-  .ny-inside > .ny-kicker, .ny-inside > .ny-h2 { padding: 0 18px; }
-  .ny-cards {
-    display: flex; gap: 12px; max-width: none; margin-top: 24px; padding: 4px 18px 16px;
-    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px;
-    -webkit-overflow-scrolling: touch; scrollbar-width: none;
-  }
-  .ny-cards::-webkit-scrollbar { display: none; }
-  .ny-card { flex: 0 0 78%; scroll-snap-align: start; animation: none; }
-  .ny-card__img { aspect-ratio: 1 / 1; }
-  .ny-card__body { padding: 16px 16px 18px; }
-  .ny-card__body h3 { font-size: 21px; }
-  .ny-strip { padding: 0 18px; margin-top: 14px; }
 
   .ny-steps { padding: 48px 18px; }
   .ny-steps ol { margin-top: 26px; gap: 20px; }
@@ -309,3 +270,107 @@
   .ny-bar__price strong { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .ny-bar { transition: none; } }
+
+/* ══ Noël theme ══ */
+.ny-hero, .ny-steps { position: relative; overflow: hidden; }
+.ny-hero > *:not(.ny-snow):not(.ny-bauble):not(.ny-tree), .ny-steps > *:not(.ny-snow) { position: relative; z-index: 1; }
+
+/* Snowfall */
+.ny-snow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.ny-snow span {
+  position: absolute; top: -10px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+  background: #fff; opacity: var(--o); filter: blur(.4px);
+  animation: ny-fall var(--d) linear var(--delay) infinite;
+}
+@keyframes ny-fall {
+  0% { transform: translate3d(0, -10px, 0); }
+  50% { transform: translate3d(14px, 50vh, 0); }
+  100% { transform: translate3d(-6px, 105vh, 0); }
+}
+
+/* Hanging baubles */
+.ny-bauble { position: absolute; top: 0; z-index: 0; width: 46px; height: auto; transform-origin: 50% 0;
+  animation: ny-swing 5s ease-in-out infinite alternate; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .35)); }
+/* Kept to the side margins so they never cover the text or the film */
+.ny-bauble--1 { inset-inline-start: 1.2%; width: 36px; top: -30px; }
+.ny-bauble--2 { inset-inline-end: 1.5%; width: 50px; top: -36px; animation-delay: -1.6s; }
+.ny-bauble--3 { inset-inline-end: 7.5%; width: 36px; top: -70px; animation-delay: -3s; }
+@keyframes ny-swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+/* Our toile fir trees, in gold */
+.ny-tree {
+  position: absolute; bottom: -6px; z-index: 0; width: 200px; height: 260px; pointer-events: none;
+  background: linear-gradient(180deg, #f0dba6, #a8803f);
+  -webkit-mask: var(--tree) center bottom / contain no-repeat; mask: var(--tree) center bottom / contain no-repeat;
+  opacity: .22;
+}
+.ny-tree--l { inset-inline-start: -30px; }
+.ny-tree--r { inset-inline-end: 34%; width: 150px; height: 190px; opacity: .14; }
+
+.ny-merry {
+  margin: -4px 0 16px; font: italic 400 clamp(20px, 2.4vw, 26px)/1.2 var(--ny-serif); color: var(--ny-gold-2);
+}
+
+/* Holly */
+.ny-holly { display: block; width: 96px; height: auto; }
+.ny-holly--top { margin: -50px auto 4px; width: 104px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .15)); }
+.ny-holly--corner { position: absolute; top: -26px; inset-inline-start: -22px; width: 110px; z-index: 2;
+  transform: rotate(-18deg); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .2)); }
+.ny-form, .ny-done { position: relative; }
+
+/* One picture of the whole box + what is in it */
+.ny-crest { width: 76px; height: 76px; object-fit: contain; display: block; margin: 0 auto 12px; }
+.ny-show {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center;
+  max-width: 1080px; margin: 40px auto 0; text-align: start;
+}
+.ny-show__pic { position: relative; margin: 0; padding: 12px; border-radius: 22px; background: #fff;
+  border: 1px solid rgba(201, 163, 95, .55); box-shadow: 0 0 0 6px rgba(201, 163, 95, .12), 0 30px 60px rgba(74, 13, 26, .18); }
+.ny-show__pic img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; }
+.ny-show__pic figcaption {
+  position: absolute; bottom: 26px; inset-inline-end: 26px; padding: 10px 16px; border-radius: 999px;
+  background: rgba(46, 7, 16, .9); color: var(--ny-gold); font: 600 12px/1 var(--ny-sans); letter-spacing: .14em;
+  border: 1px solid rgba(229, 205, 149, .6);
+}
+.ny-show__pic figcaption strong { font: 500 24px/1 var(--ny-serif); color: var(--ny-gold-2); letter-spacing: 0; }
+.ny-show__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.ny-show__list li { display: flex; gap: 16px; align-items: flex-start; }
+.ny-show__n {
+  flex: 0 0 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ny-wine); color: var(--ny-gold-2); font: 500 18px/1 var(--ny-serif);
+  box-shadow: 0 0 0 3px var(--ny-cream), 0 0 0 4px rgba(201, 163, 95, .7);
+}
+.ny-show__list h3 { font: 500 22px/1.25 var(--ny-serif); color: var(--ny-wine); }
+.ny-show__list h3 small {
+  display: block; margin-top: 3px; font: 600 11px/1.4 var(--ny-sans); letter-spacing: .22em; text-transform: uppercase; color: var(--ny-gold);
+}
+.ny[dir='rtl'] .ny-show__list h3 small { letter-spacing: 0; font-size: 13px; }
+.ny-show__list p { margin: 6px 0 0; color: var(--ny-muted); line-height: 1.6; font-size: 15px; }
+
+.ny-foot { position: relative; }
+.ny-foot img { width: 64px; height: 64px; }
+.ny-foot__merry { font: italic 400 15px/1.4 var(--ny-serif) !important; letter-spacing: 0 !important; color: rgba(244, 236, 223, .8); }
+.ny-top__brand img { width: 38px; height: 38px; }
+
+@media (max-width: 900px) {
+  .ny-show { grid-template-columns: 1fr; max-width: 480px; margin-top: 28px; }
+  .ny-tree--r { display: none; }
+  .ny-tree--l { width: 150px; height: 200px; opacity: .16; }
+}
+@media (max-width: 560px) {
+  .ny-top__brand img { display: block; width: 32px; height: 32px; }
+  .ny-bauble--1 { width: 30px; inset-inline-start: 4%; top: -40px; }
+  .ny-bauble--2 { width: 36px; inset-inline-start: auto; inset-inline-end: 4%; top: -62px; }
+  .ny-bauble--3 { display: none; }
+  .ny-merry { font-size: 19px; margin-bottom: 12px; }
+  .ny-inside { padding: 44px 16px 40px; }
+  .ny-crest { width: 60px; height: 60px; }
+  .ny-show__pic { padding: 8px; }
+  .ny-holly--corner { width: 84px; top: -20px; inset-inline-start: -12px; }
+  .ny-show__pic figcaption { bottom: 18px; inset-inline-end: 18px; }
+  .ny-show__list { gap: 18px; }
+  .ny-show__list h3 { font-size: 20px; }
+}
+@media (max-width: 560px) {
+  .ny-hero { padding-top: 78px; }
+}
