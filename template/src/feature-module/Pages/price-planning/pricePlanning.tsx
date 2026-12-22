@@ -468,8 +468,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ plan, user, subscribing, on
             )}
           </div>
 
-          {/* Coupon input — hidden on the Annual plan while an offer runs (its price is already applied) */}
-          {((isAnnual && plan.was == null) || plan.id === 'monthly') && (
+          {/* Coupon input — on both plans; during the Annual offer the code comes off the offer price */}
+          {(isAnnual || plan.id === 'monthly') && (
             <div style={{ marginBottom: 22 }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: '#9B7B50', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 10 }}>
                 <i className="isax isax-discount-shape me-1" />
@@ -709,8 +709,8 @@ const PricePlanning: React.FC = () => {
       savings: t('pricing.limitedOffer', 'Limited offer'),
       badge: t('pricing.bestValue', 'Best Value'),
       recommended: true,
-      // No code during an offer: its price is already applied.
-      couponEligible: !(regularPrice != null && annualPrice != null && annualPrice < regularPrice),
+      // Codes also work during an offer: they come off the offer price.
+      couponEligible: true,
       features: [
         t('pricing.feature.allCourses', 'Access to all courses'),
         t('pricing.feature.studentDashboard', 'Student dashboard'),

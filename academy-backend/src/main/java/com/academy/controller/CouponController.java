@@ -61,20 +61,9 @@ public class CouponController {
                 if ("monthly".equalsIgnoreCase(planId)) {
                     price = settingsService.getMonthlyPrice();
                 } else {
-                    // The live (admin-editable) yearly price, so the preview matches the charge.
-                    price = settingsService.getYearlyPrice();
-                    // While an offer runs, coupons don't stack on it: the code is counted on the
-                    // normal price and the lower of the two is what the buyer pays.
-                    var offer = settingsService.getActiveYearlyPromo();
-                    if (offer.isPresent()) {
-                        var res = couponService.validateCoupon(code, user, price, kind);
-                        if (res.isValid() && res.getFinalPrice() != null && res.getFinalPrice().compareTo(offer.get().price()) >= 0) {
-                            res.setFinalPrice(offer.get().price());
-                            res.setDiscountAmount(price.subtract(offer.get().price()));
-                            res.setMessage("The offer price is already applied: " + offer.get().price().stripTrailingZeros().toPlainString() + " MAD");
-                        }
-                        return ResponseEntity.ok(ApiResponse.success(res));
-                    }
+                    // The price actually charged: the offer price while an offer runs (the code
+                    // comes off it), otherwise the live (admin-editable) yearly price.
+                    price = settingsService.getEffectiveYearlyPrice();
                 }
             }
         }
