@@ -241,9 +241,10 @@ const VotesDrawer: React.FC<{ entry: AdminEntry; onClose: () => void }> = ({ ent
                 {votes.map((v) => (
                   <tr key={v.id} className={v.voided ? 'is-void' : ''}>
                     <td>{v.newAccount && <span className="cha-flag">⚑</span>} {v.voterName}<br /><small>{v.voterEmail}</small></td>
-                    <td>{v.voterRole}</td>
+                    <td>{v.voterRole === 'GUEST' ? t('challengeAdmin.guest', 'Visitor') : v.voterRole}
+                      {v.pending && <><br /><small className="cha-flag">{t('challengeAdmin.pending', 'Email not confirmed yet: not counted')}</small></>}</td>
                     <td>{v.points}</td>
-                    <td>{fmt(v.accountCreatedAt)}</td>
+                    <td>{v.voterRole === 'GUEST' ? t('challengeAdmin.noAccount', 'No account') : fmt(v.accountCreatedAt)}</td>
                     <td>{v.ipAddress ?? '—'}{v.sameIpVotes > 1 && <small className="cha-same"> ×{v.sameIpVotes}</small>}</td>
                     <td>{fmt(v.createdAt)}</td>
                     <td>

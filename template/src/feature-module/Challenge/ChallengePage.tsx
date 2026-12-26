@@ -14,7 +14,7 @@ import { extractApiError } from '../../services/api/error.utils';
 import { challengeService, ChallengeView, EntryCard, MyStatus } from '../../services/api/challenge.service';
 import { moroccoDate, nextMilestone, phaseAt, refreshChallenge, serverNow, timeLeft } from '../../components/challenge/useChallenge';
 import './challenge.css';
-import { SLUG, VoteButton } from './ChallengeParts';
+import { SLUG, VoteButton, voteErrorText } from './ChallengeParts';
 import ShareBar from '../../components/challenge/ShareBar';
 
 const A = `${process.env.PUBLIC_URL}/assets/challenge/`;
@@ -90,7 +90,7 @@ const ChallengePage: React.FC = () => {
       setCards(g);
       setOpen((o) => (o ? g.find((x) => x.id === o.id) ?? o : o));
     } catch (e) {
-      setVoteMsg(extractApiError(e, t('challenge.voteError', 'Your vote could not be saved.')));
+      setVoteMsg(voteErrorText(e, t));
     } finally {
       setBusyVote(null);
     }
@@ -274,9 +274,9 @@ const ChallengePage: React.FC = () => {
           </div>
 
           <ul className="ch-points">
-            <li><b>1</b>{t('challenge.ptStudent', 'point for a student vote')}</li>
+            <li><b>1</b>{t('challenge.ptStudent2', 'point for a vote from a student or a visitor')}</li>
             <li><b>10</b>{t('challenge.ptStaff', 'points for an instructor or admin vote')}</li>
-            <li><b>{ch?.minVoters ?? 3}+</b>{t('challenge.ptMin', 'different accounts must vote for a cake before it can win')}</li>
+            <li><b>{ch?.minVoters ?? 3}+</b>{t('challenge.ptMin', 'different people must vote for a cake before it can win')}</li>
           </ul>
 
           {voteMsg && <p className="ch-alert" role="alert">{voteMsg}</p>}
@@ -345,7 +345,7 @@ const ChallengePage: React.FC = () => {
             <div className="ch-invite">
               <div>
                 <h3>{t('challenge.invite.title', 'Bring your people')}</h3>
-                <p>{t('challenge.invite.text', 'Invite friends and family: anyone with a free account can vote, and every vote counts.')}</p>
+                <p>{t('challenge.invite.text2', 'Invite friends and family: anyone can vote, even without an account, and every vote counts.')}</p>
               </div>
               <ShareBar url={challengeService.shareUrl(SLUG)} text={shareText} dark />
             </div>
@@ -472,7 +472,9 @@ const TakePart: React.FC<{
     return (
       <div className="ch-take">
         <h2>{t('challenge.takeTitle', 'Take part')}</h2>
-        <p>{t('challenge.takeSignedOut', 'Sign in or create a free account to enter the challenge and vote for your favourite cakes.')}</p>
+        <p>{open || phase === 'UPCOMING'
+          ? t('challenge.takeSignedOut', 'Sign in or create a free account to enter the challenge and vote for your favourite cakes.')
+          : t('challenge.takeSignedOut2', 'Entries are closed. Everyone can vote for their favourite cakes in the gallery, with or without an account.')}</p>
         <div className="ch-cta">
           <Link className="ch-btn ch-btn--gold" to={all_routes.login} state={{ from: `${from}#ch-take-part` }}>{t('challenge.signIn', 'Sign in')}</Link>
           <Link className="ch-btn ch-btn--line" to={all_routes.register}>{t('challenge.createAccount', 'Create a free account')}</Link>

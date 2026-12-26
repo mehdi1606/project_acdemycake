@@ -63,6 +63,7 @@ const StudentSubscription           = lazy(() => import("../student/student-subs
 const EbooksPage                    = lazy(() => import("../Ebooks/ebooksPage"));
 const ChallengePage                 = lazy(() => import("../Challenge/ChallengePage"));
 const CakePage                      = lazy(() => import("../Challenge/CakePage"));
+const VoteConfirmPage               = lazy(() => import("../Challenge/VoteConfirmPage"));
 const AdminChallenge                = lazy(() => import("../admin/challenge/adminChallenge"));
 const LivesPage                     = lazy(() => import("../lives/LivesPage"));
 const LiveRoomPage                  = lazy(() => import("../lives/LiveRoomPage"));
@@ -592,6 +593,12 @@ export const publicRoutes = [
     // The New Year Cake Challenge: public page, actions need an account.
     path: routes.challenge,
     element: <ChallengePage />,
+    route: Route,
+  },
+  {
+    // The link in a guest's vote email: makes the vote count.
+    path: routes.challengeVoteConfirm,
+    element: <VoteConfirmPage />,
     route: Route,
   },
   {

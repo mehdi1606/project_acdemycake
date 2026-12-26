@@ -4636,7 +4636,7 @@
     },
     "ptStudent": "point for a student vote",
     "ptStaff": "points for an instructor or admin vote",
-    "ptMin": "different accounts must vote for a cake before it can win",
+    "ptMin": "different people must vote for a cake before it can win",
     "liveRanking": "Live ranking",
     "galleryKicker": "The gallery",
     "winnersTitle": "Our New Year champions",
@@ -4835,7 +4835,8 @@
     },
     "invite": {
       "title": "Bring your people",
-      "text": "Invite friends and family: anyone with a free account can vote, and every vote counts."
+      "text": "Invite friends and family: anyone with a free account can vote, and every vote counts.",
+      "text2": "Invite friends and family: anyone can vote, even without an account, and every vote counts."
     },
     "mine": {
       "kicker": "Your cake is in the gallery",
@@ -4875,7 +4876,7 @@
       "backAll": "See all the cakes",
       "back": "All the cakes",
       "kicker": "In the gallery",
-      "needVoters": "A cake needs votes from {{n}} different accounts to be able to win.",
+      "needVoters": "A cake needs votes from {{n}} different people to be able to win.",
       "votingFrom": "Voting opens {{from}} and closes {{to}}.",
       "votingClosed": "Voting is closed.",
       "freeAccount": "Voting needs a free SARALÖWE account. It takes a minute.",
@@ -4883,7 +4884,43 @@
       "moreKicker": "Keep discovering",
       "moreTitle": "More cakes of 2027",
       "ctaTitle": "Your cake belongs here too",
-      "ctaText": "One tier, photographed on white. Entries are open until 25 December."
+      "ctaText": "One tier, photographed on white. Entries are open until 25 December.",
+      "guestNote": "No account needed: your name and email are enough. One vote per person and per cake."
+    },
+    "ptStudent2": "point for a vote from a student or a visitor",
+    "takeSignedOut2": "Entries are closed. Everyone can vote for their favourite cakes in the gallery, with or without an account.",
+    "guest": {
+      "kicker": "Vote without an account",
+      "title": "Vote for “{{title}}”",
+      "lead": "One vote per person and per cake. We send you an email to confirm it is really you.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "submit": "Send my vote",
+      "sending": "Sending…",
+      "privacy": "Your name and email are only used to check the votes. They are never shown in public.",
+      "haveAccount": "Already a member?",
+      "needName": "Enter your first name and last name.",
+      "needEmail": "Enter a valid email address.",
+      "sentTitle": "One last step",
+      "sentText": "We sent a link to {{email}}. Open it to confirm your vote: it counts as soon as you click.",
+      "spam": "Nothing after a few minutes? Look in your Spam or Promotions folder.",
+      "ok": "OK",
+      "checkMail": "Confirm in your email",
+      "already": "This email has already voted for this cake. One vote per person and per cake.",
+      "hasAccount": "This email has an account at the academy: sign in to vote with it.",
+      "tooMany": "Too many votes from this connection for now. Sign in with an account, or try again later from another network.",
+      "expired": "This link has expired. Vote again to receive a new one."
+    },
+    "confirm": {
+      "title": "Confirm your vote",
+      "working": "Confirming your vote…",
+      "done": "Thank you, your vote counts!",
+      "already": "Your vote was already confirmed",
+      "for": "Your vote for “{{title}}” is in the live ranking.",
+      "seeCake": "See the cake",
+      "failTitle": "This vote could not be confirmed",
+      "noToken": "This link is not complete. Open the button in the email again."
     }
   },
   "challengeAdmin": {
@@ -4936,7 +4973,10 @@
     "colEntry": "Their cake",
     "noPhotos": "No photos yet",
     "photosCount_one": "{{count}} photo",
-    "photosCount_other": "{{count}} photos"
+    "photosCount_other": "{{count}} photos",
+    "guest": "Visitor",
+    "pending": "Email not confirmed yet: not counted",
+    "noAccount": "No account"
   },
   "experience": {
     "welcome": "Welcome to the atelier",

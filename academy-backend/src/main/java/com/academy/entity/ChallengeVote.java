@@ -5,7 +5,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** One account's vote for one cake. Points are fixed when the vote is cast (student 1, staff 10). */
+/**
+ * One vote for one cake, from an account (student 1 point, staff 10) or from a guest who gave a
+ * name and email (1 point, counts only once the email link is clicked). Points are fixed when cast.
+ */
 @Entity
 @Table(name = "challenge_votes")
 @Getter
@@ -18,7 +21,7 @@ public class ChallengeVote extends BaseEntity {
     private ChallengeEntry entry;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "voter_id", nullable = false)
+    @JoinColumn(name = "voter_id")
     private User voter;
 
     @Column(name = "points", nullable = false)
@@ -29,6 +32,37 @@ public class ChallengeVote extends BaseEntity {
 
     @Column(name = "ip_address", length = 64)
     private String ipAddress;
+
+    @Column(name = "guest_first_name", length = 60)
+    private String guestFirstName;
+
+    @Column(name = "guest_last_name", length = 60)
+    private String guestLastName;
+
+    @Column(name = "guest_email", length = 255)
+    private String guestEmail;
+
+    @Column(name = "guest_email_norm", length = 255)
+    private String guestEmailNorm;
+
+    /** A guest vote waiting for its email link: not counted yet. */
+    @Column(name = "pending", nullable = false)
+    private Boolean pending = false;
+
+    @Column(name = "confirm_token_hash", length = 64)
+    private String confirmTokenHash;
+
+    @Column(name = "confirm_sent_at")
+    private java.time.LocalDateTime confirmSentAt;
+
+    @Column(name = "confirm_expires_at")
+    private java.time.LocalDateTime confirmExpiresAt;
+
+    @Column(name = "confirmed_at")
+    private java.time.LocalDateTime confirmedAt;
+
+    @Column(name = "user_agent", length = 300)
+    private String userAgent;
 
     @Column(name = "voided", nullable = false)
     private Boolean voided = false;

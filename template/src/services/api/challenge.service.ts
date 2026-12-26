@@ -108,7 +108,12 @@ export interface AdminVote {
   voided: boolean;
   voidedReason?: string;
   createdAt: string;
+  /** Guest vote whose email link was not clicked yet: not counted. */
+  pending?: boolean;
 }
+
+export interface GuestVoteResult { status: 'PENDING' | 'SENT'; email?: string }
+export interface ConfirmVoteResult { status: 'CONFIRMED' | 'ALREADY_CONFIRMED'; entryId: string; cakeTitle: string }
 
 export interface CampaignStatus {
   key: string;
@@ -148,6 +153,10 @@ export const challengeService = {
   saveEntry: (slug: string, body: SaveEntry) => d<MyStatus>(api.put(`/challenges/${slug}/entry`, body)),
   vote: (slug: string, entryId: string) => d<string[]>(api.post(`/challenges/${slug}/entries/${entryId}/vote`)),
   unvote: (slug: string, entryId: string) => d<string[]>(api.delete(`/challenges/${slug}/entries/${entryId}/vote`)),
+  /** Vote without an account: it counts once the link in the email is clicked. */
+  guestVote: (slug: string, entryId: string, body: { firstName: string; lastName: string; email: string; website?: string }) =>
+    d<GuestVoteResult>(api.post(`/public/challenges/${slug}/entries/${entryId}/guest-vote`, body)),
+  confirmVote: (token: string) => d<ConfirmVoteResult>(api.post('/public/challenges/votes/confirm', { token })),
 
   adminEntries: (slug: string) => d<AdminEntry[]>(api.get(`/admin/challenges/${slug}/entries`)),
   adminRegistrations: (slug: string) => d<AdminRegistration[]>(api.get(`/admin/challenges/${slug}/registrations`)),

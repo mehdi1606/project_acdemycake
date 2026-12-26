@@ -13,7 +13,7 @@ import { extractApiError } from '../../services/api/error.utils';
 import { challengeService, ChallengeView, EntryCard, MyStatus } from '../../services/api/challenge.service';
 import { moroccoDate, phaseAt, serverNow } from '../../components/challenge/useChallenge';
 import ShareBar from '../../components/challenge/ShareBar';
-import { SLUG, VoteButton } from './ChallengeParts';
+import { SLUG, VoteButton, voteErrorText } from './ChallengeParts';
 import './challenge.css';
 import './cake-page.css';
 
@@ -64,7 +64,7 @@ const CakePage: React.FC = () => {
       setMe((m) => (m ? { ...m, votedEntryIds: ids } : m));
       setCards(await challengeService.gallery(SLUG));
     } catch (e) {
-      setErr(extractApiError(e, t('challenge.voteError', 'Your vote could not be saved.')));
+      setErr(voteErrorText(e, t));
     } finally {
       setBusy(false);
     }
@@ -130,7 +130,7 @@ const CakePage: React.FC = () => {
                 <div><b>{card.rank ? `#${card.rank}` : '-'}</b><span>{t('challenge.mine.rank', 'rank')}</span></div>
               </div>
               {!card.eligible && ch && (
-                <p className="cp-note">{t('challenge.cake.needVoters', { n: ch.minVoters, defaultValue: 'A cake needs votes from {{n}} different accounts to be able to win.' })}</p>
+                <p className="cp-note">{t('challenge.cake.needVoters', { n: ch.minVoters, defaultValue: 'A cake needs votes from {{n}} different people to be able to win.' })}</p>
               )}
 
               <div className="cp-vote">
@@ -145,7 +145,7 @@ const CakePage: React.FC = () => {
                   </p>
                 )}
                 {!isAuthenticated && phase === 'VOTING' && (
-                  <p className="cp-note">{t('challenge.cake.freeAccount', 'Voting needs a free SARALÖWE account. It takes a minute.')}</p>
+                  <p className="cp-note">{t('challenge.cake.guestNote', 'No account needed: your name and email are enough. One vote per person and per cake.')}</p>
                 )}
               </div>
               {err && <p className="ch-alert" role="alert">{err}</p>}

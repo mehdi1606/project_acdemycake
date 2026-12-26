@@ -9,6 +9,7 @@ export const all_routes = {
     ebooks: "/ebooks",
     challenge: "/challenge",
     challengeCake: "/challenge/cake/:id",
+    challengeVoteConfirm: "/challenge/vote/confirm",
     adminChallenge: "/admin/challenge",
     lives: "/lives",
     liveRoom: "/lives/:id/watch",

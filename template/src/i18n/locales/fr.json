@@ -4640,7 +4640,7 @@
     },
     "ptStudent": "point pour un vote d’élève",
     "ptStaff": "points pour un vote de formateur ou d’admin",
-    "ptMin": "comptes différents doivent voter pour un gâteau pour qu’il puisse gagner",
+    "ptMin": "personnes différentes doivent voter pour un gâteau avant qu’il puisse gagner",
     "liveRanking": "Classement en direct",
     "galleryKicker": "La galerie",
     "winnersTitle": "Nos champions du Nouvel An",
@@ -4839,7 +4839,8 @@
     },
     "invite": {
       "title": "Invitez vos proches",
-      "text": "Invitez amis et famille : toute personne ayant un compte gratuit peut voter, et chaque vote compte."
+      "text": "Invitez amis et famille : toute personne ayant un compte gratuit peut voter, et chaque vote compte.",
+      "text2": "Invitez amis et famille : tout le monde peut voter, même sans compte, et chaque vote compte."
     },
     "mine": {
       "kicker": "Votre gâteau est dans la galerie",
@@ -4879,7 +4880,7 @@
       "backAll": "Voir tous les gâteaux",
       "back": "Tous les gâteaux",
       "kicker": "Dans la galerie",
-      "needVoters": "Un gâteau doit recevoir les votes de {{n}} comptes différents pour pouvoir gagner.",
+      "needVoters": "Un gâteau doit recevoir les votes de {{n}} personnes différentes pour pouvoir gagner.",
       "votingFrom": "Les votes ouvrent {{from}} et ferment {{to}}.",
       "votingClosed": "Les votes sont clos.",
       "freeAccount": "Pour voter, il faut un compte SARALÖWE gratuit. Cela prend une minute.",
@@ -4887,7 +4888,43 @@
       "moreKicker": "Continuez la découverte",
       "moreTitle": "D’autres gâteaux de 2027",
       "ctaTitle": "Votre gâteau a aussi sa place ici",
-      "ctaText": "Un étage, photographié sur fond blanc. Participations ouvertes jusqu’au 25 décembre."
+      "ctaText": "Un étage, photographié sur fond blanc. Participations ouvertes jusqu’au 25 décembre.",
+      "guestNote": "Pas besoin de compte : votre nom et votre email suffisent. Un vote par personne et par gâteau."
+    },
+    "ptStudent2": "point pour le vote d’un élève ou d’un visiteur",
+    "takeSignedOut2": "Les inscriptions sont closes. Tout le monde peut voter pour ses gâteaux préférés dans la galerie, avec ou sans compte.",
+    "guest": {
+      "kicker": "Voter sans compte",
+      "title": "Voter pour « {{title}} »",
+      "lead": "Un vote par personne et par gâteau. Nous vous envoyons un email pour confirmer que c’est bien vous.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Email",
+      "submit": "Envoyer mon vote",
+      "sending": "Envoi…",
+      "privacy": "Votre nom et votre email servent uniquement à vérifier les votes. Ils ne sont jamais affichés en public.",
+      "haveAccount": "Déjà membre ?",
+      "needName": "Entrez votre prénom et votre nom.",
+      "needEmail": "Entrez une adresse email valide.",
+      "sentTitle": "Dernière étape",
+      "sentText": "Nous avons envoyé un lien à {{email}}. Ouvrez-le pour confirmer votre vote : il compte dès que vous cliquez.",
+      "spam": "Rien après quelques minutes ? Regardez dans vos Spams ou Promotions.",
+      "ok": "OK",
+      "checkMail": "Confirmez dans votre email",
+      "already": "Cet email a déjà voté pour ce gâteau. Un vote par personne et par gâteau.",
+      "hasAccount": "Cet email a un compte à l’académie : connectez-vous pour voter avec.",
+      "tooMany": "Trop de votes depuis cette connexion pour le moment. Connectez-vous avec un compte, ou réessayez plus tard depuis un autre réseau.",
+      "expired": "Ce lien a expiré. Votez à nouveau pour en recevoir un nouveau."
+    },
+    "confirm": {
+      "title": "Confirmez votre vote",
+      "working": "Confirmation de votre vote…",
+      "done": "Merci, votre vote compte !",
+      "already": "Votre vote était déjà confirmé",
+      "for": "Votre vote pour « {{title}} » est dans le classement en direct.",
+      "seeCake": "Voir le gâteau",
+      "failTitle": "Ce vote n’a pas pu être confirmé",
+      "noToken": "Ce lien est incomplet. Ouvrez à nouveau le bouton dans l’email."
     }
   },
   "challengeAdmin": {
@@ -4941,7 +4978,10 @@
     "noPhotos": "Pas encore de photos",
     "photosCount_one": "{{count}} photo",
     "photosCount_other": "{{count}} photos",
-    "photosCount_many": "{{count}} photos"
+    "photosCount_many": "{{count}} photos",
+    "guest": "Visiteur",
+    "pending": "Email pas encore confirmé : non compté",
+    "noAccount": "Sans compte"
   },
   "experience": {
     "welcome": "Bienvenue à l’atelier",

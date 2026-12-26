@@ -68,6 +68,20 @@ public class ChallengeController {
         return ResponseEntity.ok(service.sharePage(slug, entryId, site()));
     }
 
+    /** Vote without an account: first name, last name and email; it counts once the emailed link is clicked. */
+    @PostMapping("/api/v1/public/challenges/{slug}/entries/{entryId}/guest-vote")
+    public ResponseEntity<ApiResponse<ChallengeService.GuestVoteResult>> guestVote(@PathVariable String slug, @PathVariable UUID entryId,
+                                                                               @RequestBody GuestVoteRequest body, HttpServletRequest req) {
+        return ResponseEntity.ok(ApiResponse.success(service.guestVote(slug, entryId, body.firstName(), body.lastName(),
+                body.email(), body.website(), RateLimitingFilter.clientIp(req), req.getHeader("User-Agent"))));
+    }
+
+    /** The link from the email. */
+    @PostMapping("/api/v1/public/challenges/votes/confirm")
+    public ResponseEntity<ApiResponse<ChallengeService.ConfirmResult>> confirmVote(@RequestBody ConfirmVoteRequest body) {
+        return ResponseEntity.ok(ApiResponse.success(service.confirmGuestVote(body.token())));
+    }
+
     private String site() {
         return frontendUrl == null ? "" : frontendUrl.replaceAll("/+$", "");
     }

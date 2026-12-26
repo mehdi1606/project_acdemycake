@@ -52,6 +52,23 @@ public class ChallengeService {
     private final FileStorageService files;
     private final NotificationService notifications;
     private final ObjectMapper json;
+    private final UserRepository users;
+    private final com.academy.service.EmailService mail;
+
+    @org.springframework.beans.factory.annotation.Value("${app.frontend-url}")
+    private String frontendUrl;
+
+    /** Guest votes allowed for one cake from one connection (homes, schools and phone networks share IPs). */
+    static final int GUEST_VOTES_PER_IP_PER_CAKE = 3;
+    /** Guest vote requests allowed from one connection in an hour, all cakes together. */
+    static final int GUEST_REQUESTS_PER_IP_PER_HOUR = 30;
+    private static final java.util.regex.Pattern EMAIL =
+            java.util.regex.Pattern.compile("^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$");
+    private static final Set<String> DISPOSABLE = Set.of(
+            "mailinator.com", "yopmail.com", "yopmail.fr", "guerrillamail.com", "10minutemail.com", "tempmail.com",
+            "temp-mail.org", "trashmail.com", "sharklasers.com", "getnada.com", "maildrop.cc", "dispostable.com",
+            "throwawaymail.com", "fakeinbox.com", "mailnesia.com", "mohmal.com", "emailondeck.com", "tempmailo.com",
+            "minuteinbox.com", "moakt.com", "tmail.ws", "spamgourmet.com", "33mail.com", "mail.tm", "mintemail.com");
 
     // ── lookups ────────────────────────────────────────────────────────────────
 
@@ -280,6 +297,10 @@ public class ChallengeService {
             if (Boolean.TRUE.equals(existing.get().getVoided())) throw new ForbiddenException("Your vote for this cake was removed by the academy.");
             return votes.votedEntryIds(user.getId(), c.getId()); // already voted: nothing to do
         }
+        String norm = normalizeEmail(user.getEmail());
+        if (norm != null && votes.findByEntryIdAndGuestEmailNorm(entryId, norm).isPresent()) {
+            throw new BadRequestException("ALREADY_VOTED: This email has already voted for this cake.");
+        }
         ChallengeVote v = new ChallengeVote();
         v.setEntry(e);
         v.setVoter(user);
@@ -300,6 +321,162 @@ public class ChallengeService {
                 .filter(v -> !Boolean.TRUE.equals(v.getVoided()))
                 .ifPresent(votes::delete);
         return votes.votedEntryIds(user.getId(), c.getId());
+    }
+
+
+    // ── guests (no account): name + email, the vote counts once the email link is clicked ──
+
+    public record GuestVoteResult(String status, String email) {}
+
+    /**
+     * A vote from someone without an account. Rules, all checked here and by the database:
+     * one vote per email per cake (unique index), the email must be a real inbox (the vote only
+     * counts after its link is clicked), an email that has an account must sign in instead (so
+     * nobody votes once as a guest and once with the account), and at most
+     * {@value #GUEST_VOTES_PER_IP_PER_CAKE} guest votes per cake from one connection.
+     */
+    @Transactional
+    public GuestVoteResult guestVote(String slug, UUID entryId, String firstName, String lastName, String email,
+                                     String honeypot, String ip, String userAgent) {
+        Challenge c = bySlug(slug);
+        if (!phase(c).equals("VOTING")) throw new BadRequestException("Voting is not open right now.");
+        if (honeypot != null && !honeypot.isBlank()) return new GuestVoteResult("SENT", null); // a bot filled the hidden field
+        String first = cleanName(firstName), last = cleanName(lastName);
+        if (first == null || last == null) throw new BadRequestException("Enter your first name and last name.");
+        String mailAddr = email == null ? "" : email.trim();
+        if (mailAddr.length() > 254 || !EMAIL.matcher(mailAddr).matches()) throw new BadRequestException("Enter a valid email address.");
+        String norm = normalizeEmail(mailAddr);
+        String domain = norm.substring(norm.indexOf('@') + 1);
+        if (DISPOSABLE.contains(domain)) throw new BadRequestException("Please use your own email address, not a temporary one.");
+
+        ChallengeEntry e = entries.findById(entryId)
+                .filter(x -> x.getChallenge().getId().equals(c.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Cake not found"));
+        if (!ChallengeEntry.APPROVED.equals(e.getStatus())) throw new BadRequestException("This cake is not open for votes.");
+        if (norm.equals(normalizeEmail(e.getUser().getEmail()))) throw new ForbiddenException("You cannot vote for your own cake.");
+        if (users.existsByEmailIgnoreCase(mailAddr)) {
+            throw new BadRequestException("HAS_ACCOUNT: This email has an account at the academy. Sign in to vote with it.");
+        }
+
+        Optional<ChallengeVote> existing = votes.findByEntryIdAndGuestEmailNorm(entryId, norm);
+        if (existing.isPresent()) {
+            ChallengeVote v = existing.get();
+            if (Boolean.TRUE.equals(v.getVoided())) throw new ForbiddenException("This vote was removed by the academy.");
+            if (!Boolean.TRUE.equals(v.getPending())) throw new BadRequestException("ALREADY_VOTED: This email has already voted for this cake.");
+            // Still waiting: send the link again (at most every 2 minutes), with a fresh 48-hour token.
+            if (v.getConfirmSentAt() != null && v.getConfirmSentAt().isAfter(LocalDateTime.now().minusMinutes(2))) {
+                return new GuestVoteResult("PENDING", mask(mailAddr));
+            }
+            String token = issueToken(v);
+            votes.save(v);
+            mail.sendChallengeVoteConfirmation(v.getGuestEmail(), v.getGuestFirstName(), e.getTitle(), confirmUrl(token));
+            return new GuestVoteResult("PENDING", mask(mailAddr));
+        }
+
+        String ipKey = ip == null ? null : ip.substring(0, Math.min(ip.length(), 64));
+        if (ipKey != null) {
+            if (votes.countGuestRequestsFromIpSince(ipKey, LocalDateTime.now().minusHours(1)) >= GUEST_REQUESTS_PER_IP_PER_HOUR) {
+                throw new BadRequestException("TOO_MANY: Too many votes from this connection. Please try again later.");
+            }
+            if (votes.countGuestVotesFromIp(entryId, ipKey) >= GUEST_VOTES_PER_IP_PER_CAKE) {
+                throw new BadRequestException("TOO_MANY: This cake has already received the maximum number of guest votes from your connection. "
+                        + "Sign in with an account to vote, or use another network.");
+            }
+        }
+
+        ChallengeVote v = new ChallengeVote();
+        v.setEntry(e);
+        v.setVoterRole("GUEST");
+        v.setPoints(1);
+        v.setGuestFirstName(first);
+        v.setGuestLastName(last);
+        v.setGuestEmail(mailAddr);
+        v.setGuestEmailNorm(norm);
+        v.setPending(true);
+        v.setIpAddress(ipKey);
+        v.setUserAgent(userAgent == null ? null : userAgent.substring(0, Math.min(userAgent.length(), 300)));
+        String token = issueToken(v);
+        try {
+            votes.saveAndFlush(v);
+        } catch (DataIntegrityViolationException dup) {
+            throw new BadRequestException("ALREADY_VOTED: This email has already voted for this cake.");
+        }
+        mail.sendChallengeVoteConfirmation(mailAddr, first, e.getTitle(), confirmUrl(token));
+        return new GuestVoteResult("PENDING", mask(mailAddr));
+    }
+
+    public record ConfirmResult(String status, UUID entryId, String cakeTitle) {}
+
+    /** The email link: the guest's vote now counts. Clicking it again is harmless. */
+    @Transactional
+    public ConfirmResult confirmGuestVote(String token) {
+        if (token == null || token.isBlank() || token.length() > 200) throw new BadRequestException("This link is not valid.");
+        ChallengeVote v = votes.findByConfirmTokenHash(sha256(token.trim()))
+                .orElseThrow(() -> new BadRequestException("This link is not valid or was replaced by a newer email."));
+        ChallengeEntry e = v.getEntry();
+        if (!Boolean.TRUE.equals(v.getPending())) return new ConfirmResult("ALREADY_CONFIRMED", e.getId(), e.getTitle());
+        if (Boolean.TRUE.equals(v.getVoided())) throw new ForbiddenException("This vote was removed by the academy.");
+        if (!phase(e.getChallenge()).equals("VOTING")) throw new BadRequestException("Voting is closed: this vote can no longer be confirmed.");
+        if (v.getConfirmExpiresAt() != null && v.getConfirmExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new BadRequestException("EXPIRED: This link has expired. Vote again to get a new one.");
+        }
+        if (!ChallengeEntry.APPROVED.equals(e.getStatus())) throw new BadRequestException("This cake is not open for votes.");
+        v.setPending(false);
+        v.setConfirmedAt(LocalDateTime.now());
+        votes.save(v);
+        return new ConfirmResult("CONFIRMED", e.getId(), e.getTitle());
+    }
+
+    private String issueToken(ChallengeVote v) {
+        byte[] b = new byte[32];
+        new java.security.SecureRandom().nextBytes(b);
+        String token = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(b);
+        v.setConfirmTokenHash(sha256(token));
+        v.setConfirmSentAt(LocalDateTime.now());
+        v.setConfirmExpiresAt(LocalDateTime.now().plusHours(48));
+        return token;
+    }
+
+    private String confirmUrl(String token) {
+        String site = frontendUrl == null ? "" : frontendUrl.replaceAll("/+$", "");
+        return site + "/challenge/vote/confirm?token=" + token;
+    }
+
+    static String sha256(String v) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(v.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(d);
+        } catch (java.security.NoSuchAlgorithmException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    /** Lower case, "+tag" removed, and for Gmail the dots too: the same inbox always gives the same key. */
+    static String normalizeEmail(String email) {
+        if (email == null) return null;
+        String e = email.trim().toLowerCase(Locale.ROOT);
+        int at = e.lastIndexOf('@');
+        if (at <= 0 || at == e.length() - 1) return e.isEmpty() ? null : e;
+        String local = e.substring(0, at), domain = e.substring(at + 1);
+        if (domain.equals("googlemail.com")) domain = "gmail.com";
+        int plus = local.indexOf('+');
+        if (plus > 0) local = local.substring(0, plus);
+        if (domain.equals("gmail.com")) local = local.replace(".", "");
+        return local + "@" + domain;
+    }
+
+    private static String cleanName(String v) {
+        if (v == null) return null;
+        String s = v.trim().replaceAll("\\s+", " ");
+        if (s.length() < 2 || s.length() > 60) return null;
+        if (s.matches(".*[<>{}\\[\\]/\\\\@0-9].*")) return null;
+        return s;
+    }
+
+    private static String mask(String email) {
+        int at = email.indexOf('@');
+        if (at <= 1) return email;
+        return email.charAt(0) + "•••" + email.substring(at - 1);
     }
 
     private void mustBeStudentWithVerifiedEmail(User user) {
@@ -328,7 +505,8 @@ public class ChallengeService {
         return all.stream().sorted(byScore(score)).map(e -> {
             long[] s = score.getOrDefault(e.getId(), new long[]{0, 0});
             long flagged = votes.findByEntryIdOrderByCreatedAtDesc(e.getId()).stream()
-                    .filter(v -> !Boolean.TRUE.equals(v.getVoided()) && v.getVoter().getCreatedAt() != null
+                    .filter(v -> !Boolean.TRUE.equals(v.getVoided()) && !Boolean.TRUE.equals(v.getPending())
+                            && v.getVoter() != null && v.getVoter().getCreatedAt() != null
                             && v.getVoter().getCreatedAt().isAfter(opened))
                     .count();
             User u = e.getUser();
@@ -399,11 +577,17 @@ public class ChallengeService {
                 .collect(Collectors.groupingBy(ChallengeVote::getIpAddress, Collectors.counting()));
         return list.stream().map(v -> {
             User u = v.getVoter();
+            long sameIp = v.getIpAddress() == null ? 0 : perIp.getOrDefault(v.getIpAddress(), 0L);
+            if (u == null) { // guest: name + email they gave, "verified" = clicked the email link
+                return new AdminVote(v.getId(), (v.getGuestFirstName() + " " + v.getGuestLastName()).trim(), v.getGuestEmail(),
+                        "GUEST", v.getPoints(), null, false, !Boolean.TRUE.equals(v.getPending()), v.getIpAddress(), sameIp,
+                        Boolean.TRUE.equals(v.getVoided()), v.getVoidedReason(), v.getCreatedAt(),
+                        Boolean.TRUE.equals(v.getPending()));
+            }
             return new AdminVote(v.getId(), displayName(u), u.getEmail(), v.getVoterRole(), v.getPoints(),
                     u.getCreatedAt(), u.getCreatedAt() != null && u.getCreatedAt().isAfter(opened),
-                    Boolean.TRUE.equals(u.getIsEmailVerified()), v.getIpAddress(),
-                    v.getIpAddress() == null ? 0 : perIp.getOrDefault(v.getIpAddress(), 0L),
-                    Boolean.TRUE.equals(v.getVoided()), v.getVoidedReason(), v.getCreatedAt());
+                    Boolean.TRUE.equals(u.getIsEmailVerified()), v.getIpAddress(), sameIp,
+                    Boolean.TRUE.equals(v.getVoided()), v.getVoidedReason(), v.getCreatedAt(), false);
         }).toList();
     }
 

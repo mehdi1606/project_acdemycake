@@ -266,6 +266,28 @@
 .ch-vote:hover { transform: translateY(-1px); background: #fdf0f2; }
 .ch-vote.is-voted { background: linear-gradient(145deg, #A6192E, #651C32); color: #fff !important; border-color: transparent; }
 .ch-vote--own, .ch-vote--off { cursor: default; border-style: dashed; color: #9a8080 !important; }
+.ch-vote--wait { border-style: dashed; color: #8a5a12 !important; background: #fff8e8; }
+
+/* ── vote without an account ──────────────────────────────────────────────── */
+.ch-gv-back { position: fixed; inset: 0; z-index: 2100; background: rgba(20, 5, 12, 0.78); backdrop-filter: blur(5px); display: grid; place-items: center; padding: 16px; }
+.ch-gv { position: relative; width: min(460px, 100%); max-height: 92vh; overflow: auto; background: #FBF6F1; color: #2C1810; border-radius: 22px; padding: 28px 24px 20px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); border: 1px solid rgba(197, 145, 44, 0.45); }
+.ch-gv__x { position: absolute; top: 12px; inset-inline-end: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #f3e7e9; color: #651C32; cursor: pointer; }
+.ch-gv__kicker { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #C5912C; }
+.ch-gv h3 { margin: 0 0 8px; padding-inline-end: 36px; font-family: 'Playfair Display', Georgia, serif; font-size: 1.45rem; color: #651C32; }
+.ch-gv__lead { margin: 0 0 16px; font-size: 14px; color: #6b5450; }
+.ch-gv form { display: grid; gap: 12px; }
+.ch-gv__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ch-gv label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; color: #651C32; }
+.ch-gv input { width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(101, 28, 50, 0.22); background: #fff; font-size: 16px; color: #2C1810; }
+.ch-gv input:focus { outline: none; border-color: #C5912C; box-shadow: 0 0 0 3px rgba(197, 145, 44, 0.22); }
+.ch-gv__hp { position: absolute !important; left: -9999px; width: 1px !important; height: 1px !important; opacity: 0; }
+.ch-gv__go { width: 100%; justify-content: center; }
+.ch-gv__small { margin: 0; font-size: 12.5px; color: #7d6763; text-align: center; }
+.ch-gv__small a { color: #A6192E; font-weight: 700; }
+.ch-gv__done { text-align: center; display: grid; gap: 10px; justify-items: center; }
+.ch-gv__done p { margin: 0; }
+.ch-gv__icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: linear-gradient(145deg, #A6192E, #651C32); color: #F3D58E; }
+@media (max-width: 420px) { .ch-gv__row { grid-template-columns: 1fr; } }
 
 /* ── rules ────────────────────────────────────────────────────────────────── */
 .ch-rules { padding: 80px 0 100px; max-width: 860px; }
@@ -482,3 +504,10 @@
   .ch-gallery { padding: 50px 0; }
   .ch-points li { width: 100%; }
 }
+
+/* ── vote confirmed (link from the email) ─────────────────────────────────── */
+.ch-confirm { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.ch-confirm h1 { margin: 0; }
+.ch-confirm p { margin: 0; max-width: 520px; }
+.ch-confirm .ch-cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.ch-confirm__line { color: #651C32 !important; border-color: rgba(101, 28, 50, 0.35) !important; }

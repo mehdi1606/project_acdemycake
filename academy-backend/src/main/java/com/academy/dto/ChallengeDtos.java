@@ -61,5 +61,12 @@ public final class ChallengeDtos {
             UUID id, String voterName, String voterEmail, String voterRole, int points,
             LocalDateTime accountCreatedAt, boolean newAccount, boolean emailVerified,
             String ipAddress, long sameIpVotes, boolean voided, String voidedReason,
-            LocalDateTime createdAt) {}
+            LocalDateTime createdAt,
+            /** A guest vote whose email link was not clicked yet (not counted). */
+            boolean pending) {}
+
+    /** A vote from someone without an account. {@code website} is a hidden field only bots fill. */
+    public record GuestVoteRequest(String firstName, String lastName, String email, String website) {}
+
+    public record ConfirmVoteRequest(String token) {}
 }

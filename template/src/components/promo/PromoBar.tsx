@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { all_routes } from '../../feature-module/router/all_routes';
 import { usePromo } from './usePromo';
+import { useAppSelector } from '../../core/redux/hooks';
 import PromoClock from './PromoClock';
 import { promoLook, promoTag } from '../../config/promo';
 import './promo.css';
@@ -18,6 +19,11 @@ const PromoBar: React.FC = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { promo, phase, left } = usePromo();
+  const { user, isAuthenticated } = useAppSelector((s) => s.auth);
+  // Visitors and free students only: premium students, admins and instructors never see the offer bar.
+  const premium = user?.subscriptionStatus === 'ACTIVE'
+    && (!user?.subscriptionEndDate || new Date(user.subscriptionEndDate).getTime() > Date.now());
+  const offerFor = !isAuthenticated || (!!user && user.role === 'STUDENT' && !premium);
   const [small, setSmall] = useState(false);
   // On the home page the big offer hero is already on screen: show the bar once people scroll past it.
   const onHome = pathname === '/' || pathname === all_routes.homeone;
@@ -29,7 +35,7 @@ const PromoBar: React.FC = () => {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, [onHome]);
-  if (!promo || hidden(pathname) || (onHome && !pastHero)) return null;
+  if (!offerFor || !promo || hidden(pathname) || (onHome && !pastHero)) return null;
   const look = promoLook(promo.theme);
   const xmas = look === 'christmas';
   const clock = <PromoClock left={left} />;

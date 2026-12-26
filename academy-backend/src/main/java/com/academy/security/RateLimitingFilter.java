@@ -47,7 +47,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 
         String path = request.getRequestURI();
 
-        if (!RATE_LIMITED_PATHS.contains(path)) {
+        boolean guestVote = path.startsWith("/api/v1/public/challenges/")
+                && (path.endsWith("/guest-vote") || path.endsWith("/votes/confirm"));
+        if (!RATE_LIMITED_PATHS.contains(path) && !guestVote) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -72,7 +74,10 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     private String getClientKey(HttpServletRequest request) {
-        return clientIp(request) + ":" + request.getRequestURI();
+        String uri = request.getRequestURI();
+        // Guest votes share one bucket per IP across every cake (10 a minute).
+        if (uri.endsWith("/guest-vote")) uri = "guest-vote";
+        return clientIp(request) + ":" + uri;
     }
 
     /**

@@ -5,6 +5,9 @@ import com.academy.service.email.PendingPaymentInfo;
 
 public interface EmailService {
 
+    /** A guest's vote in the cake challenge: one click on the link makes it count. */
+    void sendChallengeVoteConfirmation(String to, String firstName, String cakeTitle, String confirmUrl);
+
     void sendWelcomeEmail(User user);
 
     void sendVerificationEmail(User user, String token);

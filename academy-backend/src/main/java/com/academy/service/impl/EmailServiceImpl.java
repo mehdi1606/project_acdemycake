@@ -65,6 +65,23 @@ public class EmailServiceImpl implements EmailService {
         return site() + path;
     }
 
+    // ── Cake challenge ───────────────────────────────────────────────────────
+
+    @Override
+    @Async
+    public void sendChallengeVoteConfirmation(String to, String firstName, String cakeTitle, String confirmUrl) {
+        send(to, EmailContent.of("Confirm your vote · Confirmez votre vote · أكّدوا تصويتكم")
+                .eyebrow("New Year Cake Challenge 2027")
+                .title("Confirm your vote")
+                .preheader("One click and your vote counts.")
+                .to(firstName)
+                .paragraph("Thank you for voting for <strong>" + esc(cakeTitle) + "</strong> in the SARALÖWE Academy New Year Cake Challenge.")
+                .paragraph("Click the button below so your vote counts. One vote per person and per cake.")
+                .paragraph("<span dir=\"rtl\">شكراً على تصويتكم. اضغطوا على الزر لتأكيد صوتكم.</span><br>Merci pour votre vote. Cliquez sur le bouton pour le confirmer.")
+                .cta("Confirm my vote", confirmUrl)
+                .after("This link is valid for 48 hours. If you did not vote, you can ignore this email."));
+    }
+
     // ── Account ──────────────────────────────────────────────────────────────
 
     @Override
