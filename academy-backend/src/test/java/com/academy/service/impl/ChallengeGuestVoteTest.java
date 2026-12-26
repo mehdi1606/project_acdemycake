@@ -78,7 +78,7 @@ class ChallengeGuestVoteTest {
     }
 
     private ChallengeService.GuestVoteResult vote(String email) {
-        return service.guestVote("new-year-cake-2027", entryId, "Salma", "Bennani", email, null, "41.250.1.2", "test");
+        return service.guestVote("new-year-cake-2027", entryId, "Salma", "Bennani", email, null, "41.250.1.2", "test", "dev-1");
     }
 
     @Test
@@ -89,25 +89,39 @@ class ChallengeGuestVoteTest {
     }
 
     @Test
-    void aGuestVoteIsSavedPendingAndTheLinkIsEmailed() {
+    void aGuestVoteCountsAtOnceWithoutAnyEmail() {
         ChallengeService.GuestVoteResult r = vote("Salma.Bennani@gmail.com");
-        assertEquals("PENDING", r.status());
+        assertEquals("VOTED", r.status());
         ArgumentCaptor<ChallengeVote> saved = ArgumentCaptor.forClass(ChallengeVote.class);
         verify(votes).saveAndFlush(saved.capture());
         ChallengeVote v = saved.getValue();
-        assertTrue(v.getPending());
+        assertFalse(v.getPending());
+        assertNotNull(v.getConfirmedAt());
         assertNull(v.getVoter());
         assertEquals(1, v.getPoints());
         assertEquals("GUEST", v.getVoterRole());
+        assertEquals("Salma", v.getGuestFirstName());
+        assertEquals("Bennani", v.getGuestLastName());
         assertEquals("salmabennani@gmail.com", v.getGuestEmailNorm());
         assertEquals("41.250.1.2", v.getIpAddress());
-        assertNotNull(v.getConfirmTokenHash());
-        ArgumentCaptor<String> link = ArgumentCaptor.forClass(String.class);
-        verify(mail).sendChallengeVoteConfirmation(eq("Salma.Bennani@gmail.com"), eq("Salma"), eq("Midnight Gold"), link.capture());
-        assertTrue(link.getValue().startsWith("https://www.saralowe.ma/challenge/vote/confirm?token="));
-        // only the hash of the token is stored
-        String token = link.getValue().substring(link.getValue().indexOf("token=") + 6);
-        assertEquals(ChallengeService.sha256(token), v.getConfirmTokenHash());
+        assertEquals("dev-1", v.getDeviceHash());
+        verifyNoInteractions(mail);
+    }
+
+    @Test
+    void theSameDeviceCannotVoteTwiceForACake() {
+        when(votes.existsByEntryIdAndDeviceHash(entryId, "dev-1")).thenReturn(true);
+        BadRequestException ex = assertThrows(BadRequestException.class, () -> vote("other.person@gmail.com"));
+        assertTrue(ex.getMessage().startsWith("ALREADY_VOTED"));
+        verify(votes, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void aDeviceCookieIsLongRandomAndStoredOnlyAsAHash() {
+        String a = ChallengeService.newDeviceToken(), b = ChallengeService.newDeviceToken();
+        assertNotEquals(a, b);
+        assertTrue(a.matches("[A-Za-z0-9_-]{40,}"));
+        assertEquals(64, ChallengeService.sha256(a).length());
     }
 
     @Test
@@ -126,23 +140,17 @@ class ChallengeGuestVoteTest {
         when(votes.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("uq_challenge_vote_guest"));
         BadRequestException ex = assertThrows(BadRequestException.class, () -> vote("salma@gmail.com"));
         assertTrue(ex.getMessage().startsWith("ALREADY_VOTED"));
-        verify(mail, never()).sendChallengeVoteConfirmation(any(), any(), any(), any());
     }
 
     @Test
-    void aWaitingVoteIsResentNotDuplicated() {
+    void aVoteStillMarkedWaitingAlsoBlocksASecondOne() {
         ChallengeVote waiting = new ChallengeVote();
         waiting.setPending(true);
         waiting.setVoided(false);
-        waiting.setGuestEmail("salma@gmail.com");
-        waiting.setGuestFirstName("Salma");
-        waiting.setConfirmSentAt(LocalDateTime.now().minusMinutes(10));
-        waiting.setConfirmTokenHash("old");
         when(votes.findByEntryIdAndGuestEmailNorm(entryId, "salma@gmail.com")).thenReturn(Optional.of(waiting));
-        assertEquals("PENDING", vote("salma@gmail.com").status());
-        assertNotEquals("old", waiting.getConfirmTokenHash());
+        BadRequestException ex = assertThrows(BadRequestException.class, () -> vote("salma@gmail.com"));
+        assertTrue(ex.getMessage().startsWith("ALREADY_VOTED"));
         verify(votes, never()).saveAndFlush(any());
-        verify(mail).sendChallengeVoteConfirmation(eq("salma@gmail.com"), any(), any(), any());
     }
 
     @Test
@@ -169,14 +177,14 @@ class ChallengeGuestVoteTest {
         assertThrows(BadRequestException.class, () -> vote("not-an-email"));
         assertThrows(BadRequestException.class, () -> vote("x@yopmail.com"));
         assertThrows(BadRequestException.class,
-                () -> service.guestVote("new-year-cake-2027", entryId, "S", "Bennani", "s@gmail.com", null, "1.1.1.1", null));
+                () -> service.guestVote("new-year-cake-2027", entryId, "S", "Bennani", "s@gmail.com", null, "1.1.1.1", null, null));
         assertThrows(BadRequestException.class,
-                () -> service.guestVote("new-year-cake-2027", entryId, "<script>", "Bennani", "s@gmail.com", null, "1.1.1.1", null));
+                () -> service.guestVote("new-year-cake-2027", entryId, "<script>", "Bennani", "s@gmail.com", null, "1.1.1.1", null, null));
     }
 
     @Test
     void aBotFillingTheHiddenFieldIsIgnoredSilently() {
-        assertEquals("SENT", service.guestVote("new-year-cake-2027", entryId, "A", "B", "x", "http://spam", "1.1.1.1", null).status());
+        assertEquals("VOTED", service.guestVote("new-year-cake-2027", entryId, "A", "B", "x", "http://spam", "1.1.1.1", null, null).status());
         verifyNoInteractions(mail);
         verify(votes, never()).saveAndFlush(any());
     }

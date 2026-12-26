@@ -19,6 +19,8 @@ public interface ChallengeVoteRepository extends JpaRepository<ChallengeVote, UU
 
     Optional<ChallengeVote> findByEntryIdAndGuestEmailNorm(UUID entryId, String guestEmailNorm);
 
+    boolean existsByEntryIdAndDeviceHash(UUID entryId, String deviceHash);
+
     Optional<ChallengeVote> findByConfirmTokenHash(String confirmTokenHash);
 
     @EntityGraph(attributePaths = "voter")

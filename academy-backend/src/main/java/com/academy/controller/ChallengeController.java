@@ -68,12 +68,27 @@ public class ChallengeController {
         return ResponseEntity.ok(service.sharePage(slug, entryId, site()));
     }
 
-    /** Vote without an account: first name, last name and email; it counts once the emailed link is clicked. */
+    /** Device cookie for guest votes: one vote per device per cake. */
+    static final String DEVICE_COOKIE = "sl_vote_device";
+
+    /** Vote without an account: first name, last name and email; it counts at once. */
     @PostMapping("/api/v1/public/challenges/{slug}/entries/{entryId}/guest-vote")
     public ResponseEntity<ApiResponse<ChallengeService.GuestVoteResult>> guestVote(@PathVariable String slug, @PathVariable UUID entryId,
                                                                                @RequestBody GuestVoteRequest body, HttpServletRequest req) {
-        return ResponseEntity.ok(ApiResponse.success(service.guestVote(slug, entryId, body.firstName(), body.lastName(),
-                body.email(), body.website(), RateLimitingFilter.clientIp(req), req.getHeader("User-Agent"))));
+        String device = null;
+        if (req.getCookies() != null) {
+            for (jakarta.servlet.http.Cookie k : req.getCookies()) {
+                if (DEVICE_COOKIE.equals(k.getName()) && k.getValue() != null && k.getValue().matches("[A-Za-z0-9_-]{20,100}")) device = k.getValue();
+            }
+        }
+        if (device == null) device = ChallengeService.newDeviceToken();
+        org.springframework.http.ResponseCookie cookie = org.springframework.http.ResponseCookie.from(DEVICE_COOKIE, device)
+                .httpOnly(true).secure(req.isSecure() || "https".equalsIgnoreCase(req.getHeader("X-Forwarded-Proto")))
+                .sameSite("Lax").path("/api/v1/public/challenges").maxAge(java.time.Duration.ofDays(400)).build();
+        ChallengeService.GuestVoteResult r = service.guestVote(slug, entryId, body.firstName(), body.lastName(),
+                body.email(), body.website(), RateLimitingFilter.clientIp(req), req.getHeader("User-Agent"),
+                ChallengeService.sha256(device));
+        return ResponseEntity.ok().header(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString()).body(ApiResponse.success(r));
     }
 
     /** The link from the email. */

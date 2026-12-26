@@ -64,6 +64,10 @@ public class ChallengeVote extends BaseEntity {
     @Column(name = "user_agent", length = 300)
     private String userAgent;
 
+    /** SHA-256 of the guest's device cookie: one vote per device per cake. */
+    @Column(name = "device_hash", length = 64)
+    private String deviceHash;
+
     @Column(name = "voided", nullable = false)
     private Boolean voided = false;
 

@@ -4910,7 +4910,11 @@
       "already": "This email has already voted for this cake. One vote per person and per cake.",
       "hasAccount": "This email has an account at the academy: sign in to vote with it.",
       "tooMany": "Too many votes from this connection for now. Sign in with an account, or try again later from another network.",
-      "expired": "This link has expired. Vote again to receive a new one."
+      "expired": "This link has expired. Vote again to receive a new one.",
+      "lead2": "One vote per person and per cake. Your vote counts as soon as you send it.",
+      "thanksTitle": "Thank you, your vote counts!",
+      "thanksText": "Your vote for “{{title}}” is already in the live ranking.",
+      "already2": "You have already voted for this cake. One vote per person, per email and per device."
     },
     "confirm": {
       "title": "Confirm your vote",

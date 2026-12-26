@@ -4914,7 +4914,11 @@
       "already": "Cet email a déjà voté pour ce gâteau. Un vote par personne et par gâteau.",
       "hasAccount": "Cet email a un compte à l’académie : connectez-vous pour voter avec.",
       "tooMany": "Trop de votes depuis cette connexion pour le moment. Connectez-vous avec un compte, ou réessayez plus tard depuis un autre réseau.",
-      "expired": "Ce lien a expiré. Votez à nouveau pour en recevoir un nouveau."
+      "expired": "Ce lien a expiré. Votez à nouveau pour en recevoir un nouveau.",
+      "lead2": "Un vote par personne et par gâteau. Votre vote compte dès que vous l’envoyez.",
+      "thanksTitle": "Merci, votre vote compte !",
+      "thanksText": "Votre vote pour « {{title}} » est déjà dans le classement en direct.",
+      "already2": "Vous avez déjà voté pour ce gâteau. Un vote par personne, par email et par appareil."
     },
     "confirm": {
       "title": "Confirmez votre vote",

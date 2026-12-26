@@ -136,7 +136,7 @@ const CakePage: React.FC = () => {
               <div className="cp-vote">
                 {phase === 'VOTING' ? (
                   <VoteButton card={card} phase={phase} voted={voted} own={card.id === me?.entry?.id} busy={busy}
-                    isAuthenticated={isAuthenticated} emailVerified={me?.emailVerified ?? true} onVote={vote} />
+                    isAuthenticated={isAuthenticated} emailVerified={me?.emailVerified ?? true} onVote={vote} onGuestVoted={() => { challengeService.gallery(SLUG).then(setCards).catch(() => {}); }} />
                 ) : ch && (
                   <p className="cp-when">
                     {phase === 'SUBMISSIONS' || phase === 'BETWEEN' || phase === 'UPCOMING'

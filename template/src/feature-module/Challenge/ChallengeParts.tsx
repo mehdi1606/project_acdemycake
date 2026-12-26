@@ -1,5 +1,5 @@
 /** Pieces shared by the challenge page and each cake's own page. */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -39,7 +39,7 @@ export const voteErrorText = (e: unknown, t: TFunction): string => {
   const raw = extractApiError(e, t('challenge.voteError', 'Your vote could not be saved.'));
   const code = /^([A-Z_]+):\s*/.exec(raw)?.[1];
   switch (code) {
-    case 'ALREADY_VOTED': return t('challenge.guest.already', 'This email has already voted for this cake. One vote per person and per cake.');
+    case 'ALREADY_VOTED': return t('challenge.guest.already2', 'You have already voted for this cake. One vote per person, per email and per device.');
     case 'HAS_ACCOUNT': return t('challenge.guest.hasAccount', 'This email has an account at the academy: sign in to vote with it.');
     case 'TOO_MANY': return t('challenge.guest.tooMany', 'Too many votes from this connection for now. Sign in with an account, or try again later from another network.');
     case 'EXPIRED': return t('challenge.guest.expired', 'This link has expired. Vote again to receive a new one.');
@@ -51,23 +51,27 @@ export const voteErrorText = (e: unknown, t: TFunction): string => {
 export const VoteButton: React.FC<{
   card: EntryCard; phase: string | null; voted: boolean; own: boolean; busy: boolean;
   isAuthenticated: boolean; emailVerified: boolean; onVote: () => void;
-}> = ({ card, phase, voted, own, busy, isAuthenticated, emailVerified, onVote }) => {
+  /** Called after a visitor's vote was saved, to refresh the scores. */
+  onGuestVoted?: () => void;
+}> = ({ card, phase, voted, own, busy, isAuthenticated, emailVerified, onVote, onGuestVoted }) => {
   const { t } = useTranslation();
   const guest = useGuestVote(card.id);
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   if (phase !== 'VOTING') return null;
   if (own) return <span className="ch-vote ch-vote--own">{t('challenge.yourCake', 'Your cake')}</span>;
   if (!isAuthenticated) {
-    if (guest === 'confirmed') {
-      return <span className="ch-vote is-voted"><span aria-hidden="true">★</span> {t('challenge.voted', 'Voted')}</span>;
-    }
+    // Keep the window mounted while it is open, even once the button turns into "Voted".
     return (
       <>
-        <button type="button" className={`ch-vote${guest === 'pending' ? ' ch-vote--wait' : ''}`} onClick={() => setOpen(true)}>
-          <span aria-hidden="true">{guest === 'pending' ? '✉' : '☆'}</span>{' '}
-          {guest === 'pending' ? t('challenge.guest.checkMail', 'Confirm in your email') : t('challenge.vote', 'Vote')}
-        </button>
-        {open && <GuestVoteModal card={card} onClose={() => setOpen(false)} />}
+        {guest ? (
+          <span className="ch-vote is-voted"><span aria-hidden="true">★</span> {t('challenge.voted', 'Voted')}</span>
+        ) : (
+          <button type="button" className="ch-vote" onClick={() => setOpen(true)}>
+            <span aria-hidden="true">☆</span> {t('challenge.vote', 'Vote')}
+          </button>
+        )}
+        {open && <GuestVoteModal card={card} onClose={close} onVoted={onGuestVoted} />}
       </>
     );
   }
@@ -80,7 +84,7 @@ export const VoteButton: React.FC<{
 };
 
 /* ── vote without an account: first name, last name, email ─────────────────── */
-const GuestVoteModal: React.FC<{ card: EntryCard; onClose: () => void }> = ({ card, onClose }) => {
+const GuestVoteModal: React.FC<{ card: EntryCard; onClose: () => void; onVoted?: () => void }> = ({ card, onClose, onVoted }) => {
   const { t } = useTranslation();
   const location = useLocation();
   const [first, setFirst] = useState('');
@@ -89,17 +93,21 @@ const GuestVoteModal: React.FC<{ card: EntryCard; onClose: () => void }> = ({ ca
   const [website, setWebsite] = useState(''); // hidden: only bots fill it
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
   const firstRef = useRef<HTMLInputElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
+  // Runs once when the window opens. (It used to depend on onClose, and the page redraws every
+  // second for its countdown: each redraw moved the cursor back to the first-name field.)
   useEffect(() => {
-    firstRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    firstRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
-  }, [onClose]);
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,9 +116,10 @@ const GuestVoteModal: React.FC<{ card: EntryCard; onClose: () => void }> = ({ ca
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setErr(t('challenge.guest.needEmail', 'Enter a valid email address.')); return; }
     setBusy(true);
     try {
-      const r = await challengeService.guestVote(SLUG, card.id, { firstName: first.trim(), lastName: last.trim(), email: email.trim(), website });
-      rememberGuestVote(card.id, 'pending');
-      setSentTo(r.email || email.trim());
+      await challengeService.guestVote(SLUG, card.id, { firstName: first.trim(), lastName: last.trim(), email: email.trim(), website });
+      setDone(true);
+      rememberGuestVote(card.id, 'confirmed');
+      onVoted?.();
     } catch (ex) {
       const msg = voteErrorText(ex, t);
       if (/^ALREADY_VOTED/.test(extractApiError(ex, ''))) rememberGuestVote(card.id, 'confirmed');
@@ -124,19 +133,18 @@ const GuestVoteModal: React.FC<{ card: EntryCard; onClose: () => void }> = ({ ca
     <div className="ch-gv-back" onClick={(e) => { e.stopPropagation(); onClose(); }}>
       <div className="ch-gv" role="dialog" aria-modal="true" aria-labelledby="ch-gv-title" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="ch-gv__x" onClick={onClose} aria-label={t('common.close', 'Close')}>✕</button>
-        {sentTo ? (
+        {done ? (
           <div className="ch-gv__done">
-            <div className="ch-gv__icon" aria-hidden="true">✉</div>
-            <h3 id="ch-gv-title">{t('challenge.guest.sentTitle', 'One last step')}</h3>
-            <p>{t('challenge.guest.sentText', { email: sentTo, defaultValue: 'We sent a link to {{email}}. Open it to confirm your vote: it counts as soon as you click.' })}</p>
-            <p className="ch-gv__small">{t('challenge.guest.spam', 'Nothing after a few minutes? Look in your Spam or Promotions folder.')}</p>
+            <div className="ch-gv__icon" aria-hidden="true">★</div>
+            <h3 id="ch-gv-title">{t('challenge.guest.thanksTitle', 'Thank you, your vote counts!')}</h3>
+            <p>{t('challenge.guest.thanksText', { title: card.title, defaultValue: 'Your vote for “{{title}}” is already in the live ranking.' })}</p>
             <button type="button" className="ch-btn ch-btn--gold" onClick={onClose}>{t('challenge.guest.ok', 'OK')}</button>
           </div>
         ) : (
           <form onSubmit={submit} noValidate>
             <p className="ch-gv__kicker">{t('challenge.guest.kicker', 'Vote without an account')}</p>
             <h3 id="ch-gv-title">{t('challenge.guest.title', { title: card.title, defaultValue: 'Vote for “{{title}}”' })}</h3>
-            <p className="ch-gv__lead">{t('challenge.guest.lead', 'One vote per person and per cake. We send you an email to confirm it is really you.')}</p>
+            <p className="ch-gv__lead">{t('challenge.guest.lead2', 'One vote per person and per cake. Your vote counts as soon as you send it.')}</p>
             <div className="ch-gv__row">
               <label>
                 <span>{t('challenge.guest.firstName', 'First name')}</span>

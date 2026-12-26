@@ -72,6 +72,7 @@ const ChallengePage: React.FC = () => {
     const id = window.setInterval(() => challengeService.gallery(SLUG).then(setCards).catch(() => {}), 30_000);
     return () => window.clearInterval(id);
   }, [phase]);
+  const refreshGallery = () => { challengeService.gallery(SLUG).then(setCards).catch(() => {}); };
 
   const left = ch && phase ? timeLeft(nextMilestone(ch, phase)) : null;
   const voted = useMemo(() => new Set(me?.votedEntryIds ?? []), [me]);
@@ -333,7 +334,7 @@ const ChallengePage: React.FC = () => {
                       </span>
                       <VoteButton card={c} phase={phase} voted={voted.has(c.id)} own={c.id === myEntryId}
                         busy={busyVote === c.id} isAuthenticated={isAuthenticated} emailVerified={me?.emailVerified ?? true}
-                        onVote={() => vote(c)} />
+                        onVote={() => vote(c)} onGuestVoted={refreshGallery} />
                     </div>
                   </div>
                 </article>
@@ -391,7 +392,7 @@ const ChallengePage: React.FC = () => {
         <Lightbox card={open} onClose={() => setOpen(null)} shareUrl={challengeService.shareUrl(SLUG, open.id)}
           voteButton={<VoteButton card={open} phase={phase} voted={voted.has(open.id)} own={open.id === myEntryId}
             busy={busyVote === open.id} isAuthenticated={isAuthenticated} emailVerified={me?.emailVerified ?? true}
-            onVote={() => vote(open)} />} />
+            onVote={() => vote(open)} onGuestVoted={refreshGallery} />} />
       )}
     </div>
   );

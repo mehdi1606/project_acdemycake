@@ -324,23 +324,24 @@ public class ChallengeService {
     }
 
 
-    // ── guests (no account): name + email, the vote counts once the email link is clicked ──
+    // ── guests (no account): first name, last name and email; the vote counts at once ──
 
     public record GuestVoteResult(String status, String email) {}
 
     /**
-     * A vote from someone without an account. Rules, all checked here and by the database:
-     * one vote per email per cake (unique index), the email must be a real inbox (the vote only
-     * counts after its link is clicked), an email that has an account must sign in instead (so
-     * nobody votes once as a guest and once with the account), and at most
-     * {@value #GUEST_VOTES_PER_IP_PER_CAKE} guest votes per cake from one connection.
+     * A vote from someone without an account. It counts as soon as it is sent. Rules, checked here
+     * and by unique indexes in the database: one vote per email per cake (emails normalised so
+     * dots, +tags and capitals don't make a new one), one vote per device per cake (a cookie the
+     * server sets), an email that has an account must sign in instead, and at most
+     * {@value #GUEST_VOTES_PER_IP_PER_CAKE} guest votes per cake from one connection, so a family
+     * or a shared Wi-Fi can still vote but one person can't fill a cake with votes.
      */
     @Transactional
     public GuestVoteResult guestVote(String slug, UUID entryId, String firstName, String lastName, String email,
-                                     String honeypot, String ip, String userAgent) {
+                                     String honeypot, String ip, String userAgent, String deviceHash) {
         Challenge c = bySlug(slug);
         if (!phase(c).equals("VOTING")) throw new BadRequestException("Voting is not open right now.");
-        if (honeypot != null && !honeypot.isBlank()) return new GuestVoteResult("SENT", null); // a bot filled the hidden field
+        if (honeypot != null && !honeypot.isBlank()) return new GuestVoteResult("VOTED", null); // a bot filled the hidden field
         String first = cleanName(firstName), last = cleanName(lastName);
         if (first == null || last == null) throw new BadRequestException("Enter your first name and last name.");
         String mailAddr = email == null ? "" : email.trim();
@@ -360,17 +361,11 @@ public class ChallengeService {
 
         Optional<ChallengeVote> existing = votes.findByEntryIdAndGuestEmailNorm(entryId, norm);
         if (existing.isPresent()) {
-            ChallengeVote v = existing.get();
-            if (Boolean.TRUE.equals(v.getVoided())) throw new ForbiddenException("This vote was removed by the academy.");
-            if (!Boolean.TRUE.equals(v.getPending())) throw new BadRequestException("ALREADY_VOTED: This email has already voted for this cake.");
-            // Still waiting: send the link again (at most every 2 minutes), with a fresh 48-hour token.
-            if (v.getConfirmSentAt() != null && v.getConfirmSentAt().isAfter(LocalDateTime.now().minusMinutes(2))) {
-                return new GuestVoteResult("PENDING", mask(mailAddr));
-            }
-            String token = issueToken(v);
-            votes.save(v);
-            mail.sendChallengeVoteConfirmation(v.getGuestEmail(), v.getGuestFirstName(), e.getTitle(), confirmUrl(token));
-            return new GuestVoteResult("PENDING", mask(mailAddr));
+            if (Boolean.TRUE.equals(existing.get().getVoided())) throw new ForbiddenException("This vote was removed by the academy.");
+            throw new BadRequestException("ALREADY_VOTED: This email has already voted for this cake.");
+        }
+        if (deviceHash != null && votes.existsByEntryIdAndDeviceHash(entryId, deviceHash)) {
+            throw new BadRequestException("ALREADY_VOTED: A vote for this cake was already sent from this device.");
         }
 
         String ipKey = ip == null ? null : ip.substring(0, Math.min(ip.length(), 64));
@@ -392,22 +387,22 @@ public class ChallengeService {
         v.setGuestLastName(last);
         v.setGuestEmail(mailAddr);
         v.setGuestEmailNorm(norm);
-        v.setPending(true);
+        v.setPending(false);
+        v.setConfirmedAt(LocalDateTime.now());
+        v.setDeviceHash(deviceHash);
         v.setIpAddress(ipKey);
         v.setUserAgent(userAgent == null ? null : userAgent.substring(0, Math.min(userAgent.length(), 300)));
-        String token = issueToken(v);
         try {
             votes.saveAndFlush(v);
         } catch (DataIntegrityViolationException dup) {
-            throw new BadRequestException("ALREADY_VOTED: This email has already voted for this cake.");
+            throw new BadRequestException("ALREADY_VOTED: This email or this device has already voted for this cake.");
         }
-        mail.sendChallengeVoteConfirmation(mailAddr, first, e.getTitle(), confirmUrl(token));
-        return new GuestVoteResult("PENDING", mask(mailAddr));
+        return new GuestVoteResult("VOTED", mask(mailAddr));
     }
 
     public record ConfirmResult(String status, UUID entryId, String cakeTitle) {}
 
-    /** The email link: the guest's vote now counts. Clicking it again is harmless. */
+    /** Links from the confirmation emails sent before votes counted at once: still answered, harmlessly. */
     @Transactional
     public ConfirmResult confirmGuestVote(String token) {
         if (token == null || token.isBlank() || token.length() > 200) throw new BadRequestException("This link is not valid.");
@@ -427,22 +422,14 @@ public class ChallengeService {
         return new ConfirmResult("CONFIRMED", e.getId(), e.getTitle());
     }
 
-    private String issueToken(ChallengeVote v) {
+    /** A new random device id for the guest-vote cookie (only its hash is stored). */
+    public static String newDeviceToken() {
         byte[] b = new byte[32];
         new java.security.SecureRandom().nextBytes(b);
-        String token = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(b);
-        v.setConfirmTokenHash(sha256(token));
-        v.setConfirmSentAt(LocalDateTime.now());
-        v.setConfirmExpiresAt(LocalDateTime.now().plusHours(48));
-        return token;
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(b);
     }
 
-    private String confirmUrl(String token) {
-        String site = frontendUrl == null ? "" : frontendUrl.replaceAll("/+$", "");
-        return site + "/challenge/vote/confirm?token=" + token;
-    }
-
-    static String sha256(String v) {
+    public static String sha256(String v) {
         try {
             byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(v.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             return java.util.HexFormat.of().formatHex(d);

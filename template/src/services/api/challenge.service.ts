@@ -112,7 +112,7 @@ export interface AdminVote {
   pending?: boolean;
 }
 
-export interface GuestVoteResult { status: 'PENDING' | 'SENT'; email?: string }
+export interface GuestVoteResult { status: 'VOTED'; email?: string }
 export interface ConfirmVoteResult { status: 'CONFIRMED' | 'ALREADY_CONFIRMED'; entryId: string; cakeTitle: string }
 
 export interface CampaignStatus {
@@ -153,7 +153,7 @@ export const challengeService = {
   saveEntry: (slug: string, body: SaveEntry) => d<MyStatus>(api.put(`/challenges/${slug}/entry`, body)),
   vote: (slug: string, entryId: string) => d<string[]>(api.post(`/challenges/${slug}/entries/${entryId}/vote`)),
   unvote: (slug: string, entryId: string) => d<string[]>(api.delete(`/challenges/${slug}/entries/${entryId}/vote`)),
-  /** Vote without an account: it counts once the link in the email is clicked. */
+  /** Vote without an account (first name, last name, email): it counts at once. */
   guestVote: (slug: string, entryId: string, body: { firstName: string; lastName: string; email: string; website?: string }) =>
     d<GuestVoteResult>(api.post(`/public/challenges/${slug}/entries/${entryId}/guest-vote`, body)),
   confirmVote: (token: string) => d<ConfirmVoteResult>(api.post('/public/challenges/votes/confirm', { token })),
