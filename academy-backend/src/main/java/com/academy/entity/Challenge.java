@@ -48,6 +48,10 @@ public class Challenge extends BaseEntity {
     @Column(name = "active", nullable = false)
     private Boolean active = true;
 
+    /** Votes each person may cast in this challenge (one per cake). */
+    @Column(name = "votes_per_person", nullable = false)
+    private Integer votesPerPerson = 3;
+
     /** When everyone was told that voting is open (null = not yet). */
     @Column(name = "voting_notified_at")
     private Instant votingNotifiedAt;

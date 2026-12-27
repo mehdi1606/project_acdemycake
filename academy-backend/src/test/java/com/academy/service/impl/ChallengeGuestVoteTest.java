@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/** Guest votes in the cake challenge: who may vote, how often, and when a vote counts. */
+/** Votes in the cake challenge: who may vote, the 3-votes-per-person allowance, and the anti-fraud signals. */
 class ChallengeGuestVoteTest {
 
     private ChallengeRepository challenges;
@@ -36,6 +37,7 @@ class ChallengeGuestVoteTest {
     private ChallengeVoteRepository votes;
     private UserRepository users;
     private EmailService mail;
+    private VoteGuard guard;
     private ChallengeService service;
     private Challenge challenge;
     private ChallengeEntry entry;
@@ -48,8 +50,9 @@ class ChallengeGuestVoteTest {
         votes = mock(ChallengeVoteRepository.class);
         users = mock(UserRepository.class);
         mail = mock(EmailService.class);
+        guard = new VoteGuard("", "test-jwt-secret-that-is-long-enough-for-hmac");
         service = new ChallengeService(challenges, mock(ChallengeRegistrationRepository.class), entries, votes,
-                mock(FileStorageService.class), mock(NotificationService.class), new ObjectMapper(), users, mail);
+                mock(FileStorageService.class), mock(NotificationService.class), new ObjectMapper(), users, mail, guard);
         ReflectionTestUtils.setField(service, "frontendUrl", "https://www.saralowe.ma/");
 
         challenge = new Challenge();
@@ -77,9 +80,30 @@ class ChallengeGuestVoteTest {
         when(votes.saveAndFlush(any())).thenAnswer(i -> i.getArgument(0));
     }
 
-    private ChallengeService.GuestVoteResult vote(String email) {
-        return service.guestVote("new-year-cake-2027", entryId, "Salma", "Bennani", email, null, "41.250.1.2", "test", "dev-1");
+    private static final String SLUG = "new-year-cake-2027";
+    private static final String IP = "41.250.1.2";
+
+    private com.academy.dto.ChallengeDtos.VoteResult vote(String email) {
+        return service.guestVote(SLUG, entryId, "Salma", "Bennani", email, null, IP, "test", "dev-1", false, null, null);
     }
+
+    private User member(boolean emailVerified) {
+        User m = User.builder().email("member@gmail.com").fullName("Member").role(UserRole.STUDENT)
+                .isEmailVerified(emailVerified).isBanned(false).build();
+        m.setId(UUID.randomUUID());
+        when(votes.findByEntryIdAndVoterId(entryId, m.getId())).thenReturn(Optional.empty());
+        return m;
+    }
+
+    /** What a browser does: find a number whose SHA-256 with the token starts with enough zero bits. */
+    private static String solve(String token, int bits) {
+        for (long n = 0; ; n++) {
+            byte[] h = VoteGuard.sha256((token + ":" + n).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            if (VoteGuard.leadingZeroBits(h, bits)) return Long.toString(n);
+        }
+    }
+
+    // ── guests ──────────────────────────────────────────────────────────────────
 
     @Test
     void emailsOfTheSameInboxGiveTheSameKey() {
@@ -89,9 +113,12 @@ class ChallengeGuestVoteTest {
     }
 
     @Test
-    void aGuestVoteCountsAtOnceWithoutAnyEmail() {
-        ChallengeService.GuestVoteResult r = vote("Salma.Bennani@gmail.com");
+    void aGuestVoteCountsAtOnceWithoutAnyEmailSentAndKeepsOnlyAHashOfTheIp() {
+        when(votes.countByChallengeIdAndDeviceHash(challenge.getId(), "dev-1")).thenReturn(0L, 1L);
+        var r = vote("Salma.Bennani@gmail.com");
         assertEquals("VOTED", r.status());
+        assertEquals(1, r.votesUsed());
+        assertEquals(3, r.votesLimit());
         ArgumentCaptor<ChallengeVote> saved = ArgumentCaptor.forClass(ChallengeVote.class);
         verify(votes).saveAndFlush(saved.capture());
         ChallengeVote v = saved.getValue();
@@ -103,9 +130,46 @@ class ChallengeGuestVoteTest {
         assertEquals("Salma", v.getGuestFirstName());
         assertEquals("Bennani", v.getGuestLastName());
         assertEquals("salmabennani@gmail.com", v.getGuestEmailNorm());
-        assertEquals("41.250.1.2", v.getIpAddress());
+        assertEquals(challenge.getId(), v.getChallengeId());
+        assertNull(v.getIpAddress());
+        assertEquals(guard.ipHash(IP), v.getIpHash());
+        assertNotEquals(IP, v.getIpHash());
         assertEquals("dev-1", v.getDeviceHash());
         verifyNoInteractions(mail);
+    }
+
+    @Test
+    void theGuestsLocksAreTakenBeforeCountingInTheTriggersOrder() {
+        vote("salma@gmail.com");
+        InOrder order = inOrder(votes);
+        order.verify(votes).lockPerson(challenge.getId() + "|d:dev-1");
+        order.verify(votes).lockPerson(challenge.getId() + "|e:salma@gmail.com");
+        order.verify(votes).countByChallengeIdAndDeviceHash(challenge.getId(), "dev-1");
+        order.verify(votes).saveAndFlush(any());
+    }
+
+    @Test
+    void aFourthVoteFromTheSameDeviceIsRefused() {
+        when(votes.countByChallengeIdAndDeviceHash(challenge.getId(), "dev-1")).thenReturn(3L);
+        BadRequestException ex = assertThrows(BadRequestException.class, () -> vote("new.address@gmail.com"));
+        assertTrue(ex.getMessage().startsWith("LIMIT_REACHED"));
+        verify(votes, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void aFourthVoteWithTheSameEmailIsRefusedEvenFromANewDevice() {
+        when(votes.countByChallengeIdAndGuestEmailNorm(challenge.getId(), "salma@gmail.com")).thenReturn(3L);
+        BadRequestException ex = assertThrows(BadRequestException.class, () -> vote("s.alma+again@gmail.com"));
+        assertTrue(ex.getMessage().startsWith("LIMIT_REACHED"));
+        verify(votes, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void theDatabaseTriggerHasTheLastWordOnTheAllowance() {
+        when(votes.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException(
+                "ERROR: vote allowance used up for this device; constraint ck_challenge_vote_allowance"));
+        BadRequestException ex = assertThrows(BadRequestException.class, () -> vote("salma@gmail.com"));
+        assertTrue(ex.getMessage().startsWith("LIMIT_REACHED"));
     }
 
     @Test
@@ -136,21 +200,10 @@ class ChallengeGuestVoteTest {
     }
 
     @Test
-    void twoRequestsAtTheSameTimeAreStoppedByTheDatabase() {
+    void twoRequestsAtTheSameTimeForOneCakeAreStoppedByTheDatabase() {
         when(votes.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("uq_challenge_vote_guest"));
         BadRequestException ex = assertThrows(BadRequestException.class, () -> vote("salma@gmail.com"));
         assertTrue(ex.getMessage().startsWith("ALREADY_VOTED"));
-    }
-
-    @Test
-    void aVoteStillMarkedWaitingAlsoBlocksASecondOne() {
-        ChallengeVote waiting = new ChallengeVote();
-        waiting.setPending(true);
-        waiting.setVoided(false);
-        when(votes.findByEntryIdAndGuestEmailNorm(entryId, "salma@gmail.com")).thenReturn(Optional.of(waiting));
-        BadRequestException ex = assertThrows(BadRequestException.class, () -> vote("salma@gmail.com"));
-        assertTrue(ex.getMessage().startsWith("ALREADY_VOTED"));
-        verify(votes, never()).saveAndFlush(any());
     }
 
     @Test
@@ -166,8 +219,40 @@ class ChallengeGuestVoteTest {
     }
 
     @Test
-    void oneConnectionHasALimitPerCake() {
-        when(votes.countGuestVotesFromIp(entryId, "41.250.1.2")).thenReturn((long) ChallengeService.GUEST_VOTES_PER_IP_PER_CAKE);
+    void peopleSharingAConnectionEachVoteFreely() {
+        // a family on one Wi-Fi: a few people already voted from this connection, nothing suspicious
+        when(votes.countPeopleFromIpSince(eq(guard.ipHash(IP)), any())).thenReturn(4L);
+        when(votes.countByEntryIdAndIpHash(entryId, guard.ipHash(IP))).thenReturn(2L);
+        assertEquals("VOTED", vote("salma@gmail.com").status());
+        assertEquals("VOTED", service.guestVote(SLUG, entryId, "Omar", "Bennani", "omar@gmail.com", null, IP, "test",
+                "dev-2", false, null, null).status());
+        verify(votes, times(2)).saveAndFlush(any());
+    }
+
+    @Test
+    void aCakeFilledFromOneConnectionAsksForTheChallengeInsteadOfRefusing() {
+        when(votes.countByEntryIdAndIpHash(entryId, guard.ipHash(IP))).thenReturn((long) ChallengeService.VOTES_PER_IP_PER_CAKE);
+        var r = vote("salma@gmail.com");
+        assertEquals("CHALLENGE", r.status());
+        assertNotNull(r.challengeToken());
+        verify(votes, never()).saveAndFlush(any());
+
+        var solved = service.guestVote(SLUG, entryId, "Salma", "Bennani", "salma@gmail.com", null, IP, "test", "dev-1", false,
+                r.challengeToken(), solve(r.challengeToken(), r.challengeDifficulty()));
+        assertEquals("VOTED", solved.status());
+        verify(votes).saveAndFlush(any());
+    }
+
+    @Test
+    void aRequestWithoutTheDeviceCookieMustPassTheChallenge() {
+        var r = service.guestVote(SLUG, entryId, "Salma", "Bennani", "salma@gmail.com", null, IP, "test", "dev-new", true, null, null);
+        assertEquals("CHALLENGE", r.status());
+        verify(votes, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void aFloodFromOneConnectionIsRefused() {
+        when(votes.countByIpHashAndCreatedAtAfter(eq(guard.ipHash(IP)), any())).thenReturn((long) ChallengeService.VOTES_PER_IP_PER_HOUR);
         BadRequestException ex = assertThrows(BadRequestException.class, () -> vote("salma@gmail.com"));
         assertTrue(ex.getMessage().startsWith("TOO_MANY"));
     }
@@ -177,27 +262,28 @@ class ChallengeGuestVoteTest {
         assertThrows(BadRequestException.class, () -> vote("not-an-email"));
         assertThrows(BadRequestException.class, () -> vote("x@yopmail.com"));
         assertThrows(BadRequestException.class,
-                () -> service.guestVote("new-year-cake-2027", entryId, "S", "Bennani", "s@gmail.com", null, "1.1.1.1", null, null));
+                () -> service.guestVote(SLUG, entryId, "S", "Bennani", "s@gmail.com", null, "1.1.1.1", null, "d", false, null, null));
         assertThrows(BadRequestException.class,
-                () -> service.guestVote("new-year-cake-2027", entryId, "<script>", "Bennani", "s@gmail.com", null, "1.1.1.1", null, null));
+                () -> service.guestVote(SLUG, entryId, "<script>", "Bennani", "s@gmail.com", null, "1.1.1.1", null, "d", false, null, null));
     }
 
     @Test
     void aBotFillingTheHiddenFieldIsIgnoredSilently() {
-        assertEquals("VOTED", service.guestVote("new-year-cake-2027", entryId, "A", "B", "x", "http://spam", "1.1.1.1", null, null).status());
+        assertEquals("VOTED", service.guestVote(SLUG, entryId, "A", "B", "x", "http://spam", "1.1.1.1", null, "d", false, null, null).status());
         verifyNoInteractions(mail);
         verify(votes, never()).saveAndFlush(any());
     }
 
     @Test
-    void noGuestVotesOutsideTheVotingWeek() {
+    void noVotesOutsideTheVotingWeek() {
         challenge.setVotingCloseAt(Instant.now().minus(1, ChronoUnit.HOURS));
         challenge.setResultsAt(Instant.now().plus(2, ChronoUnit.DAYS));
         assertThrows(BadRequestException.class, () -> vote("salma@gmail.com"));
+        assertThrows(BadRequestException.class, () -> service.vote(SLUG, entryId, member(true), IP, "test", null, null));
     }
 
     @Test
-    void theEmailLinkMakesTheVoteCountOnce() {
+    void oldEmailLinksAreStillAnsweredHarmlessly() {
         ChallengeVote v = new ChallengeVote();
         v.setEntry(entry);
         v.setPending(true);
@@ -205,34 +291,77 @@ class ChallengeGuestVoteTest {
         v.setConfirmExpiresAt(LocalDateTime.now().plusHours(1));
         when(votes.findByConfirmTokenHash(ChallengeService.sha256("tok"))).thenReturn(Optional.of(v));
         assertEquals("CONFIRMED", service.confirmGuestVote("tok").status());
-        assertFalse(v.getPending());
-        assertNotNull(v.getConfirmedAt());
         assertEquals("ALREADY_CONFIRMED", service.confirmGuestVote("tok").status());
-    }
-
-    @Test
-    void anExpiredOrUnknownLinkIsRefused() {
-        ChallengeVote v = new ChallengeVote();
-        v.setEntry(entry);
-        v.setPending(true);
-        v.setVoided(false);
-        v.setConfirmExpiresAt(LocalDateTime.now().minusMinutes(1));
-        when(votes.findByConfirmTokenHash(ChallengeService.sha256("old"))).thenReturn(Optional.of(v));
-        assertThrows(BadRequestException.class, () -> service.confirmGuestVote("old"));
-        assertTrue(v.getPending());
         when(votes.findByConfirmTokenHash(ChallengeService.sha256("nope"))).thenReturn(Optional.empty());
         assertThrows(BadRequestException.class, () -> service.confirmGuestVote("nope"));
     }
 
+    // ── accounts ────────────────────────────────────────────────────────────────
+
+    @Test
+    void anAccountVotesWithoutAnyEmailVerification() {
+        User m = member(false);
+        when(votes.countByChallengeIdAndVoterId(challenge.getId(), m.getId())).thenReturn(0L, 1L);
+        var r = service.vote(SLUG, entryId, m, IP, "test", null, null);
+        assertEquals("VOTED", r.status());
+        assertEquals(1, r.votesUsed());
+        ArgumentCaptor<ChallengeVote> saved = ArgumentCaptor.forClass(ChallengeVote.class);
+        verify(votes).saveAndFlush(saved.capture());
+        assertEquals(m, saved.getValue().getVoter());
+        assertEquals(guard.ipHash(IP), saved.getValue().getIpHash());
+        assertNull(saved.getValue().getIpAddress());
+        verify(votes).lockPerson(challenge.getId() + "|u:" + m.getId());
+    }
+
+    @Test
+    void aFourthAccountVoteIsRefusedOnEveryDevice() {
+        User m = member(true);
+        when(votes.countByChallengeIdAndVoterId(challenge.getId(), m.getId())).thenReturn(3L);
+        BadRequestException ex = assertThrows(BadRequestException.class, () -> service.vote(SLUG, entryId, m, "5.5.5.5", "other", null, null));
+        assertTrue(ex.getMessage().startsWith("LIMIT_REACHED"));
+        verify(votes, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void aRepeatedAccountRequestForTheSameCakeChangesNothing() {
+        User m = member(true);
+        ChallengeVote done = new ChallengeVote();
+        done.setVoided(false);
+        when(votes.findByEntryIdAndVoterId(entryId, m.getId())).thenReturn(Optional.of(done));
+        assertEquals("ALREADY_VOTED", service.vote(SLUG, entryId, m, IP, "test", null, null).status());
+        verify(votes, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void aBannedAccountCannotVote() {
+        User m = member(true);
+        m.setIsBanned(true);
+        assertThrows(ForbiddenException.class, () -> service.vote(SLUG, entryId, m, IP, "test", null, null));
+    }
+
     @Test
     void anAccountCannotAddAVoteForACakeItsEmailAlreadyVotedForAsAGuest() {
-        User member = User.builder().email("Salma@gmail.com").fullName("Salma").role(UserRole.STUDENT)
+        User m = User.builder().email("Salma@gmail.com").fullName("Salma").role(UserRole.STUDENT)
                 .isEmailVerified(true).isBanned(false).build();
-        member.setId(UUID.randomUUID());
-        when(votes.findByEntryIdAndVoterId(entryId, member.getId())).thenReturn(Optional.empty());
+        m.setId(UUID.randomUUID());
+        when(votes.findByEntryIdAndVoterId(entryId, m.getId())).thenReturn(Optional.empty());
         when(votes.findByEntryIdAndGuestEmailNorm(entryId, "salma@gmail.com")).thenReturn(Optional.of(new ChallengeVote()));
-        BadRequestException ex = assertThrows(BadRequestException.class,
-                () -> service.vote("new-year-cake-2027", entryId, member, "1.1.1.1"));
+        BadRequestException ex = assertThrows(BadRequestException.class, () -> service.vote(SLUG, entryId, m, IP, "test", null, null));
         assertTrue(ex.getMessage().startsWith("ALREADY_VOTED"));
+    }
+
+    // ── proof-of-work challenge ─────────────────────────────────────────────────
+
+    @Test
+    void aChallengeSolutionWorksOnceForItsOwnConnectionOnly() {
+        String ip = guard.ipHash(IP);
+        VoteGuard.Challenge ch = guard.issue(ip);
+        String answer = solve(ch.token(), ch.difficulty());
+        assertFalse(guard.verify(ch.token(), answer, guard.ipHash("9.9.9.9")), "another connection");
+        assertTrue(guard.verify(ch.token(), answer, ip));
+        assertFalse(guard.verify(ch.token(), answer, ip), "replayed");
+        VoteGuard.Challenge other = guard.issue(ip);
+        assertFalse(guard.verify(other.token().replace('.', 'x'), "1", ip), "tampered");
+        assertFalse(guard.verify(other.token(), "not-a-number", ip));
     }
 }

@@ -7,7 +7,9 @@ import lombok.Setter;
 
 /**
  * One vote for one cake, from an account (student 1 point, staff 10) or from a guest who gave a
- * name and email (1 point, counts only once the email link is clicked). Points are fixed when cast.
+ * name and email (1 point). Points are fixed when cast. Votes are final: each person (account,
+ * guest device, guest email) may cast {@link Challenge#getVotesPerPerson()} of them per challenge,
+ * enforced by the database trigger {@code trg_challenge_vote_allowance}.
  */
 @Entity
 @Table(name = "challenge_votes")
@@ -30,8 +32,17 @@ public class ChallengeVote extends BaseEntity {
     @Column(name = "voter_role", nullable = false, length = 20)
     private String voterRole;
 
+    /** The challenge of {@link #entry}, copied so a person's votes are counted with one index lookup. */
+    @Column(name = "challenge_id", nullable = false)
+    private java.util.UUID challengeId;
+
+    /** Legacy raw IP: cleared at startup once hashed into {@link #ipHash}. New votes never set it. */
     @Column(name = "ip_address", length = 64)
     private String ipAddress;
+
+    /** HMAC-SHA256 of the voter's IP with a server secret: a fraud signal, never an identity. */
+    @Column(name = "ip_hash", length = 64)
+    private String ipHash;
 
     @Column(name = "guest_first_name", length = 60)
     private String guestFirstName;

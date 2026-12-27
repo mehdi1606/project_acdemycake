@@ -4765,8 +4765,8 @@
         "title": "Voting",
         "items": [
           "Voting takes place directly on the SARALÖWE Academy platform, with a live ranking.",
-          "Any account with a confirmed email can vote, including accounts created during the challenge.",
-          "Each account can vote only once for the same cake, and can vote for several cakes.",
+          "Anyone can vote, with an account or without one (first name, last name and email). No email confirmation is needed.",
+          "Each person has 3 votes for the whole challenge, at most one per cake. Votes are final and cannot be moved to another cake.",
           "Student vote = 1 point. Instructor vote = 10 points. Administrator vote = 10 points.",
           "A staff member's vote is never counted twice.",
           "A cake needs votes from at least three different accounts to be eligible to win.",
@@ -4860,7 +4860,7 @@
       "q1": "Can I enter a cake I already made?",
       "a1": "Yes, if it fits the New Year theme, it is one single tier and you made and decorated it yourself. Photograph it on a completely white background.",
       "q2": "Who can vote?",
-      "a2": "Anyone with a free SARALÖWE account and a confirmed email, including friends and family you invite. Each account votes once per cake and can vote for several cakes.",
+      "a2": "Anyone, with or without a SARALÖWE account, including friends and family you invite: no email confirmation is needed. Everyone has 3 votes, one per cake, and votes are final.",
       "q3": "Why do instructor votes count 10 points?",
       "a3": "Their eye is professional. Students count 1 point; instructors and admins count 10. Nobody's vote is ever counted twice.",
       "q4": "When will my cake appear in the gallery?",
@@ -4885,7 +4885,8 @@
       "moreTitle": "More cakes of 2027",
       "ctaTitle": "Your cake belongs here too",
       "ctaText": "One tier, photographed on white. Entries are open until 25 December.",
-      "guestNote": "No account needed: your name and email are enough. One vote per person and per cake."
+      "guestNote": "No account needed: your name and email are enough. One vote per person and per cake.",
+      "guestNote2": "No account and no email confirmation needed: your name and email are enough."
     },
     "ptStudent2": "point for a vote from a student or a visitor",
     "takeSignedOut2": "Entries are closed. Everyone can vote for their favourite cakes in the gallery, with or without an account.",
@@ -4914,7 +4915,11 @@
       "lead2": "One vote per person and per cake. Your vote counts as soon as you send it.",
       "thanksTitle": "Thank you, your vote counts!",
       "thanksText": "Your vote for “{{title}}” is already in the live ranking.",
-      "already2": "You have already voted for this cake. One vote per person, per email and per device."
+      "already2": "You have already voted for this cake. One vote per person, per email and per device.",
+      "already3": "You have already voted for this cake: one vote per cake.",
+      "lead3": "No account and no email confirmation needed. Everyone has 3 votes, one per cake; your vote counts as soon as you send it.",
+      "checking": "Checking your vote…",
+      "privacy2": "Your name and email are only used to check the votes and are never shown in public. We send you no email."
     },
     "confirm": {
       "title": "Confirm your vote",
@@ -4925,6 +4930,18 @@
       "seeCake": "See the cake",
       "failTitle": "This vote could not be confirmed",
       "noToken": "This link is not complete. Open the button in the email again."
+    },
+    "allowance": {
+      "left": "{{left}}/{{limit}} votes left",
+      "rule": "Everyone has {{limit}} votes, one per cake. Votes are final.",
+      "counted": "Your vote for “{{title}}” counts! {{count}} votes left.",
+      "counted_one": "Your vote for “{{title}}” counts! {{count}} vote left.",
+      "counted_other": "Your vote for “{{title}}” counts! {{count}} votes left.",
+      "lastUsed": "Your vote for “{{title}}” counts! You have now used all {{limit}} of your votes. Thank you for taking part.",
+      "already": "Your vote for “{{title}}” was already counted.",
+      "allUsed": "You have used all {{limit}} of your votes. Thank you for taking part!",
+      "limitReached": "You have used all your votes for this challenge.",
+      "none": "No votes left"
     }
   },
   "challengeAdmin": {

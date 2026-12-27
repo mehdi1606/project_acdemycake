@@ -14,7 +14,7 @@ import { extractApiError } from '../../services/api/error.utils';
 import { challengeService, ChallengeView, EntryCard, MyStatus } from '../../services/api/challenge.service';
 import { moroccoDate, nextMilestone, phaseAt, refreshChallenge, serverNow, timeLeft } from '../../components/challenge/useChallenge';
 import './challenge.css';
-import { SLUG, VoteButton, voteErrorText } from './ChallengeParts';
+import { SLUG, VoteAllowance, VoteButton, applyVoteResult, useVoteStanding, voteErrorText } from './ChallengeParts';
 import ShareBar from '../../components/challenge/ShareBar';
 
 const A = `${process.env.PUBLIC_URL}/assets/challenge/`;
@@ -75,18 +75,16 @@ const ChallengePage: React.FC = () => {
   const refreshGallery = () => { challengeService.gallery(SLUG).then(setCards).catch(() => {}); };
 
   const left = ch && phase ? timeLeft(nextMilestone(ch, phase)) : null;
-  const voted = useMemo(() => new Set(me?.votedEntryIds ?? []), [me]);
+  useVoteStanding(isAuthenticated, me);
   const myEntryId = me?.entry?.id;
 
+  // Votes are final: a voted cake shows "Voted" and has no button, so this only ever adds a vote.
   const vote = async (card: EntryCard) => {
     setVoteMsg('');
     if (!isAuthenticated) return;
     setBusyVote(card.id);
     try {
-      const ids = voted.has(card.id)
-        ? await challengeService.unvote(SLUG, card.id)
-        : await challengeService.vote(SLUG, card.id);
-      setMe((m) => (m ? { ...m, votedEntryIds: ids } : m));
+      applyVoteResult(await challengeService.vote(SLUG, card.id), t, card.title);
       const g = await challengeService.gallery(SLUG);
       setCards(g);
       setOpen((o) => (o ? g.find((x) => x.id === o.id) ?? o : o));
@@ -280,6 +278,7 @@ const ChallengePage: React.FC = () => {
             <li><b>{ch?.minVoters ?? 3}+</b>{t('challenge.ptMin', 'different people must vote for a cake before it can win')}</li>
           </ul>
 
+          <VoteAllowance phase={phase} />
           {voteMsg && <p className="ch-alert" role="alert">{voteMsg}</p>}
           {cards.length > 0 && (
             <div className="ch-tools">
@@ -332,8 +331,8 @@ const ChallengePage: React.FC = () => {
                         <b>{c.points}</b> {t('challenge.pts', 'pts')}
                         <small>{t('challenge.voters', { count: c.voters, defaultValue: '{{count}} voters' })}</small>
                       </span>
-                      <VoteButton card={c} phase={phase} voted={voted.has(c.id)} own={c.id === myEntryId}
-                        busy={busyVote === c.id} isAuthenticated={isAuthenticated} emailVerified={me?.emailVerified ?? true}
+                      <VoteButton card={c} phase={phase} own={c.id === myEntryId}
+                        busy={busyVote === c.id} isAuthenticated={isAuthenticated}
                         onVote={() => vote(c)} onGuestVoted={refreshGallery} />
                     </div>
                   </div>
@@ -390,8 +389,8 @@ const ChallengePage: React.FC = () => {
 
       {open && (
         <Lightbox card={open} onClose={() => setOpen(null)} shareUrl={challengeService.shareUrl(SLUG, open.id)}
-          voteButton={<VoteButton card={open} phase={phase} voted={voted.has(open.id)} own={open.id === myEntryId}
-            busy={busyVote === open.id} isAuthenticated={isAuthenticated} emailVerified={me?.emailVerified ?? true}
+          voteButton={<VoteButton card={open} phase={phase} own={open.id === myEntryId}
+            busy={busyVote === open.id} isAuthenticated={isAuthenticated}
             onVote={() => vote(open)} onGuestVoted={refreshGallery} />} />
       )}
     </div>

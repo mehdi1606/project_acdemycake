@@ -13,7 +13,7 @@ import { extractApiError } from '../../services/api/error.utils';
 import { challengeService, ChallengeView, EntryCard, MyStatus } from '../../services/api/challenge.service';
 import { moroccoDate, phaseAt, serverNow } from '../../components/challenge/useChallenge';
 import ShareBar from '../../components/challenge/ShareBar';
-import { SLUG, VoteButton, voteErrorText } from './ChallengeParts';
+import { SLUG, VoteAllowance, VoteButton, applyVoteResult, useVoteStanding, voteErrorText } from './ChallengeParts';
 import './challenge.css';
 import './cake-page.css';
 
@@ -50,7 +50,7 @@ const CakePage: React.FC = () => {
   const card = cards.find((c) => c.id === id) || null;
   const phase = ch ? phaseAt(ch, serverNow()) : null;
   const more = useMemo(() => cards.filter((c) => c.id !== id).slice(0, 6), [cards, id]);
-  const voted = !!me?.votedEntryIds.includes(id);
+  useVoteStanding(isAuthenticated, me);
 
   useEffect(() => {
     if (card) document.title = `${card.title} · ${t('challenge.title', 'The New Year Cake Challenge')} · SARALÖWE`;
@@ -60,8 +60,7 @@ const CakePage: React.FC = () => {
     if (!card) return;
     setBusy(true); setErr('');
     try {
-      const ids = voted ? await challengeService.unvote(SLUG, card.id) : await challengeService.vote(SLUG, card.id);
-      setMe((m) => (m ? { ...m, votedEntryIds: ids } : m));
+      applyVoteResult(await challengeService.vote(SLUG, card.id), t, card.title);
       setCards(await challengeService.gallery(SLUG));
     } catch (e) {
       setErr(voteErrorText(e, t));
@@ -135,8 +134,8 @@ const CakePage: React.FC = () => {
 
               <div className="cp-vote">
                 {phase === 'VOTING' ? (
-                  <VoteButton card={card} phase={phase} voted={voted} own={card.id === me?.entry?.id} busy={busy}
-                    isAuthenticated={isAuthenticated} emailVerified={me?.emailVerified ?? true} onVote={vote} onGuestVoted={() => { challengeService.gallery(SLUG).then(setCards).catch(() => {}); }} />
+                  <VoteButton card={card} phase={phase} own={card.id === me?.entry?.id} busy={busy}
+                    isAuthenticated={isAuthenticated} onVote={vote} onGuestVoted={() => { challengeService.gallery(SLUG).then(setCards).catch(() => {}); }} />
                 ) : ch && (
                   <p className="cp-when">
                     {phase === 'SUBMISSIONS' || phase === 'BETWEEN' || phase === 'UPCOMING'
@@ -144,8 +143,9 @@ const CakePage: React.FC = () => {
                       : t('challenge.cake.votingClosed', 'Voting is closed.')}
                   </p>
                 )}
+                <VoteAllowance phase={phase} />
                 {!isAuthenticated && phase === 'VOTING' && (
-                  <p className="cp-note">{t('challenge.cake.guestNote', 'No account needed: your name and email are enough. One vote per person and per cake.')}</p>
+                  <p className="cp-note">{t('challenge.cake.guestNote2', 'No account and no email confirmation needed: your name and email are enough.')}</p>
                 )}
               </div>
               {err && <p className="ch-alert" role="alert">{err}</p>}

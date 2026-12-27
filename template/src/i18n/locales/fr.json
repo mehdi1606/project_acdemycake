@@ -4769,8 +4769,8 @@
         "title": "Votes",
         "items": [
           "Les votes ont lieu directement sur la plateforme SARALÖWE Academy, avec un classement en direct.",
-          "Tout compte avec un e-mail confirmé peut voter, y compris les comptes créés pendant le challenge.",
-          "Chaque compte ne peut voter qu’une fois pour un même gâteau, mais peut voter pour plusieurs gâteaux.",
+          "Tout le monde peut voter, avec ou sans compte (prénom, nom et e-mail). Aucune confirmation par e-mail n’est demandée.",
+          "Chaque personne dispose de 3 votes pour tout le challenge, au maximum un par gâteau. Les votes sont définitifs et ne peuvent pas être déplacés vers un autre gâteau.",
           "Vote d’élève = 1 point. Vote de formateur = 10 points. Vote d’administrateur = 10 points.",
           "Le vote d’un membre de l’équipe n’est jamais compté deux fois.",
           "Un gâteau doit recevoir les votes d’au moins trois comptes différents pour pouvoir gagner.",
@@ -4864,7 +4864,7 @@
       "q1": "Puis-je présenter un gâteau déjà réalisé ?",
       "a1": "Oui, s’il correspond au thème du Nouvel An, qu’il ne compte qu’un seul étage et que vous l’avez réalisé et décoré vous-même. Photographiez-le sur un fond entièrement blanc.",
       "q2": "Qui peut voter ?",
-      "a2": "Toute personne ayant un compte SARALÖWE gratuit et un e-mail confirmé, y compris les amis et la famille que vous invitez. Chaque compte vote une fois par gâteau et peut voter pour plusieurs gâteaux.",
+      "a2": "Tout le monde, avec ou sans compte SARALÖWE, y compris les amis et la famille que vous invitez : aucune confirmation par e-mail n’est demandée. Chaque personne a 3 votes, un par gâteau, et les votes sont définitifs.",
       "q3": "Pourquoi le vote des formateurs compte-t-il 10 points ?",
       "a3": "Leur regard est professionnel. Les élèves comptent 1 point ; formateurs et admins, 10. Aucun vote n’est jamais compté deux fois.",
       "q4": "Quand mon gâteau apparaîtra-t-il dans la galerie ?",
@@ -4889,7 +4889,8 @@
       "moreTitle": "D’autres gâteaux de 2027",
       "ctaTitle": "Votre gâteau a aussi sa place ici",
       "ctaText": "Un étage, photographié sur fond blanc. Participations ouvertes jusqu’au 25 décembre.",
-      "guestNote": "Pas besoin de compte : votre nom et votre email suffisent. Un vote par personne et par gâteau."
+      "guestNote": "Pas besoin de compte : votre nom et votre email suffisent. Un vote par personne et par gâteau.",
+      "guestNote2": "Sans compte et sans confirmation par email : votre nom et votre email suffisent."
     },
     "ptStudent2": "point pour le vote d’un élève ou d’un visiteur",
     "takeSignedOut2": "Les inscriptions sont closes. Tout le monde peut voter pour ses gâteaux préférés dans la galerie, avec ou sans compte.",
@@ -4918,7 +4919,11 @@
       "lead2": "Un vote par personne et par gâteau. Votre vote compte dès que vous l’envoyez.",
       "thanksTitle": "Merci, votre vote compte !",
       "thanksText": "Votre vote pour « {{title}} » est déjà dans le classement en direct.",
-      "already2": "Vous avez déjà voté pour ce gâteau. Un vote par personne, par email et par appareil."
+      "already2": "Vous avez déjà voté pour ce gâteau. Un vote par personne, par email et par appareil.",
+      "already3": "Vous avez déjà voté pour ce gâteau : un vote par gâteau.",
+      "lead3": "Sans compte et sans confirmation par email. Chaque personne a 3 votes, un par gâteau ; votre vote compte dès son envoi.",
+      "checking": "Vérification de votre vote…",
+      "privacy2": "Votre nom et votre email servent uniquement à vérifier les votes et ne sont jamais affichés. Nous ne vous envoyons aucun email."
     },
     "confirm": {
       "title": "Confirmez votre vote",
@@ -4929,6 +4934,18 @@
       "seeCake": "Voir le gâteau",
       "failTitle": "Ce vote n’a pas pu être confirmé",
       "noToken": "Ce lien est incomplet. Ouvrez à nouveau le bouton dans l’email."
+    },
+    "allowance": {
+      "left": "{{left}}/{{limit}} votes restants",
+      "rule": "Chaque personne a {{limit}} votes, un par gâteau. Les votes sont définitifs.",
+      "counted": "Votre vote pour « {{title}} » compte ! Il vous reste {{count}} votes.",
+      "counted_one": "Votre vote pour « {{title}} » compte ! Il vous reste {{count}} vote.",
+      "counted_other": "Votre vote pour « {{title}} » compte ! Il vous reste {{count}} votes.",
+      "lastUsed": "Votre vote pour « {{title}} » compte ! Vous avez utilisé vos {{limit}} votes. Merci de votre participation.",
+      "already": "Votre vote pour « {{title}} » avait déjà été compté.",
+      "allUsed": "Vous avez utilisé vos {{limit}} votes. Merci de votre participation !",
+      "limitReached": "Vous avez utilisé tous vos votes pour ce concours.",
+      "none": "Plus de votes"
     }
   },
   "challengeAdmin": {

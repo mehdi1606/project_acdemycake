@@ -29,8 +29,9 @@ import java.util.stream.Collectors;
  * Cake challenge rules, all decided here on the server:
  * registration and entries until the submission deadline (students only, verified email),
  * one entry per student with 3-5 photos, admin approval before anything is public,
- * votes only during the voting window, one vote per account per cake, never for your own cake,
- * students count 1 point and staff 10 (one role per account, so a staff vote never counts twice).
+ * votes only during the voting window: each person (account, or guest device and guest email) has
+ * {@code votes_per_person} votes per challenge (3), at most one per cake, never for your own cake, and
+ * votes are final. Students count 1 point, staff 10, guests 1.
  * Live ranking by total points; a cake needs votes from at least min_voters accounts to win.
  */
 @Slf4j
@@ -54,14 +55,22 @@ public class ChallengeService {
     private final ObjectMapper json;
     private final UserRepository users;
     private final com.academy.service.EmailService mail;
+    private final VoteGuard guard;
 
     @org.springframework.beans.factory.annotation.Value("${app.frontend-url}")
     private String frontendUrl;
 
-    /** Guest votes allowed for one cake from one connection (homes, schools and phone networks share IPs). */
-    static final int GUEST_VOTES_PER_IP_PER_CAKE = 3;
-    /** Guest vote requests allowed from one connection in an hour, all cakes together. */
-    static final int GUEST_REQUESTS_PER_IP_PER_HOUR = 30;
+    /**
+     * Signals from the hashed IP above which a vote must first pass the proof-of-work challenge. Below
+     * them, people sharing a connection (family, school, office, phone network) vote freely, each with
+     * their own allowance: an IP is never treated as one person.
+     */
+    static final int PEOPLE_PER_IP_PER_DAY = 6;
+    static final int VOTES_PER_IP_PER_10_MIN = 8;
+    static final int VOTES_PER_IP_PER_CAKE = 4;
+    /** Hard ceiling per connection per hour, far above a classroom voting together: beyond it, a script. */
+    static final int VOTES_PER_IP_PER_HOUR = 150;
+    static final String LIMIT_REACHED = "LIMIT_REACHED: You have used all your votes for this challenge.";
     private static final java.util.regex.Pattern EMAIL =
             java.util.regex.Pattern.compile("^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$");
     private static final Set<String> DISPOSABLE = Set.of(
@@ -92,7 +101,7 @@ public class ChallengeService {
         Instant now = Instant.now();
         return new ChallengeView(c.getSlug(), c.getActive() ? c.phaseAt(now) : "CLOSED", now,
                 c.getSubmissionsOpenAt(), c.getSubmissionsCloseAt(), c.getVotingOpenAt(), c.getVotingCloseAt(),
-                c.getResultsAt(), c.getBannerUntil(), c.getMinPhotos(), c.getMaxPhotos(), c.getMinVoters(),
+                c.getResultsAt(), c.getBannerUntil(), c.getMinPhotos(), c.getMaxPhotos(), c.getMinVoters(), c.getVotesPerPerson(),
                 registrations.countByChallengeId(c.getId()),
                 entries.countByChallengeIdAndStatus(c.getId(), ChallengeEntry.APPROVED),
                 votes.countVotes(c.getId()), votes.countVoters(c.getId()));
@@ -207,8 +216,10 @@ public class ChallengeService {
         Challenge c = bySlug(slug);
         boolean registered = registrations.existsByChallengeIdAndUserId(c.getId(), user.getId());
         MyEntry mine = entries.findByChallengeIdAndUserId(c.getId(), user.getId()).map(this::myEntry).orElse(null);
+        long used = votes.countByChallengeIdAndVoterId(c.getId(), user.getId());
         return new MyStatus(registered, Boolean.TRUE.equals(user.getIsEmailVerified()), user.getRole().name(),
-                user.getRole() == UserRole.STUDENT, mine, votes.votedEntryIds(user.getId(), c.getId()));
+                user.getRole() == UserRole.STUDENT, mine, votes.votedEntryIds(user.getId(), c.getId()),
+                (int) Math.min(used, c.getVotesPerPerson()), c.getVotesPerPerson());
     }
 
     @Transactional
@@ -280,68 +291,78 @@ public class ChallengeService {
         return me(slug, user);
     }
 
+    // ── votes: 3 per person per challenge, one per cake, final ─────────────────────
+    // Order of checks, all inside one transaction: who may vote, then lock the person's keys (the
+    // same advisory locks the database trigger takes), then one-vote-per-cake, then the allowance,
+    // then fraud signals (maybe a proof-of-work challenge), then the insert. Because the counts are
+    // read while the person's keys are locked, simultaneous requests are handled one after the other
+    // and can never add up to more than the allowance; the trigger refuses it even if this code is
+    // bypassed.
+
+    /** Votes used by a guest device (from the HttpOnly cookie), for the "votes left" counter. */
+    @Transactional(readOnly = true)
+    public VoteResult guestStatus(String slug, String deviceHash) {
+        Challenge c = bySlug(slug);
+        return guestResult("STATUS", c, deviceHash, null, null, null);
+    }
+
     @Transactional
-    public List<UUID> vote(String slug, UUID entryId, User user, String ip) {
+    public VoteResult vote(String slug, UUID entryId, User user, String ip, String userAgent,
+                           String challengeToken, String challengeSolution) {
         Challenge c = bySlug(slug);
         if (!phase(c).equals("VOTING")) throw new BadRequestException("Voting is not open right now.");
-        if (!Boolean.TRUE.equals(user.getIsEmailVerified())) throw new ForbiddenException("Confirm your email address to vote.");
         if (Boolean.TRUE.equals(user.getIsBanned())) throw new ForbiddenException("This account cannot vote.");
-        ChallengeEntry e = entries.findById(entryId)
-                .filter(x -> x.getChallenge().getId().equals(c.getId()))
-                .orElseThrow(() -> new ResourceNotFoundException("Cake not found"));
-        if (!ChallengeEntry.APPROVED.equals(e.getStatus())) throw new BadRequestException("This cake is not open for votes.");
+        ChallengeEntry e = votableEntry(c, entryId);
         if (e.getUser().getId().equals(user.getId())) throw new ForbiddenException("You cannot vote for your own cake.");
 
+        lockPerson(c, null, null, user.getId());
         Optional<ChallengeVote> existing = votes.findByEntryIdAndVoterId(entryId, user.getId());
         if (existing.isPresent()) {
             if (Boolean.TRUE.equals(existing.get().getVoided())) throw new ForbiddenException("Your vote for this cake was removed by the academy.");
-            return votes.votedEntryIds(user.getId(), c.getId()); // already voted: nothing to do
+            return accountResult("ALREADY_VOTED", c, user, null); // a repeated request: nothing new
         }
         String norm = normalizeEmail(user.getEmail());
         if (norm != null && votes.findByEntryIdAndGuestEmailNorm(entryId, norm).isPresent()) {
             throw new BadRequestException("ALREADY_VOTED: This email has already voted for this cake.");
         }
+        if (votes.countByChallengeIdAndVoterId(c.getId(), user.getId()) >= c.getVotesPerPerson()) {
+            throw new BadRequestException(LIMIT_REACHED);
+        }
+
+        String ipHash = guard.ipHash(ip);
+        refuseFloods(ipHash);
+        // accounts are known people: only brand-new accounts with suspicious traffic get the challenge
+        boolean newAccount = user.getCreatedAt() != null && user.getCreatedAt().isAfter(LocalDateTime.now().minusHours(24));
+        if (newAccount && suspicious(ipHash, entryId, userAgent) && !guard.verify(challengeToken, challengeSolution, ipHash)) {
+            return accountResult("CHALLENGE", c, user, guard.issue(ipHash));
+        }
+
         ChallengeVote v = new ChallengeVote();
         v.setEntry(e);
+        v.setChallengeId(c.getId());
         v.setVoter(user);
         v.setVoterRole(user.getRole().name());
         v.setPoints(user.getRole() == UserRole.STUDENT ? 1 : 10);
-        v.setIpAddress(ip == null ? null : ip.substring(0, Math.min(ip.length(), 64)));
-        try {
-            votes.saveAndFlush(v);
-        } catch (DataIntegrityViolationException ignored) { /* two clicks at once */ }
-        return votes.votedEntryIds(user.getId(), c.getId());
+        v.setIpHash(ipHash);
+        v.setUserAgent(clip(userAgent, 300));
+        insert(v);
+        return accountResult("VOTED", c, user, null);
     }
-
-    @Transactional
-    public List<UUID> unvote(String slug, UUID entryId, User user) {
-        Challenge c = bySlug(slug);
-        if (!phase(c).equals("VOTING")) throw new BadRequestException("Voting is not open right now.");
-        votes.findByEntryIdAndVoterId(entryId, user.getId())
-                .filter(v -> !Boolean.TRUE.equals(v.getVoided()))
-                .ifPresent(votes::delete);
-        return votes.votedEntryIds(user.getId(), c.getId());
-    }
-
-
-    // ── guests (no account): first name, last name and email; the vote counts at once ──
-
-    public record GuestVoteResult(String status, String email) {}
 
     /**
-     * A vote from someone without an account. It counts as soon as it is sent. Rules, checked here
-     * and by unique indexes in the database: one vote per email per cake (emails normalised so
-     * dots, +tags and capitals don't make a new one), one vote per device per cake (a cookie the
-     * server sets), an email that has an account must sign in instead, and at most
-     * {@value #GUEST_VOTES_PER_IP_PER_CAKE} guest votes per cake from one connection, so a family
-     * or a shared Wi-Fi can still vote but one person can't fill a cake with votes.
+     * A vote from someone without an account: first name, last name and email (not verified), plus the
+     * device cookie. Counts at once. The device and the email each have the allowance, so changing one
+     * of them doesn't give more votes; an email that has an account must sign in instead.
+     * {@code newDevice}: the request came without the device cookie (the page sets it when it loads), so
+     * the browser can't be recognised: the proof-of-work challenge is asked.
      */
     @Transactional
-    public GuestVoteResult guestVote(String slug, UUID entryId, String firstName, String lastName, String email,
-                                     String honeypot, String ip, String userAgent, String deviceHash) {
+    public VoteResult guestVote(String slug, UUID entryId, String firstName, String lastName, String email,
+                                String honeypot, String ip, String userAgent, String deviceHash, boolean newDevice,
+                                String challengeToken, String challengeSolution) {
         Challenge c = bySlug(slug);
         if (!phase(c).equals("VOTING")) throw new BadRequestException("Voting is not open right now.");
-        if (honeypot != null && !honeypot.isBlank()) return new GuestVoteResult("VOTED", null); // a bot filled the hidden field
+        if (honeypot != null && !honeypot.isBlank()) return guestResult("VOTED", c, deviceHash, null, null, null); // a bot filled the hidden field
         String first = cleanName(firstName), last = cleanName(lastName);
         if (first == null || last == null) throw new BadRequestException("Enter your first name and last name.");
         String mailAddr = email == null ? "" : email.trim();
@@ -350,15 +371,13 @@ public class ChallengeService {
         String domain = norm.substring(norm.indexOf('@') + 1);
         if (DISPOSABLE.contains(domain)) throw new BadRequestException("Please use your own email address, not a temporary one.");
 
-        ChallengeEntry e = entries.findById(entryId)
-                .filter(x -> x.getChallenge().getId().equals(c.getId()))
-                .orElseThrow(() -> new ResourceNotFoundException("Cake not found"));
-        if (!ChallengeEntry.APPROVED.equals(e.getStatus())) throw new BadRequestException("This cake is not open for votes.");
+        ChallengeEntry e = votableEntry(c, entryId);
         if (norm.equals(normalizeEmail(e.getUser().getEmail()))) throw new ForbiddenException("You cannot vote for your own cake.");
         if (users.existsByEmailIgnoreCase(mailAddr)) {
             throw new BadRequestException("HAS_ACCOUNT: This email has an account at the academy. Sign in to vote with it.");
         }
 
+        lockPerson(c, deviceHash, norm, null);
         Optional<ChallengeVote> existing = votes.findByEntryIdAndGuestEmailNorm(entryId, norm);
         if (existing.isPresent()) {
             if (Boolean.TRUE.equals(existing.get().getVoided())) throw new ForbiddenException("This vote was removed by the academy.");
@@ -367,20 +386,21 @@ public class ChallengeService {
         if (deviceHash != null && votes.existsByEntryIdAndDeviceHash(entryId, deviceHash)) {
             throw new BadRequestException("ALREADY_VOTED: A vote for this cake was already sent from this device.");
         }
+        if ((deviceHash != null && votes.countByChallengeIdAndDeviceHash(c.getId(), deviceHash) >= c.getVotesPerPerson())
+                || votes.countByChallengeIdAndGuestEmailNorm(c.getId(), norm) >= c.getVotesPerPerson()) {
+            throw new BadRequestException(LIMIT_REACHED);
+        }
 
-        String ipKey = ip == null ? null : ip.substring(0, Math.min(ip.length(), 64));
-        if (ipKey != null) {
-            if (votes.countGuestRequestsFromIpSince(ipKey, LocalDateTime.now().minusHours(1)) >= GUEST_REQUESTS_PER_IP_PER_HOUR) {
-                throw new BadRequestException("TOO_MANY: Too many votes from this connection. Please try again later.");
-            }
-            if (votes.countGuestVotesFromIp(entryId, ipKey) >= GUEST_VOTES_PER_IP_PER_CAKE) {
-                throw new BadRequestException("TOO_MANY: This cake has already received the maximum number of guest votes from your connection. "
-                        + "Sign in with an account to vote, or use another network.");
-            }
+        String ipHash = guard.ipHash(ip);
+        refuseFloods(ipHash);
+        if ((newDevice || deviceHash == null || suspicious(ipHash, entryId, userAgent))
+                && !guard.verify(challengeToken, challengeSolution, ipHash)) {
+            return guestResult("CHALLENGE", c, deviceHash, norm, null, guard.issue(ipHash));
         }
 
         ChallengeVote v = new ChallengeVote();
         v.setEntry(e);
+        v.setChallengeId(c.getId());
         v.setVoterRole("GUEST");
         v.setPoints(1);
         v.setGuestFirstName(first);
@@ -390,14 +410,86 @@ public class ChallengeService {
         v.setPending(false);
         v.setConfirmedAt(LocalDateTime.now());
         v.setDeviceHash(deviceHash);
-        v.setIpAddress(ipKey);
-        v.setUserAgent(userAgent == null ? null : userAgent.substring(0, Math.min(userAgent.length(), 300)));
+        v.setIpHash(ipHash);
+        v.setUserAgent(clip(userAgent, 300));
+        insert(v);
+        return guestResult("VOTED", c, deviceHash, norm, mask(mailAddr), null);
+    }
+
+    private ChallengeEntry votableEntry(Challenge c, UUID entryId) {
+        ChallengeEntry e = entries.findById(entryId)
+                .filter(x -> x.getChallenge().getId().equals(c.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Cake not found"));
+        if (!ChallengeEntry.APPROVED.equals(e.getStatus())) throw new BadRequestException("This cake is not open for votes.");
+        return e;
+    }
+
+    /** Takes the person's locks in the trigger's order: device, email, user. */
+    private void lockPerson(Challenge c, String deviceHash, String emailNorm, UUID userId) {
+        String prefix = c.getId() + "|";
+        if (deviceHash != null) votes.lockPerson(prefix + "d:" + deviceHash);
+        if (emailNorm != null) votes.lockPerson(prefix + "e:" + emailNorm);
+        if (userId != null) votes.lockPerson(prefix + "u:" + userId);
+    }
+
+    /** The insert; the unique indexes (one vote per cake) and the allowance trigger have the last word. */
+    private void insert(ChallengeVote v) {
         try {
             votes.saveAndFlush(v);
         } catch (DataIntegrityViolationException dup) {
-            throw new BadRequestException("ALREADY_VOTED: This email or this device has already voted for this cake.");
+            String why = String.valueOf(dup.getMostSpecificCause().getMessage());
+            if (why.contains("ck_challenge_vote_allowance") || why.contains("allowance")) throw new BadRequestException(LIMIT_REACHED);
+            throw new BadRequestException("ALREADY_VOTED: A vote for this cake was already counted.");
         }
-        return new GuestVoteResult("VOTED", mask(mailAddr));
+    }
+
+    /** Too many votes from one connection in an hour: refused (only scripts get there). */
+    private void refuseFloods(String ipHash) {
+        if (ipHash != null && votes.countByIpHashAndCreatedAtAfter(ipHash, LocalDateTime.now().minusHours(1)) >= VOTES_PER_IP_PER_HOUR) {
+            throw new BadRequestException("TOO_MANY: Too many votes from this connection. Please try again later.");
+        }
+    }
+
+    /** Traffic that looks automated or farmed: many people, a burst, or one cake filled from one connection. */
+    private boolean suspicious(String ipHash, UUID entryId, String userAgent) {
+        if (userAgent == null || userAgent.isBlank()) return true;
+        if (ipHash == null) return false;
+        LocalDateTime now = LocalDateTime.now();
+        return votes.countPeopleFromIpSince(ipHash, now.minusHours(24)) >= PEOPLE_PER_IP_PER_DAY
+                || votes.countByIpHashAndCreatedAtAfter(ipHash, now.minusMinutes(10)) >= VOTES_PER_IP_PER_10_MIN
+                || votes.countByEntryIdAndIpHash(entryId, ipHash) >= VOTES_PER_IP_PER_CAKE;
+    }
+
+    private VoteResult accountResult(String status, Challenge c, User user, VoteGuard.Challenge challenge) {
+        return result(status, c, votes.votedEntryIds(user.getId(), c.getId()),
+                votes.countByChallengeIdAndVoterId(c.getId(), user.getId()), null, challenge);
+    }
+
+    /** A guest's standing: the higher count of their device and their email, and the cakes of both. */
+    private VoteResult guestResult(String status, Challenge c, String deviceHash, String emailNorm, String maskedEmail,
+                                   VoteGuard.Challenge challenge) {
+        Set<UUID> ids = new LinkedHashSet<>();
+        long used = 0;
+        if (deviceHash != null) {
+            ids.addAll(votes.votedEntryIdsByDevice(c.getId(), deviceHash));
+            used = votes.countByChallengeIdAndDeviceHash(c.getId(), deviceHash);
+        }
+        if (emailNorm != null) {
+            ids.addAll(votes.votedEntryIdsByEmail(c.getId(), emailNorm));
+            used = Math.max(used, votes.countByChallengeIdAndGuestEmailNorm(c.getId(), emailNorm));
+        }
+        return result(status, c, ids, used, maskedEmail, challenge);
+    }
+
+    private static VoteResult result(String status, Challenge c, Collection<UUID> ids, long used, String email,
+                                     VoteGuard.Challenge challenge) {
+        int limit = c.getVotesPerPerson();
+        return new VoteResult(status, List.copyOf(ids), (int) Math.min(used, limit), limit, email,
+                challenge == null ? null : challenge.token(), challenge == null ? null : challenge.difficulty());
+    }
+
+    private static String clip(String v, int max) {
+        return v == null ? null : v.substring(0, Math.min(v.length(), max));
     }
 
     public record ConfirmResult(String status, UUID entryId, String cakeTitle) {}
@@ -560,22 +652,29 @@ public class ChallengeService {
         Challenge c = bySlug(slug);
         LocalDateTime opened = LocalDateTime.ofInstant(c.getSubmissionsOpenAt(), ZoneId.systemDefault());
         List<ChallengeVote> list = votes.findByEntryIdOrderByCreatedAtDesc(entryId);
-        Map<String, Long> perIp = list.stream().filter(v -> v.getIpAddress() != null)
-                .collect(Collectors.groupingBy(ChallengeVote::getIpAddress, Collectors.counting()));
+        Map<String, Long> perIp = list.stream().filter(v -> network(v) != null)
+                .collect(Collectors.groupingBy(ChallengeService::network, Collectors.counting()));
         return list.stream().map(v -> {
             User u = v.getVoter();
-            long sameIp = v.getIpAddress() == null ? 0 : perIp.getOrDefault(v.getIpAddress(), 0L);
+            String net = network(v);
+            long sameIp = net == null ? 0 : perIp.getOrDefault(net, 0L);
             if (u == null) { // guest: name + email they gave, "verified" = clicked the email link
                 return new AdminVote(v.getId(), (v.getGuestFirstName() + " " + v.getGuestLastName()).trim(), v.getGuestEmail(),
-                        "GUEST", v.getPoints(), null, false, !Boolean.TRUE.equals(v.getPending()), v.getIpAddress(), sameIp,
+                        "GUEST", v.getPoints(), null, false, !Boolean.TRUE.equals(v.getPending()), net, sameIp,
                         Boolean.TRUE.equals(v.getVoided()), v.getVoidedReason(), v.getCreatedAt(),
                         Boolean.TRUE.equals(v.getPending()));
             }
             return new AdminVote(v.getId(), displayName(u), u.getEmail(), v.getVoterRole(), v.getPoints(),
                     u.getCreatedAt(), u.getCreatedAt() != null && u.getCreatedAt().isAfter(opened),
-                    Boolean.TRUE.equals(u.getIsEmailVerified()), v.getIpAddress(), sameIp,
+                    Boolean.TRUE.equals(u.getIsEmailVerified()), net, sameIp,
                     Boolean.TRUE.equals(v.getVoided()), v.getVoidedReason(), v.getCreatedAt(), false);
         }).toList();
+    }
+
+    /** A short label of the voter's connection for the admin (from the IP hash; never the IP itself). */
+    private static String network(ChallengeVote v) {
+        if (v.getIpHash() != null) return "net-" + v.getIpHash().substring(0, 10);
+        return v.getIpAddress() == null ? null : "net-" + sha256(v.getIpAddress()).substring(0, 10); // not hashed yet
     }
 
     @Transactional

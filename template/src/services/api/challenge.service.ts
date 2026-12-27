@@ -18,6 +18,8 @@ export interface ChallengeView {
   minPhotos: number;
   maxPhotos: number;
   minVoters: number;
+  /** Votes each person may cast (one per cake). */
+  votesPerPerson: number;
   registrations: number;
   approvedEntries: number;
   totalVotes: number;
@@ -59,6 +61,9 @@ export interface MyStatus {
   canEnter: boolean;
   entry: MyEntry | null;
   votedEntryIds: string[];
+  /** Votes already cast in this challenge (final) and the allowance. */
+  votesUsed: number;
+  votesLimit: number;
 }
 
 export interface SaveEntry {
@@ -112,7 +117,49 @@ export interface AdminVote {
   pending?: boolean;
 }
 
-export interface GuestVoteResult { status: 'VOTED'; email?: string }
+/**
+ * A vote or a status check, the same for accounts and guests. CHALLENGE means nothing was counted yet:
+ * the server wants a proof of work first (the service solves it and sends the vote again).
+ */
+export interface VoteResult {
+  status: 'VOTED' | 'ALREADY_VOTED' | 'STATUS' | 'CHALLENGE';
+  votedEntryIds: string[];
+  votesUsed: number;
+  votesLimit: number;
+  email?: string | null;
+  challengeToken?: string | null;
+  challengeDifficulty?: number | null;
+}
+interface ChallengeAnswer { challengeToken: string; challengeSolution: string }
+
+const leadingZeroBits = (h: Uint8Array, bits: number) => {
+  const full = bits >> 3, rest = bits & 7;
+  for (let i = 0; i < full; i++) if (h[i] !== 0) return false;
+  return rest === 0 || h[full] >> (8 - rest) === 0;
+};
+
+/** Finds n so that SHA-256(token + ":" + n) starts with `bits` zero bits (about a second; Web Crypto, no library). */
+export const solveVoteChallenge = async (token: string, bits: number): Promise<string> => {
+  const enc = new TextEncoder();
+  const batch = 512;
+  for (let start = 0; ; start += batch) {
+    const hashes = await Promise.all(Array.from({ length: batch }, (_, i) =>
+      crypto.subtle.digest('SHA-256', enc.encode(`${token}:${start + i}`))));
+    const hit = hashes.findIndex((h) => leadingZeroBits(new Uint8Array(h), bits));
+    if (hit >= 0) return String(start + hit);
+  }
+};
+
+/** Sends a vote; if the server asks for a proof of work, solves it and sends the vote once more. */
+const withChallenge = async (send: (answer?: ChallengeAnswer) => Promise<VoteResult>, onChecking?: () => void): Promise<VoteResult> => {
+  let r = await send();
+  for (let tries = 0; r.status === 'CHALLENGE' && r.challengeToken && tries < 2; tries++) {
+    onChecking?.();
+    const challengeSolution = await solveVoteChallenge(r.challengeToken, r.challengeDifficulty ?? 17);
+    r = await send({ challengeToken: r.challengeToken, challengeSolution });
+  }
+  return r;
+};
 export interface ConfirmVoteResult { status: 'CONFIRMED' | 'ALREADY_CONFIRMED'; entryId: string; cakeTitle: string }
 
 export interface CampaignStatus {
@@ -151,11 +198,15 @@ export const challengeService = {
     return d<string>(api.post(`/challenges/${slug}/photos`, form, { headers: { 'Content-Type': 'multipart/form-data' } }));
   },
   saveEntry: (slug: string, body: SaveEntry) => d<MyStatus>(api.put(`/challenges/${slug}/entry`, body)),
-  vote: (slug: string, entryId: string) => d<string[]>(api.post(`/challenges/${slug}/entries/${entryId}/vote`)),
-  unvote: (slug: string, entryId: string) => d<string[]>(api.delete(`/challenges/${slug}/entries/${entryId}/vote`)),
-  /** Vote without an account (first name, last name, email): it counts at once. */
-  guestVote: (slug: string, entryId: string, body: { firstName: string; lastName: string; email: string; website?: string }) =>
-    d<GuestVoteResult>(api.post(`/public/challenges/${slug}/entries/${entryId}/guest-vote`, body)),
+  /** An account's vote: final, 3 per challenge on every device. */
+  vote: (slug: string, entryId: string, onChecking?: () => void) =>
+    withChallenge((answer) => d<VoteResult>(api.post(`/challenges/${slug}/entries/${entryId}/vote`, answer ?? {})), onChecking),
+  /** Vote without an account (first name, last name, email, not verified): it counts at once. */
+  guestVote: (slug: string, entryId: string, body: { firstName: string; lastName: string; email: string; website?: string },
+              onChecking?: () => void) =>
+    withChallenge((answer) => d<VoteResult>(api.post(`/public/challenges/${slug}/entries/${entryId}/guest-vote`, { ...body, ...answer })), onChecking),
+  /** A guest's votes used and left (the server recognises the browser by its HttpOnly cookie). */
+  guestStatus: (slug: string) => d<VoteResult>(api.get(`/public/challenges/${slug}/guest-status`)),
   confirmVote: (token: string) => d<ConfirmVoteResult>(api.post('/public/challenges/votes/confirm', { token })),
 
   adminEntries: (slug: string) => d<AdminEntry[]>(api.get(`/admin/challenges/${slug}/entries`)),

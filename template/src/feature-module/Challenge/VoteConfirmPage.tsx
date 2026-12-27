@@ -7,7 +7,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { all_routes } from '../router/all_routes';
 import { challengeService, ConfirmVoteResult } from '../../services/api/challenge.service';
-import { rememberGuestVote, voteErrorText } from './ChallengeParts';
+import { voteErrorText } from './ChallengeParts';
 import './challenge.css';
 import './cake-page.css';
 
@@ -25,7 +25,7 @@ const VoteConfirmPage: React.FC = () => {
     sent.current = true;
     if (!token) { setErr(t('challenge.confirm.noToken', 'This link is not complete. Open the button in the email again.')); return; }
     challengeService.confirmVote(token)
-      .then((r) => { setRes(r); rememberGuestVote(r.entryId, 'confirmed'); })
+      .then((r) => setRes(r))
       .catch((e) => setErr(voteErrorText(e, t)));
   }, [token, t]);
 

@@ -511,3 +511,17 @@
 .ch-confirm p { margin: 0; max-width: 520px; }
 .ch-confirm .ch-cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .ch-confirm__line { color: #651C32 !important; border-color: rgba(101, 28, 50, 0.35) !important; }
+
+/* ── votes left (accounts and guests alike) ─────────────────────────────────── */
+.ch-allow { margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; background: var(--ch-ivory); border: 1px solid rgba(197, 145, 44, 0.35); }
+.ch-allow__count { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--ch-burg); }
+.ch-allow__count b { font-family: var(--ch-serif); font-size: 17px; }
+.ch-allow__rule { font-size: 13px; color: #6b5450; }
+.ch-allow__dots { display: inline-flex; gap: 5px; }
+.ch-allow__dots i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ch-gold); background: transparent; }
+.ch-allow__dots i.is-left { background: var(--ch-gold); }
+.ch-allow__msg { margin: 8px 0 0; font-size: 14px; color: #6b5450; }
+.ch-allow__msg--ok { color: #7a5a12; font-weight: 600; }
+.ch-allow.is-done { background: #fbf3e2; }
+.ch-vote--off:disabled { cursor: not-allowed; opacity: 0.7; }
+.ch-gv__left { font-weight: 700; color: var(--ch-burg); }

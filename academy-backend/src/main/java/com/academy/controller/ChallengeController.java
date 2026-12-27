@@ -68,27 +68,56 @@ public class ChallengeController {
         return ResponseEntity.ok(service.sharePage(slug, entryId, site()));
     }
 
-    /** Device cookie for guest votes: one vote per device per cake. */
+    /**
+     * The guest identifier: 32 random bytes from the server, in a persistent HttpOnly, Secure, SameSite
+     * cookie (scripts on the page can't read it). Only its SHA-256 is stored with the votes, so a returning
+     * visitor is recognised across visits, tabs and browser restarts for as long as the cookie lives.
+     */
     static final String DEVICE_COOKIE = "sl_vote_device";
 
-    /** Vote without an account: first name, last name and email; it counts at once. */
+    /** A guest's votes used and left, for the counter; also gives the browser its identifier on first visit. */
+    @GetMapping("/api/v1/public/challenges/{slug}/guest-status")
+    public ResponseEntity<ApiResponse<VoteResult>> guestStatus(@PathVariable String slug, HttpServletRequest req) {
+        String device = deviceCookie(req);
+        boolean fresh = device == null;
+        if (fresh) device = ChallengeService.newDeviceToken();
+        ResponseEntity.BodyBuilder ok = ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "no-store");
+        if (fresh) ok.header(org.springframework.http.HttpHeaders.SET_COOKIE, deviceSetCookie(device, req));
+        return ok.body(ApiResponse.success(service.guestStatus(slug, ChallengeService.sha256(device))));
+    }
+
+    /** Vote without an account: first name, last name and email (not verified); it counts at once. */
     @PostMapping("/api/v1/public/challenges/{slug}/entries/{entryId}/guest-vote")
-    public ResponseEntity<ApiResponse<ChallengeService.GuestVoteResult>> guestVote(@PathVariable String slug, @PathVariable UUID entryId,
-                                                                               @RequestBody GuestVoteRequest body, HttpServletRequest req) {
-        String device = null;
-        if (req.getCookies() != null) {
-            for (jakarta.servlet.http.Cookie k : req.getCookies()) {
-                if (DEVICE_COOKIE.equals(k.getName()) && k.getValue() != null && k.getValue().matches("[A-Za-z0-9_-]{20,100}")) device = k.getValue();
+    public ResponseEntity<ApiResponse<VoteResult>> guestVote(@PathVariable String slug, @PathVariable UUID entryId,
+                                                             @RequestBody GuestVoteRequest body, HttpServletRequest req) {
+        String device = deviceCookie(req);
+        boolean fresh = device == null;
+        if (fresh) device = ChallengeService.newDeviceToken();
+        VoteResult r = service.guestVote(slug, entryId, body.firstName(), body.lastName(), body.email(), body.website(),
+                RateLimitingFilter.clientIp(req), req.getHeader("User-Agent"), ChallengeService.sha256(device), fresh,
+                body.challengeToken(), body.challengeSolution());
+        return ResponseEntity.ok().header(org.springframework.http.HttpHeaders.SET_COOKIE, deviceSetCookie(device, req))
+                .body(ApiResponse.success(r));
+    }
+
+    private static String deviceCookie(HttpServletRequest req) {
+        if (req.getCookies() == null) return null;
+        for (jakarta.servlet.http.Cookie k : req.getCookies()) {
+            if (DEVICE_COOKIE.equals(k.getName()) && k.getValue() != null && k.getValue().matches("[A-Za-z0-9_-]{40,100}")) {
+                return k.getValue();
             }
         }
-        if (device == null) device = ChallengeService.newDeviceToken();
-        org.springframework.http.ResponseCookie cookie = org.springframework.http.ResponseCookie.from(DEVICE_COOKIE, device)
-                .httpOnly(true).secure(req.isSecure() || "https".equalsIgnoreCase(req.getHeader("X-Forwarded-Proto")))
-                .sameSite("Lax").path("/api/v1/public/challenges").maxAge(java.time.Duration.ofDays(400)).build();
-        ChallengeService.GuestVoteResult r = service.guestVote(slug, entryId, body.firstName(), body.lastName(),
-                body.email(), body.website(), RateLimitingFilter.clientIp(req), req.getHeader("User-Agent"),
-                ChallengeService.sha256(device));
-        return ResponseEntity.ok().header(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString()).body(ApiResponse.success(r));
+        return null;
+    }
+
+    /** Re-sent with every vote so the 400-day lifetime starts again. */
+    private static String deviceSetCookie(String device, HttpServletRequest req) {
+        boolean localHttp = !req.isSecure() && !"https".equalsIgnoreCase(req.getHeader("X-Forwarded-Proto"))
+                && ("localhost".equals(req.getServerName()) || "127.0.0.1".equals(req.getServerName()));
+        return org.springframework.http.ResponseCookie.from(DEVICE_COOKIE, device)
+                .httpOnly(true).secure(!localHttp) // Secure everywhere except plain-http local development
+                .sameSite("Lax").path("/api/v1/public/challenges").maxAge(java.time.Duration.ofDays(400)).build().toString();
     }
 
     /** The link from the email. */
@@ -125,16 +154,13 @@ public class ChallengeController {
         return ResponseEntity.ok(ApiResponse.success("Entry saved", service.saveEntry(slug, user(p), body)));
     }
 
+    /** An account's vote: 3 per challenge on every device and session, final (there is no "remove vote"). */
     @PostMapping("/api/v1/challenges/{slug}/entries/{entryId}/vote")
-    public ResponseEntity<ApiResponse<List<UUID>>> vote(@PathVariable String slug, @PathVariable UUID entryId,
+    public ResponseEntity<ApiResponse<VoteResult>> vote(@PathVariable String slug, @PathVariable UUID entryId,
+                                                        @RequestBody(required = false) VoteRequest body,
                                                         @AuthenticationPrincipal UserPrincipal p, HttpServletRequest req) {
-        return ResponseEntity.ok(ApiResponse.success(service.vote(slug, entryId, user(p), RateLimitingFilter.clientIp(req))));
-    }
-
-    @DeleteMapping("/api/v1/challenges/{slug}/entries/{entryId}/vote")
-    public ResponseEntity<ApiResponse<List<UUID>>> unvote(@PathVariable String slug, @PathVariable UUID entryId,
-                                                          @AuthenticationPrincipal UserPrincipal p) {
-        return ResponseEntity.ok(ApiResponse.success(service.unvote(slug, entryId, user(p))));
+        return ResponseEntity.ok(ApiResponse.success(service.vote(slug, entryId, user(p), RateLimitingFilter.clientIp(req),
+                req.getHeader("User-Agent"), body == null ? null : body.challengeToken(), body == null ? null : body.challengeSolution())));
     }
 
     // ── admin (secured by /api/v1/admin/** -> ADMIN) ───────────────────────────

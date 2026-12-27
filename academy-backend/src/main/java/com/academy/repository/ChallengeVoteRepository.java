@@ -11,8 +11,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A vote counts when it is not voided and not pending (a guest vote whose email link was not clicked yet).
- * Account votes are never pending.
+ * A vote counts in the ranking when it is not voided and not pending (pending only exists on old guest
+ * votes from the email-link era). Every vote cast, voided or not, uses one of the person's allowance.
  */
 public interface ChallengeVoteRepository extends JpaRepository<ChallengeVote, UUID> {
     Optional<ChallengeVote> findByEntryIdAndVoterId(UUID entryId, UUID voterId);
@@ -44,13 +44,43 @@ public interface ChallengeVoteRepository extends JpaRepository<ChallengeVote, UU
            "where v.voter.id = :voterId and v.entry.challenge.id = :challengeId and v.voided = false")
     List<UUID> votedEntryIds(@Param("voterId") UUID voterId, @Param("challengeId") UUID challengeId);
 
-    /** Guest votes (counted or waiting) already sent for this cake from one connection. */
-    @Query("select count(v) from ChallengeVote v where v.entry.id = :entryId and v.ipAddress = :ip " +
-           "and v.voter is null and v.voided = false")
-    long countGuestVotesFromIp(@Param("entryId") UUID entryId, @Param("ip") String ip);
+    // ── the 3-votes-per-person allowance ──────────────────────────────────────
 
-    /** Guest vote requests from one connection since a moment (any cake), to slow down scripts. */
-    @Query("select count(v) from ChallengeVote v where v.ipAddress = :ip and v.voter is null " +
-           "and v.createdAt > :since")
-    long countGuestRequestsFromIpSince(@Param("ip") String ip, @Param("since") java.time.LocalDateTime since);
+    /**
+     * Locks one person key ("d:&lt;device&gt;", "e:&lt;email&gt;" or "u:&lt;user&gt;", prefixed with the challenge id)
+     * until the transaction ends: the same lock the database trigger takes, so two requests for the
+     * same person are counted one after the other.
+     */
+    @Query(value = "select count(*) from (select pg_advisory_xact_lock(hashtextextended(:key, 0))) l", nativeQuery = true)
+    long lockPerson(@Param("key") String key);
+
+    /** Votes cast by an account in a challenge, voided ones included (votes are final). */
+    long countByChallengeIdAndVoterId(UUID challengeId, UUID voterId);
+
+    /** Votes cast from a guest device in a challenge, voided ones included. */
+    long countByChallengeIdAndDeviceHash(UUID challengeId, String deviceHash);
+
+    /** Votes cast with a guest email in a challenge, voided ones included. */
+    long countByChallengeIdAndGuestEmailNorm(UUID challengeId, String guestEmailNorm);
+
+    @Query("select v.entry.id from ChallengeVote v " +
+           "where v.challengeId = :challengeId and v.deviceHash = :deviceHash and v.voided = false")
+    List<UUID> votedEntryIdsByDevice(@Param("challengeId") UUID challengeId, @Param("deviceHash") String deviceHash);
+
+    @Query("select v.entry.id from ChallengeVote v " +
+           "where v.challengeId = :challengeId and v.guestEmailNorm = :emailNorm and v.voided = false")
+    List<UUID> votedEntryIdsByEmail(@Param("challengeId") UUID challengeId, @Param("emailNorm") String emailNorm);
+
+    // ── fraud signals from the hashed IP (never used alone to refuse a vote) ───
+
+    /** Votes sent from one connection since a moment (any challenge, accounts and guests). */
+    long countByIpHashAndCreatedAtAfter(String ipHash, java.time.LocalDateTime since);
+
+    /** Different people (guest devices and accounts) who voted from one connection since a moment. */
+    @Query(value = "select count(distinct coalesce(device_hash, cast(voter_id as varchar))) from challenge_votes " +
+                   "where ip_hash = :ipHash and created_at > :since", nativeQuery = true)
+    long countPeopleFromIpSince(@Param("ipHash") String ipHash, @Param("since") java.time.LocalDateTime since);
+
+    /** Votes one cake received from one connection. */
+    long countByEntryIdAndIpHash(UUID entryId, String ipHash);
 }
