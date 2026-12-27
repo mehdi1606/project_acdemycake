@@ -21,7 +21,7 @@
 .cp-title { margin: 0; font-family: var(--ch-serif); font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.15; color: var(--ch-burg); }
 .cp-by { margin: 6px 0 0; color: #8a6b6b; }
 .cp-desc { margin: 16px 0 0; color: #4d3a3a; line-height: 1.7; }
-.cp-score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 22px 0 12px; }
+.cp-score { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 22px 0 12px; }
 .cp-score div { text-align: center; padding: 14px 6px; border-radius: 16px; background: #fcf7f0; border: 1px solid rgba(197,145,44,.2); }
 .cp-score b { display: block; font-family: var(--ch-serif); font-size: 1.8rem; color: var(--ch-crimson); line-height: 1.1; }
 .cp-score span { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8a6b6b; }

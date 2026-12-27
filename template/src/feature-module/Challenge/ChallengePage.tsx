@@ -329,7 +329,6 @@ const ChallengePage: React.FC = () => {
                     <div className="ch-entry__foot">
                       <span className="ch-entry__pts">
                         <b>{c.points}</b> {t('challenge.pts', 'pts')}
-                        <small>{t('challenge.voters', { count: c.voters, defaultValue: '{{count}} voters' })}</small>
                       </span>
                       <VoteButton card={c} phase={phase} own={c.id === myEntryId}
                         busy={busyVote === c.id} isAuthenticated={isAuthenticated}
@@ -446,7 +445,7 @@ const Lightbox: React.FC<{ card: EntryCard; onClose: () => void; voteButton: Rea
             </div>
           </div>
           <div className="ch-lb__score">
-            <span><b>{card.points}</b> {t('challenge.pts', 'pts')} · {t('challenge.voters', { count: card.voters, defaultValue: '{{count}} voters' })}</span>
+            <span><b>{card.points}</b> {t('challenge.pts', 'pts')}</span>
             {voteButton}
           </div>
         </div>
@@ -535,7 +534,6 @@ const TakePart: React.FC<{
             <div className="ch-mine__nums">
               <span><b>{myCard.rank ? `#${myCard.rank}` : '-'}</b>{t('challenge.mine.rank', 'rank')}</span>
               <span><b>{myCard.points}</b>{t('challenge.pts', 'pts')}</span>
-              <span><b>{myCard.voters}</b>{t('challenge.mine.voters', 'voters')}</span>
             </div>
             <p className="ch-mine__hint">{t('challenge.mine.hint', 'Share your cake: the link shows its photo in WhatsApp and Facebook.')}</p>
             <ShareBar url={challengeService.shareUrl(ch.slug, myCard.id)} text={t('challenge.share.myText', { title: myCard.title, defaultValue: 'Vote for my cake “{{title}}” in the SARALÖWE New Year Cake Challenge:' })} />

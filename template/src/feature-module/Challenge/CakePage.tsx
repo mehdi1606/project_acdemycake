@@ -125,7 +125,6 @@ const CakePage: React.FC = () => {
 
               <div className="cp-score">
                 <div><b>{card.points}</b><span>{t('challenge.pts', 'pts')}</span></div>
-                <div><b>{card.voters}</b><span>{t('challenge.mine.voters', 'voters')}</span></div>
                 <div><b>{card.rank ? `#${card.rank}` : '-'}</b><span>{t('challenge.mine.rank', 'rank')}</span></div>
               </div>
               {!card.eligible && ch && (
