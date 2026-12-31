@@ -44,28 +44,45 @@ const EntranceGate: React.FC = () => {
     return () => { document.body.style.overflow = prev; };
   }, [open]);
 
+  const [going, setGoing] = useState<Space | null>(null);
   if (mode === 'store') return <div className="sl-gate sl-gate--go" aria-hidden />;
   if (!open) return null;
   const rtl = i18n.language?.startsWith('ar');
-  const student = () => { save('student'); setOpen(false); };
-  const client = () => { save('client'); window.location.href = STORE_URL; };
+  // The chosen door opens and the visitor walks through it.
+  const pick = (s: Space) => {
+    if (going) return; save(s); setGoing(s);
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.setTimeout(() => { if (s === 'client') window.location.href = STORE_URL; else setOpen(false); }, reduce ? 0 : 950);
+  };
+  const Door = ({ s, art, kicker, name, text, first }: { s: Space; art: string; kicker: string; name: string; text: string; first?: boolean }) => (
+    <button type="button" className={`sl-door sl-door--${s}${going === s ? ' is-open' : going ? ' is-left' : ''}`} onClick={() => pick(s)} autoFocus={first}>
+      <span className="sl-door__arch">
+        <span className="sl-door__panel" aria-hidden>
+          <span className="sl-door__glow" />
+        <span className="sl-door__art" style={{ ['--art' as string]: `url(${art})` }} aria-hidden />
+        <span className="sl-door__leaf sl-door__leaf--l" aria-hidden />
+        <span className="sl-door__leaf sl-door__leaf--r" aria-hidden />
+        </span>
+      </span>
+      <span className="sl-door__kicker">{kicker}</span>
+      <b className="sl-door__name">{name}</b>
+      <span className="sl-door__text">{text}</span>
+      <span className="sl-door__enter">{t('entrance.enter', 'Enter')} <i aria-hidden>{rtl ? '←' : '→'}</i></span>
+    </button>
+  );
 
   return (
-    <div className="sl-gate" role="dialog" aria-modal="true" aria-labelledby="sl-gate-title" dir={rtl ? 'rtl' : 'ltr'}>
+    <div className={`sl-gate${going ? ' is-going' : ''}`} role="dialog" aria-modal="true" aria-labelledby="sl-gate-title" dir={rtl ? 'rtl' : 'ltr'}>
+      <div className="sl-gate__scene" aria-hidden />
+      <div className="sl-gate__dust" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</div>
       <div className="sl-gate__inner">
+        <span className="sl-gate__mono" aria-hidden />
+        <p className="sl-gate__welcome">{t('entrance.welcome', 'Welcome to the House of')}</p>
         <p className="sl-gate__brand">SARALÖWE</p>
-        <h1 id="sl-gate-title">{t('entrance.title', 'Welcome. Who are you?')}</h1>
+        <h1 id="sl-gate-title">{t('entrance.title', 'Which door will you enter?')}</h1>
         <div className="sl-gate__doors">
-          <button type="button" className="sl-gate__door" onClick={student} autoFocus>
-            <i className="isax isax-teacher" aria-hidden />
-            <b>{t('entrance.student', 'I am a student')}</b>
-            <span>{t('entrance.studentText', 'Courses, masterclasses, ebooks and certificates')}</span>
-          </button>
-          <button type="button" className="sl-gate__door" onClick={client}>
-            <i className="isax isax-cake" aria-hidden />
-            <b>{t('entrance.client', 'I am a client')}</b>
-            <span>{t('entrance.clientText', 'Order your cake made to order')}</span>
-          </button>
+          <Door s="student" first art="/assets/img/entrance/lion.webp" kicker={t('entrance.student', 'I am a student')} name={t('entrance.studentDoor', 'The Academy')} text={t('entrance.studentText', 'Courses, masterclasses, ebooks and certificates')} />
+          <Door s="client" art="/assets/img/entrance/gateau.webp" kicker={t('entrance.client', 'I am a client')} name={t('entrance.clientDoor', 'The Atelier')} text={t('entrance.clientText', 'Your made-to-order cake')} />
         </div>
         <p className="sl-gate__note">{t('entrance.note', 'We remember your choice on this device.')}</p>
       </div>

@@ -6967,11 +6967,15 @@
     "wish": "Merci de pâtisser avec nous. Que cette année soit plus douce encore."
   },
   "entrance": {
-    "title": "Bienvenue. Qui êtes-vous ?",
+    "title": "Par quelle porte entrez-vous ?",
     "student": "Je suis élève",
     "studentText": "Cours, masterclasses, ebooks et certificats",
     "client": "Je suis client(e)",
-    "clientText": "Commandez votre gâteau sur mesure",
-    "note": "Votre choix est gardé sur cet appareil."
+    "clientText": "Votre gâteau sur mesure, signé Chef Sara",
+    "note": "Votre choix est gardé sur cet appareil.",
+    "welcome": "Bienvenue à la Maison",
+    "studentDoor": "L’Académie",
+    "clientDoor": "L’Atelier",
+    "enter": "Entrer"
   }
 }

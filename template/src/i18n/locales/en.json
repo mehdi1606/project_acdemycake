@@ -6941,11 +6941,15 @@
     "wish": "Thank you for baking with us. May this year be sweeter still."
   },
   "entrance": {
-    "title": "Welcome. Who are you?",
+    "title": "Which door will you enter?",
     "student": "I am a student",
     "studentText": "Courses, masterclasses, ebooks and certificates",
     "client": "I am a client",
-    "clientText": "Order your cake made to order",
-    "note": "We remember your choice on this device."
+    "clientText": "Your made-to-order cake, signed by Chef Sara",
+    "note": "We remember your choice on this device.",
+    "welcome": "Welcome to the House of",
+    "studentDoor": "The Academy",
+    "clientDoor": "The Atelier",
+    "enter": "Enter"
   }
 }
