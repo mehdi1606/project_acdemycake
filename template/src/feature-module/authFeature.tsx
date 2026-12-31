@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import HelpAssistant from "../components/help/HelpAssistant";
+import HelpAssistant from "../components/help/LazyHelpAssistant";
 
 /* Auth-route shell — renders the outlet directly.
    Error / maintenance pages keep their bg treatment; all other

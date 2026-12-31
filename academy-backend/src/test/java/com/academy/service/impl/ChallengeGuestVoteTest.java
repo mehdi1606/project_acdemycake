@@ -364,4 +364,31 @@ class ChallengeGuestVoteTest {
         assertFalse(guard.verify(other.token().replace('.', 'x'), "1", ip), "tampered");
         assertFalse(guard.verify(other.token(), "not-a-number", ip));
     }
+
+    // ── short public cache ──────────────────────────────────────────────────────
+
+    @Test
+    void manyVisitorsReadThePageWithOneCountAndAVoteShowsAtOnce() {
+        service.view(SLUG);
+        service.view(SLUG);
+        service.view(SLUG);
+        org.mockito.Mockito.verify(votes, org.mockito.Mockito.times(1)).countVotes(challenge.getId());
+
+        when(votes.countByChallengeIdAndDeviceHash(challenge.getId(), "dev-1")).thenReturn(0L, 1L);
+        assertEquals("VOTED", vote("Salma.Bennani@gmail.com").status());
+        service.view(SLUG);
+        org.mockito.Mockito.verify(votes, org.mockito.Mockito.times(2)).countVotes(challenge.getId());
+    }
+
+    @Test
+    void theGalleryIsBuiltOnceForManyVisitorsAndRebuiltAfterAReview() {
+        when(entries.findByChallengeIdAndStatus(challenge.getId(), ChallengeEntry.APPROVED)).thenReturn(java.util.List.of(entry));
+        assertEquals(1, service.gallery(SLUG).size());
+        assertEquals(1, service.gallery(SLUG).size());
+        org.mockito.Mockito.verify(entries, org.mockito.Mockito.times(1)).findByChallengeIdAndStatus(challenge.getId(), ChallengeEntry.APPROVED);
+
+        service.clearPublicCache();
+        service.gallery(SLUG);
+        org.mockito.Mockito.verify(entries, org.mockito.Mockito.times(2)).findByChallengeIdAndStatus(challenge.getId(), ChallengeEntry.APPROVED);
+    }
 }

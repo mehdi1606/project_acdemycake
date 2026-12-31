@@ -17,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
@@ -99,12 +101,47 @@ public class ChallengeService {
 
     private ChallengeView view(Challenge c) {
         Instant now = Instant.now();
+        long[] n = counts(c);
         return new ChallengeView(c.getSlug(), c.getActive() ? c.phaseAt(now) : "CLOSED", now,
                 c.getSubmissionsOpenAt(), c.getSubmissionsCloseAt(), c.getVotingOpenAt(), c.getVotingCloseAt(),
                 c.getResultsAt(), c.getBannerUntil(), c.getMinPhotos(), c.getMaxPhotos(), c.getMinVoters(), c.getVotesPerPerson(),
-                registrations.countByChallengeId(c.getId()),
+                n[0], n[1], n[2], n[3]);
+    }
+
+    // ── short public cache ──────────────────────────────────────────────────────
+    // The challenge page, its banner and the gallery are read by every visitor many
+    // times a minute, and are the same for everyone. They are kept for a few seconds
+    // and dropped as soon as a vote, entry or registration changes (after it is saved),
+    // so a visitor always sees their own vote right away.
+    private static final long PUBLIC_TTL_MS = 5_000;
+    private record Cached<T>(T value, long at) {}
+    private final Map<UUID, Cached<long[]>> countsCache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, Cached<List<EntryCard>>> galleryCache = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private long[] counts(Challenge c) {
+        Cached<long[]> hit = countsCache.get(c.getId());
+        if (hit != null && System.currentTimeMillis() - hit.at() < PUBLIC_TTL_MS) return hit.value();
+        long[] v = {registrations.countByChallengeId(c.getId()),
                 entries.countByChallengeIdAndStatus(c.getId(), ChallengeEntry.APPROVED),
-                votes.countVotes(c.getId()), votes.countVoters(c.getId()));
+                votes.countVotes(c.getId()), votes.countVoters(c.getId())};
+        countsCache.put(c.getId(), new Cached<>(v, System.currentTimeMillis()));
+        return v;
+    }
+
+    /** Drops the public cache once the current change is saved (or now, outside a transaction). */
+    private void changed() {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { clearPublicCache(); }
+            });
+        } else {
+            clearPublicCache();
+        }
+    }
+
+    void clearPublicCache() {
+        countsCache.clear();
+        galleryCache.clear();
     }
 
     private String phase(Challenge c) {
@@ -115,6 +152,14 @@ public class ChallengeService {
 
     @Transactional(readOnly = true)
     public List<EntryCard> gallery(String slug) {
+        Cached<List<EntryCard>> hit = galleryCache.get(slug);
+        if (hit != null && System.currentTimeMillis() - hit.at() < PUBLIC_TTL_MS) return hit.value();
+        List<EntryCard> fresh = loadGallery(slug);
+        galleryCache.put(slug, new Cached<>(fresh, System.currentTimeMillis()));
+        return fresh;
+    }
+
+    private List<EntryCard> loadGallery(String slug) {
         Challenge c = bySlug(slug);
         Map<UUID, long[]> score = tally(c);
         List<ChallengeEntry> approved = entries.findByChallengeIdAndStatus(c.getId(), ChallengeEntry.APPROVED);
@@ -224,6 +269,7 @@ public class ChallengeService {
 
     @Transactional
     public MyStatus register(String slug, User user) {
+        changed();
         Challenge c = bySlug(slug);
         mustBeStudentWithVerifiedEmail(user);
         String p = phase(c);
@@ -254,6 +300,7 @@ public class ChallengeService {
 
     @Transactional
     public MyStatus saveEntry(String slug, User user, SaveEntryRequest req) {
+        changed();
         Challenge c = bySlug(slug);
         mustBeOpenForEntries(c, user);
 
@@ -309,6 +356,7 @@ public class ChallengeService {
     @Transactional
     public VoteResult vote(String slug, UUID entryId, User user, String ip, String userAgent,
                            String challengeToken, String challengeSolution) {
+        changed();
         Challenge c = bySlug(slug);
         if (!phase(c).equals("VOTING")) throw new BadRequestException("Voting is not open right now.");
         if (Boolean.TRUE.equals(user.getIsBanned())) throw new ForbiddenException("This account cannot vote.");
@@ -360,6 +408,7 @@ public class ChallengeService {
     public VoteResult guestVote(String slug, UUID entryId, String firstName, String lastName, String email,
                                 String honeypot, String ip, String userAgent, String deviceHash, boolean newDevice,
                                 String challengeToken, String challengeSolution) {
+        changed();
         Challenge c = bySlug(slug);
         if (!phase(c).equals("VOTING")) throw new BadRequestException("Voting is not open right now.");
         if (honeypot != null && !honeypot.isBlank()) return guestResult("VOTED", c, deviceHash, null, null, null); // a bot filled the hidden field
@@ -497,6 +546,7 @@ public class ChallengeService {
     /** Links from the confirmation emails sent before votes counted at once: still answered, harmlessly. */
     @Transactional
     public ConfirmResult confirmGuestVote(String token) {
+        changed();
         if (token == null || token.isBlank() || token.length() > 200) throw new BadRequestException("This link is not valid.");
         ChallengeVote v = votes.findByConfirmTokenHash(sha256(token.trim()))
                 .orElseThrow(() -> new BadRequestException("This link is not valid or was replaced by a newer email."));
@@ -614,6 +664,7 @@ public class ChallengeService {
 
     @Transactional
     public AdminEntry setStatus(String slug, UUID entryId, StatusRequest req, User admin) {
+        changed();
         Challenge c = bySlug(slug);
         String status = req.status() == null ? "" : req.status().trim().toUpperCase(Locale.ROOT);
         if (!ADMIN_STATUSES.contains(status)) throw new BadRequestException("Unknown status");
@@ -679,6 +730,7 @@ public class ChallengeService {
 
     @Transactional
     public void voidVote(UUID voteId, VoidRequest req) {
+        changed();
         ChallengeVote v = votes.findById(voteId).orElseThrow(() -> new ResourceNotFoundException("Vote not found"));
         boolean voided = Boolean.TRUE.equals(req.voided());
         v.setVoided(voided);

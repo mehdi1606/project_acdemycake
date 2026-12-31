@@ -19,10 +19,14 @@ spring:
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: 10
+      # 20 connections: at 2,000 simultaneous visitors 10 was the queue everyone waited in
+      # (measured on a staging copy). PostgreSQL allows 100; nothing else uses this database.
+      maximum-pool-size: 20
       minimum-idle: 5
       idle-timeout: 300000
-      connection-timeout: 20000
+      # Under overload a request waits at most 10 s for a connection, then fails fast
+      # instead of holding a web thread for 20 s.
+      connection-timeout: 10000
 
   jpa:
     hibernate:

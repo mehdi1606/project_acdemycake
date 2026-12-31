@@ -3,7 +3,6 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import axios from 'axios';
 
-import en from './locales/en.json';
 
 /** Apply RTL layout + Arabic font when language changes */
 const applyDirection = (lng: string) => {
@@ -31,10 +30,11 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    // Arabic and French are loaded on demand (own chunks): most visits only need one language.
-    resources: {
-      en: { translation: en },
-    },
+    // Every language is loaded on demand (its own chunk): a visit downloads only the
+    // language it shows. English is the fallback and follows quietly after the first paint.
+    resources: {},
+    partialBundledLanguages: true,
+    react: { bindI18nStore: 'added' },
     fallbackLng: 'en',
     supportedLngs: ['en', 'fr', 'ar'],
     nonExplicitSupportedLngs: true,
@@ -48,6 +48,7 @@ i18n
 
 /** Load a language's strings once, the first time it is needed. */
 const loaders: Record<string, () => Promise<{ default?: object }>> = {
+  en: () => import(/* webpackChunkName: "i18n-en" */ './locales/en.json'),
   ar: () => import(/* webpackChunkName: "i18n-ar" */ './locales/ar.json'),
   fr: () => import(/* webpackChunkName: "i18n-fr" */ './locales/fr.json'),
 };
@@ -69,11 +70,21 @@ const changeLanguage = i18n.changeLanguage.bind(i18n);
 i18n.changeLanguage = ((lng?: string, cb?: Parameters<typeof changeLanguage>[1]) =>
   loadLanguage(lng).then(() => changeLanguage(lng, cb))) as typeof i18n.changeLanguage;
 
-/** Resolves once the starting language is ready to draw (immediate for English). */
-const startLng = (i18n.language || '').slice(0, 2);
-export const i18nReady: Promise<unknown> = loaders[startLng]
-  ? loadLanguage(startLng).then(() => changeLanguage(startLng))
-  : Promise.resolve();
+/** Resolves once the starting language is ready to draw. */
+const detected = (i18n.language || '').slice(0, 2);
+const startLng = loaders[detected] ? detected : 'en';
+export const i18nReady: Promise<unknown> = loadLanguage(startLng).then(() => changeLanguage(startLng));
+// English backs up any string a translation might lack (French and Arabic are complete
+// today). It is fetched only once the page has fully loaded and the browser is idle, so it
+// never competes with the page on a slow connection.
+if (startLng !== 'en') {
+  const later = () => {
+    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
+    setTimeout(() => (idle ? idle(() => { loadLanguage('en'); }) : loadLanguage('en')), 3000);
+  };
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
+}
 
 // Apply initial state
 applyDirection(i18n.language);

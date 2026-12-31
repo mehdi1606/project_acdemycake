@@ -130,7 +130,9 @@ public class FileController {
                 .contentType(MediaType.parseMediaType(mimeType))
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
                 // Signed files must not be kept by shared caches.
-                .header(HttpHeaders.CACHE_CONTROL, isProtected ? "private, max-age=3600" : "public, max-age=3600")
+                // Public uploads get a new random name when they change, so browsers (and the web
+                // server's cache) can keep them a month instead of fetching them again every hour.
+                .header(HttpHeaders.CACHE_CONTROL, isProtected ? "private, max-age=3600" : "public, max-age=2592000")
                 .header("X-Content-Type-Options", "nosniff")
                 .header("X-Frame-Options", "SAMEORIGIN");
             if ("svg".equals(extension)) {

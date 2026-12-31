@@ -33,6 +33,9 @@ COPY nginx/security-headers.inc /etc/nginx/snippets/security-headers.inc
 
 COPY --from=build /app/build /usr/share/nginx/html
 
+# Pre-compressed copies of the built files (served by gzip_static, see nginx.conf).
+RUN find /usr/share/nginx/html/static -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' -o -name '*.json' -o -name '*.ttf' -o -name '*.eot' \) -size +1k -exec gzip -9 -k -n {} \;
+
 EXPOSE 80
 
 CMD ["nginx", "-g", "daemon off;"]

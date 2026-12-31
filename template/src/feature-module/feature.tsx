@@ -8,7 +8,7 @@ import Footer from "./HomePages/home-one/footer";
 import ChristmasDecor from '../components/season/ChristmasDecor';
 import { useStageAddressSync } from '../experience/useExperience';
 import { ChallengePopup, ChallengeSeal } from '../components/challenge/ChallengeBanners';
-import HelpAssistant from '../components/help/HelpAssistant';
+import HelpAssistant from '../components/help/LazyHelpAssistant';
 
 /* Prefixes for dashboard/instructor/admin pages — they provide their
    own luxury layout (topbar + sidebar) via LuxuryDashboardLayout.

@@ -533,7 +533,11 @@
       "resending": "جارٍ الإرسال...",
       "enterEmailPrompt": "يرجى إدخال بريدكم الإلكتروني لإعادة إرسال التحقق:",
       "verificationSent": "تم إرسال بريد التحقق!",
-      "verificationFailed": "فشل في إعادة إرسال البريد."
+      "verificationFailed": "فشل في إعادة إرسال البريد.",
+      "otpLabel": "رمز التحقق",
+      "resendIn": "إعادة الإرسال بعد",
+      "seconds": "ثانية",
+      "didntReceive": "لم تستلموا الرمز؟"
     },
     "setPassword": {
       "title": "تعيين كلمة المرور",

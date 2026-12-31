@@ -13,7 +13,6 @@ import "../node_modules/bootstrap/dist/css/bootstrap.min.css";
 import './index.scss';
 import { Provider } from 'react-redux';
 import store from './core/redux/store';
-import "../node_modules/@tabler/icons-webfont/dist/tabler-icons.css";
 import "../node_modules/@fortawesome/fontawesome-free/css/fontawesome.min.css";
 import "../node_modules/@fortawesome/fontawesome-free/css/all.min.css";
 // Phones only (max-width 767.98px) — loaded last so it wins; desktop is untouched.

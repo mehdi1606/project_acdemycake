@@ -39,7 +39,7 @@ class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="d-flex flex-column align-items-center justify-content-center"
              style={{ minHeight: '50vh', gap: '1rem', padding: '2rem', textAlign: 'center' }}>
-          <i className="ti ti-alert-circle" style={{ fontSize: '3rem', color: '#dc3545' }} />
+          <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '3rem', color: '#dc3545' }} />
           <h4>Something went wrong</h4>
           <p className="text-muted">
             An unexpected error occurred. Please try refreshing the page.

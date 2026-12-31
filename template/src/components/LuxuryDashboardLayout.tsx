@@ -12,7 +12,7 @@ import PushOptIn from './PushOptIn';
 import MemberOfferPrompt from './promo/MemberOfferPrompt';
 import DashboardTabBar from './DashboardTabBar';
 import BackButton from './BackButton';
-import HelpAssistant from './help/HelpAssistant';
+import HelpAssistant from './help/LazyHelpAssistant';
 import { useLocation } from 'react-router-dom';
 import { all_routes } from '../feature-module/router/all_routes';
 
