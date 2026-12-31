@@ -4,6 +4,7 @@
   position: fixed; inset: 0; z-index: 2147483000; overflow: hidden auto; display: flex;
   padding: 28px 20px; color: #fff; isolation: isolate;
   background: radial-gradient(90% 70% at 50% 38%, #6e1a35 0%, #4a1022 55%, #2a0612 100%), var(--wine);
+  box-shadow: 0 0 0 100vmax #2a0612; /* the page zoom can leave a strip at the edges: cover it */
   animation: slGateIn .7s ease both;
 }
 .sl-gate--go { background: #4a1022; }
