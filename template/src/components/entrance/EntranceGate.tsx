@@ -7,6 +7,7 @@
  * Never shown to signed-in members, to search engines and link previews, or on other pages.
  */
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../../core/redux/hooks';
 import './entrance.css';
@@ -74,7 +75,8 @@ const EntranceGate: React.FC = () => {
     </button>
   );
 
-  return (
+  // Rendered on <body> so no part of the home page (countdown, bottom bar) can sit above it.
+  return createPortal(
     <div className={`sl-gate${going ? ' is-going' : ''}`} style={GATE_ART} role="dialog" aria-modal="true" aria-labelledby="sl-gate-title" dir={rtl ? 'rtl' : 'ltr'}>
       <div className="sl-gate__scene" aria-hidden />
       <div className="sl-gate__dust" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</div>
@@ -89,7 +91,8 @@ const EntranceGate: React.FC = () => {
         </div>
         <p className="sl-gate__note">{t('entrance.note', 'We remember your choice on this device.')}</p>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
