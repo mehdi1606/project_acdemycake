@@ -1,0 +1,28 @@
+/* SARALÖWE · The entrance on the home page: student or client. Burgundy and champagne gold. */
+.sl-gate {
+  position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(120% 90% at 50% 0%, #7a2440 0%, #4a1022 70%), #4a1022;
+  color: #fff; animation: slGateIn .5s ease both;
+}
+.sl-gate--go { background: #4a1022; }
+.sl-gate__inner { width: 100%; max-width: 760px; text-align: center; }
+.sl-gate__brand { margin: 0 0 12px; font: 500 15px/1 'Playfair Display', serif; letter-spacing: .32em; color: #e8cf98; }
+.sl-gate h1 { margin: 0 0 32px; font: 500 clamp(28px, 5vw, 44px)/1.2 'Playfair Display', serif; color: #fff; }
+.sl-gate__doors { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sl-gate__door {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 20px;
+  border-radius: 24px; border: 1px solid rgba(232, 207, 152, .45); background: rgba(255, 255, 255, .06);
+  color: #fff; cursor: pointer; transition: background .2s, border-color .2s, transform .2s;
+}
+.sl-gate__door:hover, .sl-gate__door:focus-visible { background: rgba(255, 255, 255, .12); border-color: #e8cf98; transform: translateY(-2px); outline: none; }
+.sl-gate__door:focus-visible { box-shadow: 0 0 0 3px rgba(232, 207, 152, .6); }
+.sl-gate__door > i { font-size: 36px; color: #e8cf98; margin-bottom: 4px; }
+.sl-gate__door > b { font: 500 22px/1.3 'Playfair Display', serif; }
+.sl-gate__door > span { font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .78); }
+.sl-gate__note { margin: 24px 0 0; font-size: 13px; color: rgba(255, 255, 255, .6); }
+@media (max-width: 560px) {
+  .sl-gate__doors { grid-template-columns: 1fr; }
+  .sl-gate__door { padding: 24px 16px; }
+}
+@keyframes slGateIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sl-gate, .sl-gate__door { animation: none; transition: none; } }

@@ -6965,5 +6965,13 @@
   "ny27": {
     "aria": "Bonne année 2027",
     "wish": "Merci de pâtisser avec nous. Que cette année soit plus douce encore."
+  },
+  "entrance": {
+    "title": "Bienvenue. Qui êtes-vous ?",
+    "student": "Je suis élève",
+    "studentText": "Cours, masterclasses, ebooks et certificats",
+    "client": "Je suis client(e)",
+    "clientText": "Gâteaux sur commande et boutique",
+    "note": "Votre choix est gardé sur cet appareil."
   }
 }

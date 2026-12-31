@@ -22,6 +22,7 @@ import 'aos/dist/aos.css'
 import { useTranslation } from 'react-i18next'
 
 import BannerSection from './section/banner'
+import EntranceGate from '../../../components/entrance/EntranceGate'
 import PromoTakeover, { PromoTape, SnowLayer } from '../../../components/promo/PromoTakeover'
 import { useNewYearGreeting } from '../../../components/promo/HappyNewYear'
 import { useActivePromo } from '../../../components/promo/usePromo'
@@ -116,6 +117,7 @@ const HomeOne: React.FC = () => {
 
     return (
         <div className={promo ? `sl-home-promo sl-home-promo--${promoLook(promo.theme)}` : undefined}>
+            <EntranceGate />
             {/* 1 — Cinematic hero, replaced by the themed offer hero while an offer runs */}
             {promo ? (
                 <>
