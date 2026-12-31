@@ -453,6 +453,14 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
     @Override
     @Transactional
+    public Subscription grantPrize(User user, int years, String reference) {
+        Subscription s = grantSubscriptionTime(user, "YEARLY", 0, years, BigDecimal.ZERO, currency, reference);
+        log.info("Prize: {} year(s) of premium for {} until {} ({})", years, user.getEmail(), s.getCurrentPeriodEnd(), reference);
+        return s;
+    }
+
+    @Override
+    @Transactional
     public SubscriptionResponse adminActivateSubscription(UUID userId) {
         User user = userService.findById(userId);
 

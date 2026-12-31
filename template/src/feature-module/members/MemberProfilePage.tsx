@@ -15,6 +15,7 @@ import AvatarImage from '../../components/AvatarImage';
 import { getFileUrl, getImageUrl } from '../../environment';
 import { all_routes } from '../router/all_routes';
 import { useAppSelector } from '../../core/redux/hooks';
+import { knownAwards, awardSrcSet } from '../../config/awards';
 import './member-profile.css';
 
 const fmtMonthYear = (iso: string | undefined, lang: string) => {
@@ -99,6 +100,10 @@ const MemberProfilePage: React.FC = () => {
         <div className="mp-wrap mp-hero__in">
           <div className="mp-avatar">
             <AvatarImage src={p.avatarUrl ? getImageUrl(p.avatarUrl, 256) : null} name={p.fullName} alt={p.fullName} />
+            {knownAwards(p.awards)[0] && (
+              <img className="mp-avatar__award" src={knownAwards(p.awards)[0].image} srcSet={awardSrcSet(knownAwards(p.awards)[0].image)} sizes="64px"
+                alt={t(knownAwards(p.awards)[0].titleKey, knownAwards(p.awards)[0].titleDefault)} title={t(knownAwards(p.awards)[0].titleKey, knownAwards(p.awards)[0].titleDefault)} />
+            )}
             <img className="mp-avatar__badge" src={badge.image} srcSet={badgeSrcSet(badge.image)} sizes="72px" alt={t(badge.nameKey)} />
           </div>
           <div className="mp-hero__copy">
@@ -154,6 +159,22 @@ const MemberProfilePage: React.FC = () => {
             </Link>
           )}
         </section>
+
+        {/* ── Trophies (awards won) ── */}
+        {knownAwards(p.awards).length > 0 && (
+          <section className="mp-trophies" aria-label={t('awards.title', 'Trophies')}>
+            {knownAwards(p.awards).map((a) => (
+              <div key={a.key} className="mp-trophy">
+                <img src={a.image} srcSet={awardSrcSet(a.image)} sizes="160px" alt="" />
+                <div>
+                  <span className="mp-kicker mp-kicker--dark">{t('awards.title', 'Trophies')}</span>
+                  <h2>{t(a.titleKey, a.titleDefault)}</h2>
+                  <p>{t(a.textKey, a.textDefault)}</p>
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
 
         {/* ── Badge ── */}
         <section className="mp-badge">

@@ -24,7 +24,8 @@ import java.util.stream.Collectors;
 /**
  * Tells every member, once, when a challenge's voting opens and when its
  * results are out (in-app notification). Entrants with an approved cake get a
- * personal nudge to share it. Runs every 5 minutes; each notice is sent once.
+ * personal nudge to share it. When results are out, the winner is crowned first
+ * ({@link ChallengeWinnerService}). Runs every minute; each step happens once.
  */
 @Slf4j
 @Component
@@ -36,8 +37,9 @@ public class ChallengeNoticeJob {
     private final UserRepository users;
     private final NotificationService notifications;
     private final JdbcTemplate jdbc;
+    private final ChallengeWinnerService winners;
 
-    @Scheduled(initialDelay = 90_000, fixedDelay = 300_000)
+    @Scheduled(initialDelay = 90_000, fixedDelay = 60_000)
     @Transactional
     public void run() {
         Instant now = Instant.now();
@@ -63,6 +65,9 @@ public class ChallengeNoticeJob {
                         }
                     }
                     log.info("Challenge {}: voting notice sent", c.getSlug());
+                }
+                if ("RESULTS".equals(phase) && c.getWinnersAwardedAt() == null) {
+                    winners.crown(c); // badge, free premium year, pinned community post
                 }
                 if ("RESULTS".equals(phase) && c.getResultsNotifiedAt() == null) {
                     c.setResultsNotifiedAt(now);

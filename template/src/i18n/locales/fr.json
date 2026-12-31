@@ -6940,5 +6940,12 @@
     "title": "Commandes du Coffret du Nouvel An",
     "viewPage": "Voir la page",
     "waHello": "Bonjour {{name}}, ici Maison SARALÖWE au sujet de votre Coffret du Nouvel An ({{ref}})."
+  },
+  "awards": {
+    "title": "Trophées",
+    "ny2027": {
+      "title": "Champion · New Year Cake Challenge 2027",
+      "text": "Gagnant(e) du New Year Cake Challenge 2027 à SARALÖWE Academy."
+    }
   }
 }

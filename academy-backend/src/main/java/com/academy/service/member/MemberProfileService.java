@@ -88,6 +88,8 @@ public class MemberProfileService {
                 .instagram(safeLink(social, "instagram", "instagram.com"))
                 .tiktok(safeLink(social, "tiktok", "tiktok.com"))
                 .me(user.getId().equals(viewerId))
+                .awards(user.getAwards() == null || user.getAwards().isBlank() ? List.of()
+                        : java.util.Arrays.stream(user.getAwards().split(",")).map(String::trim).filter(k -> !k.isEmpty()).toList())
                 .build();
     }
 

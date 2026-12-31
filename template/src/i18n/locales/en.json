@@ -6914,5 +6914,12 @@
     "address": "Address",
     "note": "Customer note",
     "adminNote": "Private note (only admins see it)"
+  },
+  "awards": {
+    "title": "Trophies",
+    "ny2027": {
+      "title": "Champion · New Year Cake Challenge 2027",
+      "text": "Winner of the New Year Cake Challenge 2027 at SARALÖWE Academy."
+    }
   }
 }

@@ -41,6 +41,9 @@ public class MemberProfileResponse {
     /** The viewer is looking at their own profile. */
     private boolean me;
 
+    /** Awards won (e.g. "challenge-new-year-cake-2027-winner"), shown as trophies on the profile. */
+    private List<String> awards;
+
     @Getter
     @Builder
     @JsonInclude(JsonInclude.Include.NON_NULL)

@@ -40,7 +40,18 @@ public class MemberDirectoryService {
                         LocalDateTime memberSince, int completedCourses, int certificates, int contributions,
                         int monthActivity) {}
 
-    public record Badge(int badgeId, boolean earned) {}
+    /** A member's badge level, plus the awards they won (e.g. a challenge winner badge). */
+    public record Badge(int badgeId, boolean earned, List<String> awards) {}
+
+    /** Awards of these members, read straight from the users table (they are rare and change once). */
+    private Map<UUID, List<String>> awards(Collection<UUID> ids) {
+        Map<UUID, List<String>> out = new HashMap<>();
+        for (User u : userRepository.findAllById(ids)) {
+            if (u.getAwards() == null || u.getAwards().isBlank()) continue;
+            out.put(u.getId(), Arrays.stream(u.getAwards().split(",")).map(String::trim).filter(k -> !k.isEmpty()).toList());
+        }
+        return out;
+    }
 
     private volatile List<Entry> snapshot = List.of();
     private volatile Instant builtAt = Instant.EPOCH;
@@ -52,16 +63,17 @@ public class MemberDirectoryService {
         List<UUID> wanted = ids.stream().filter(Objects::nonNull).distinct().limit(MAX_BATCH).toList();
         if (wanted.isEmpty()) return out;
         // Reuse the directory snapshot when it is fresh enough.
+        Map<UUID, List<String>> won = awards(wanted);
         if (fresh()) {
             Set<UUID> want = new HashSet<>(wanted);
-            for (Entry e : snapshot) if (want.contains(e.id())) out.put(e.id(), new Badge(e.badgeId(), e.badgeEarned()));
+            for (Entry e : snapshot) if (want.contains(e.id())) out.put(e.id(), new Badge(e.badgeId(), e.badgeEarned(), won.getOrDefault(e.id(), List.of())));
             if (out.size() == want.size()) return out;
         }
         List<User> users = userRepository.findAllById(wanted).stream().filter(MemberDirectoryService::visible).toList();
         Map<UUID, UserResponse> stats = stats(users);
         for (User u : users) {
             BadgeLadder.Result r = ladder.compute(u, stats.get(u.getId()));
-            out.put(u.getId(), new Badge(r.badgeId(), r.earned()));
+            out.put(u.getId(), new Badge(r.badgeId(), r.earned(), won.getOrDefault(u.getId(), List.of())));
         }
         return out;
     }

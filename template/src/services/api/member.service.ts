@@ -27,6 +27,8 @@ export interface MemberProfile {
   instagram?: string;
   tiktok?: string;
   me: boolean;
+  /** Awards won, e.g. "challenge-new-year-cake-2027-winner". */
+  awards?: string[];
 }
 
 export const memberService = {

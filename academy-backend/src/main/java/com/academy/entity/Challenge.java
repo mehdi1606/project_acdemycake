@@ -60,6 +60,10 @@ public class Challenge extends BaseEntity {
     @Column(name = "results_notified_at")
     private Instant resultsNotifiedAt;
 
+    /** When the winners were crowned: badge, free premium year, community post (null = not yet). */
+    @Column(name = "winners_awarded_at")
+    private Instant winnersAwardedAt;
+
     /** UPCOMING, SUBMISSIONS, BETWEEN, VOTING, TALLYING or RESULTS. */
     public String phaseAt(Instant now) {
         if (now.isBefore(submissionsOpenAt)) return "UPCOMING";

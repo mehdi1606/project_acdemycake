@@ -36,4 +36,6 @@ public interface SubscriptionService {
 
     /** Ends the user's subscription now (after a full refund). */
     void revokeForRefund(com.academy.entity.User user);
+    /** A prize: adds a free premium period (no payment), e.g. for a challenge winner. */
+    com.academy.entity.Subscription grantPrize(com.academy.entity.User user, int years, String reference);
 }

@@ -10,7 +10,7 @@ import api from './axios.config';
 import { BADGES, BadgeDefinition, getBadgeFromRole } from '../../config/badges';
 import { useAppSelector } from '../../core/redux/hooks';
 
-type Entry = { badgeId: number; earned: boolean };
+type Entry = { badgeId: number; earned: boolean; awards?: string[] };
 
 const cache = new Map<string, Entry | null>();
 const waiting = new Map<string, Array<(e: Entry | null) => void>>();
@@ -45,6 +45,19 @@ function request(id: string, cb: (e: Entry | null) => void) {
   waiting.set(id, [cb]);
   queue.add(id);
   if (timer === undefined) timer = window.setTimeout(flush, 40);
+}
+
+/** Awards the member won (e.g. a challenge winner badge); empty while loading or for visitors. */
+export function useMemberAwards(userId?: string | null): string[] {
+  const signedIn = useAppSelector((s) => s.auth.isAuthenticated);
+  const [entry, setEntry] = useState<Entry | null>(() => (userId && cache.get(String(userId))) || null);
+  useEffect(() => {
+    if (!userId || !signedIn) return;
+    let alive = true;
+    request(String(userId), (e) => { if (alive) setEntry(e); });
+    return () => { alive = false; };
+  }, [userId, signedIn]);
+  return entry?.awards ?? [];
 }
 
 /** The member's real badge (falls back to the role badge while loading or when unknown). */

@@ -103,6 +103,10 @@ public class User extends BaseEntity {
     @Builder.Default
     private Integer badgeFloor = 0;
 
+    /** Awards won (comma-separated keys, e.g. a challenge win), shown beside the member's name. */
+    @Column(name = "awards", length = 500)
+    private String awards;
+
     @Column(name = "ban_reason")
     private String banReason;
 

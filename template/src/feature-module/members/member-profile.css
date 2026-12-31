@@ -124,3 +124,23 @@
   .mp-skel { animation: none; }
   .mp-bar span, .mp-social { transition: none; }
 }
+
+/* ── Awards: the latest one pinned on the photo, all of them as trophies ── */
+.mp-avatar__award {
+  position: absolute; inset-inline-start: -8px; top: -8px; width: 64px; height: 64px; object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .5));
+}
+.mp-trophies { display: grid; gap: 16px; margin-bottom: 24px; }
+.mp-trophy {
+  display: flex; align-items: center; gap: 24px; padding: 20px 24px; border-radius: 20px;
+  background: linear-gradient(135deg, #3a0e1f, #5e1a33); color: #fbf3e6; box-shadow: 0 12px 32px rgba(58, 14, 31, .18);
+}
+.mp-trophy img { width: 128px; height: 128px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .45)); }
+.mp-trophy h2 { margin: 6px 0 6px; font-family: 'Playfair Display', Georgia, serif; font-size: 22px; color: #f3d58e; }
+.mp-trophy p { margin: 0; color: rgba(251, 243, 230, .85); font-size: 15px; }
+.mp-trophy .mp-kicker--dark { color: #e2b960; }
+@media (max-width: 640px) {
+  .mp-avatar__award { width: 48px; height: 48px; }
+  .mp-trophy { flex-direction: column; text-align: center; gap: 12px; }
+  .mp-trophy img { width: 112px; height: 112px; }
+}
