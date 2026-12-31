@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <script>/* A phone with the academy offline helper saved before /commandes existed gets the academy page for /commandes links: drop the helper once and load the order store from the server. */(function(){var p=location.pathname;if(p.indexOf("/commandes")!==0||!("serviceWorker" in navigator))return;try{if(sessionStorage.getItem("sl-cmd-fix"))return;sessionStorage.setItem("sl-cmd-fix","1")}catch(e){}navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}).then(function(){location.replace(p+location.search+location.hash)})})();</script>
    <!-- Meta Tags -->
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
