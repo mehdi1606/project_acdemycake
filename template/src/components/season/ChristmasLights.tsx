@@ -13,7 +13,7 @@
  * no blur filters. Nothing renders outside the Christmas season.
  */
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { isChristmasSeason } from '../../config/season';
+import { useChristmasSeason } from '../../config/season';
 import './xmas.css';
 
 type Tone = 'warm' | 'red' | 'green' | 'gold';
@@ -100,7 +100,7 @@ interface Props {
 
 const ChristmasLights: React.FC<Props> = ({ className = '' }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [on] = useState(isChristmasSeason);
+  const on = useChristmasSeason();
   const [width, setWidth] = useState(0);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
 

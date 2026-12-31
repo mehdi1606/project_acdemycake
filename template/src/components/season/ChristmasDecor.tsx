@@ -3,16 +3,16 @@
  * Adds `sl-xmas` to <body> (xmas.css keys every seasonal touch on it) and
  * lets the snow fall. Course lessons get no page snow: the player has its own.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { isChristmasSeason } from '../../config/season';
+import { useChristmasSeason } from '../../config/season';
 import Snowfall from './Snowfall';
 import './xmas.css';
 
 const QUIET_SNOW = ['/student/', '/instructor/', '/admin/'];
 
 const ChristmasDecor: React.FC = () => {
-  const [on] = useState(isChristmasSeason);
+  const on = useChristmasSeason();
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export default ChristmasDecor;
 
 /** Gold, crimson and green baubles hanging on ribbons, for the corners of a bar. */
 export const HangingOrnaments: React.FC<{ side: 'start' | 'end' }> = ({ side }) => {
-  const [on] = useState(isChristmasSeason);
+  const on = useChristmasSeason();
   if (!on) return null;
   const set = side === 'start'
     ? [{ len: 34, c: 'gold' }, { len: 58, c: 'crimson' }, { len: 22, c: 'green' }]
@@ -47,7 +47,7 @@ export const HangingOrnaments: React.FC<{ side: 'start' | 'end' }> = ({ side }) 
 
 /** A little Santa hat that sits on a logo (place inside a position:relative box). */
 export const SantaHat: React.FC<{ size?: number; className?: string }> = ({ size = 26, className = '' }) => {
-  const [on] = useState(isChristmasSeason);
+  const on = useChristmasSeason();
   if (!on) return null;
   return (
     <svg className={`sl-santa-hat ${className}`} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">

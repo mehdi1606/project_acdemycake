@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next'
 
 import BannerSection from './section/banner'
 import PromoTakeover, { PromoTape, SnowLayer } from '../../../components/promo/PromoTakeover'
+import HappyNewYear, { useNewYearGreeting } from '../../../components/promo/HappyNewYear'
 import { useActivePromo } from '../../../components/promo/usePromo'
 import { ChallengeHomeSection } from '../../../components/challenge/ChallengeBanners'
 import { promoDiscountPercent, promoLook } from '../../../config/promo'
@@ -101,7 +102,9 @@ const HomeOne: React.FC = () => {
 
     // Limited-time offer (Black Friday / Christmas) themes the whole home page while it runs.
     const active = useActivePromo()
-    const promo = active?.promo ?? null
+    // From midnight on 1 January the offer is over and the "Happy 2027" greeting opens the page.
+    const greeting = useNewYearGreeting()
+    const promo = greeting ? null : active?.promo ?? null
     const promoTheme = promo ? promoLook(promo.theme) : undefined
     // Theme the (shared) header while the offer runs on the home page.
     useEffect(() => {
@@ -121,7 +124,10 @@ const HomeOne: React.FC = () => {
                     <PromoTape theme={promo.theme} off={promoDiscountPercent(promo)} />
                 </>
             ) : (
-                <BannerSection />
+                <>
+                    {greeting && <HappyNewYear />}
+                    <BannerSection />
+                </>
             )}
 
             {/* 2 — Marquee discipline strip */}
