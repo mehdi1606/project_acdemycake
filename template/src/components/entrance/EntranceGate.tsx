@@ -1,7 +1,7 @@
 /**
  * The entrance (home page only): on a device's first visit, the visitor says who they are.
  *  - Student: the academy, as today.
- *  - Client: the store at /commandes/ (cake orders and the boutique).
+ *  - Client: the cake orders at /commandes/ (the boutique stays in the academy).
  * The choice is remembered on this device, so it is asked only once. A client device that comes
  * back to the home page goes straight to the store; the store links back here with ?espace=eleve.
  * Never shown to signed-in members, to search engines and link previews, or on other pages.
@@ -64,7 +64,7 @@ const EntranceGate: React.FC = () => {
           <button type="button" className="sl-gate__door" onClick={client}>
             <i className="isax isax-cake" aria-hidden />
             <b>{t('entrance.client', 'I am a client')}</b>
-            <span>{t('entrance.clientText', 'Cakes made to order and the boutique')}</span>
+            <span>{t('entrance.clientText', 'Order your cake made to order')}</span>
           </button>
         </div>
         <p className="sl-gate__note">{t('entrance.note', 'We remember your choice on this device.')}</p>
