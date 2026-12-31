@@ -34,7 +34,10 @@ USER academy
 EXPOSE 8080
 
 ENTRYPOINT ["java", \
-  "-Xmx512m", \
+  "-Xms512m", \
+  "-Xmx2g", \
+  "-XX:+UseG1GC", \
+  "-XX:+ExitOnOutOfMemoryError", \
   "-Djava.security.egd=file:/dev/./urandom", \
   "-Dspring.profiles.active=prod", \
   "-jar", "app.jar"]

@@ -487,11 +487,38 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneric(
             Exception ex, HttpServletRequest request) {
+        if (isClientGone(ex)) {
+            // The visitor closed the page, skipped in a video or lost signal mid-download:
+            // nothing failed on our side and nobody is left to answer.
+            request.setAttribute(CLIENT_GONE_ATTR, Boolean.TRUE);
+            log.debug("Client left before the answer was sent [{}]: {}", request.getRequestURI(), ex.getMessage());
+            return null;
+        }
         log.error("Unexpected error [{}]: {}", request.getRequestURI(), ex.getMessage(), ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR,
                 "An unexpected error occurred. Please try again later.",
                 ErrorCode.INTERNAL_ERROR,
                 request);
+    }
+
+    /** Set on a request whose visitor disconnected; the traffic stats don't count it as a server error. */
+    public static final String CLIENT_GONE_ATTR = "academy.clientGone";
+
+    public static boolean isClientGoneStatic(Throwable ex) {
+        return isClientGone(ex);
+    }
+
+    static boolean isClientGone(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            String n = t.getClass().getSimpleName();
+            if (n.equals("ClientAbortException") || n.equals("AsyncRequestNotUsableException") || n.equals("EofException")) return true;
+            if (t instanceof java.io.IOException) {
+                String m = String.valueOf(t.getMessage()).toLowerCase(java.util.Locale.ROOT);
+                if (m.contains("broken pipe") || m.contains("connection reset") || m.contains("connection abort")) return true;
+            }
+            if (t.getCause() == t) break;
+        }
+        return false;
     }
 
     // ═══════════════════════════════════════════════════════════════════════════

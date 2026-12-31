@@ -76,7 +76,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
 
             } catch (ExpiredJwtException ex) {
-                log.warn("Expired JWT token for request [{}]", request.getRequestURI());
+                log.debug("Expired JWT token for request [{}]", request.getRequestURI());
                 request.setAttribute(JwtAuthenticationEntryPoint.JWT_ERROR_CODE_ATTR,
                         ErrorCode.TOKEN_EXPIRED.getCode());
 

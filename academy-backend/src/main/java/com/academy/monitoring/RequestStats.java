@@ -56,13 +56,17 @@ public class RequestStats extends OncePerRequestFilter {
         try {
             chain.doFilter(req, res);
         } catch (IOException | ServletException | RuntimeException ex) {
-            failed = true;
+            failed = !com.academy.exception.GlobalExceptionHandler.isClientGoneStatic(ex);
+            if (!failed) req.setAttribute(com.academy.exception.GlobalExceptionHandler.CLIENT_GONE_ATTR, Boolean.TRUE);
             throw ex;
         } finally {
             long ms = (System.nanoTime() - t0) / 1_000_000;
             Object pattern = req.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
             String key = req.getMethod() + " " + (pattern != null ? pattern.toString() : "(unmatched)");
-            record(key, req.getMethod(), req.getRequestURI(), failed ? 500 : res.getStatus(), ms);
+            int status = Boolean.TRUE.equals(req.getAttribute(com.academy.exception.GlobalExceptionHandler.CLIENT_GONE_ATTR))
+                    ? 499 // client closed the connection: not our error
+                    : failed ? 500 : res.getStatus();
+            record(key, req.getMethod(), req.getRequestURI(), status, ms);
         }
     }
 

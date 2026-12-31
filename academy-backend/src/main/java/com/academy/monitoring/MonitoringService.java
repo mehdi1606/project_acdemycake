@@ -127,8 +127,21 @@ public class MonitoringService {
         disk(disks, "Server disk (uploads)", uploadDir);
         disk(disks, "Container root", "/");
         m.put("disks", disks);
-        m.put("uploadsBytes", dirSize(Path.of(uploadDir), 200_000));
+        m.put("uploadsBytes", uploadsBytesCached());
         return m;
+    }
+
+    private volatile long uploadsBytes = -1, uploadsBytesAt = 0;
+
+    /** Adding up every uploaded file is the slow part of the page: done at most every 15 minutes. */
+    private long uploadsBytesCached() {
+        long now = System.currentTimeMillis();
+        if (uploadsBytes < 0 || now - uploadsBytesAt > 15 * 60_000L) {
+            Long v = dirSize(Path.of(uploadDir), 200_000);
+            uploadsBytes = v == null ? 0 : v;
+            uploadsBytesAt = now;
+        }
+        return uploadsBytes;
     }
 
     private static Double pct(double v) {
@@ -248,19 +261,32 @@ public class MonitoringService {
 
     // ── services ───────────────────────────────────────────────────────────────────────────
     private List<Map<String, Object>> services() {
+        // The network checks run side by side, so the page waits for the slowest one, not their sum.
+        List<java.util.concurrent.CompletableFuture<Map<String, Object>>> checks = new ArrayList<>();
+        checks.add(java.util.concurrent.CompletableFuture.supplyAsync(() -> httpCheck("Public website", publicUrl + "/", true)));
+        checks.add(java.util.concurrent.CompletableFuture.supplyAsync(() -> httpCheck("Public API", publicUrl + "/api/v1/public/platform", true)));
+        checks.add(java.util.concurrent.CompletableFuture.supplyAsync(() -> httpCheck("Web server (inside)", frontendUrl + "/", false)));
+        if (translateUrl != null && !translateUrl.isBlank()) {
+            checks.add(java.util.concurrent.CompletableFuture.supplyAsync(() -> httpCheck("Translation", translateUrl + "/languages", false)));
+        }
+        checks.add(java.util.concurrent.CompletableFuture.supplyAsync(() -> tcpCheck("Email server (SMTP)", mailHost, mailPort)));
         List<Map<String, Object>> out = new ArrayList<>();
-        out.add(httpCheck("Public website", publicUrl + "/", true));
-        out.add(httpCheck("Public API", publicUrl + "/api/v1/public/platform", true));
-        out.add(httpCheck("Web server (inside)", frontendUrl + "/", false));
-        if (translateUrl != null && !translateUrl.isBlank()) out.add(httpCheck("Translation", translateUrl + "/languages", false));
-        out.add(tcpCheck("Email server (SMTP)", mailHost, mailPort));
+        for (var c : checks) out.add(c.join());
         out.add(config("PayPal", !paypalId.isBlank(), paypalId.isBlank() ? "not set" : ("live".equalsIgnoreCase(paypalMode) ? "live" : "sandbox")));
         out.add(config("CMI card payments", !cmiKey.isBlank(), cmiKey.isBlank() ? "not set" : "set"));
         out.add(config("Mux video", !muxId.isBlank(), muxId.isBlank() ? "not set" : "set"));
         return out;
     }
 
+    /** One retry after a short pause, so a single lost packet or DNS hiccup is not reported as an outage. */
     private Map<String, Object> httpCheck(String name, String url, boolean external) {
+        Map<String, Object> first = httpCheckOnce(name, url, external);
+        if (Boolean.TRUE.equals(first.get("ok"))) return first;
+        try { Thread.sleep(1500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return first; }
+        return httpCheckOnce(name, url, external);
+    }
+
+    private Map<String, Object> httpCheckOnce(String name, String url, boolean external) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", name);
         m.put("kind", external ? "external" : "internal");
@@ -418,6 +444,7 @@ public class MonitoringService {
     public record Alert(String key, String level, String title, String detail) {}
 
     private final Map<String, Long> lastSent = new ConcurrentHashMap<>();
+    private volatile java.util.Set<String> downBefore = java.util.Set.of();
     private final Deque<Map<String, Object>> alertHistory = new ArrayDeque<>();
 
     @SuppressWarnings("unchecked")
@@ -468,7 +495,18 @@ public class MonitoringService {
     @Scheduled(initialDelay = 120_000, fixedDelay = 300_000)
     public void checkAndAlert() {
         try {
-            List<Alert> alerts = currentAlerts(snapshot());
+            List<Alert> found = currentAlerts(snapshot());
+            // A service counts as down only when two checks in a row (5 minutes apart) fail.
+            java.util.Set<String> downNow = new java.util.HashSet<>();
+            List<Alert> alerts = new ArrayList<>();
+            for (Alert a : found) {
+                if (a.key().startsWith("svc-")) {
+                    downNow.add(a.key());
+                    if (!downBefore.contains(a.key())) continue;
+                }
+                alerts.add(a);
+            }
+            downBefore = downNow;
             long now = System.currentTimeMillis();
             List<Alert> toSend = new ArrayList<>();
             for (Alert a : alerts) {

@@ -45,7 +45,11 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
                          HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
 
-        log.warn("Unauthorized [{}]: {}", request.getRequestURI(), authException.getMessage());
+        if (request.getAttribute(JWT_ERROR_CODE_ATTR) != null) {
+            log.debug("Unauthorized [{}]: {}", request.getRequestURI(), authException.getMessage()); // expired sign-in, refreshed by the app
+        } else {
+            log.warn("Unauthorized [{}]: {}", request.getRequestURI(), authException.getMessage());
+        }
 
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
