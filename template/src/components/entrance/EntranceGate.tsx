@@ -13,6 +13,9 @@ import './entrance.css';
 
 const KEY = 'sl-space';
 export const STORE_URL = '/commandes/';
+const IMG = '/assets/img/entrance/';
+// Set here, not in the CSS file: the build tool would try to bundle them from src.
+const GATE_ART = { '--riad': `url(${IMG}riad.webp)`, '--riad-m': `url(${IMG}riad-m.webp)`, '--mono': `url(${IMG}monogram.png)` } as React.CSSProperties;
 type Space = 'student' | 'client';
 
 const robot = () => typeof navigator !== 'undefined'
@@ -72,7 +75,7 @@ const EntranceGate: React.FC = () => {
   );
 
   return (
-    <div className={`sl-gate${going ? ' is-going' : ''}`} role="dialog" aria-modal="true" aria-labelledby="sl-gate-title" dir={rtl ? 'rtl' : 'ltr'}>
+    <div className={`sl-gate${going ? ' is-going' : ''}`} style={GATE_ART} role="dialog" aria-modal="true" aria-labelledby="sl-gate-title" dir={rtl ? 'rtl' : 'ltr'}>
       <div className="sl-gate__scene" aria-hidden />
       <div className="sl-gate__dust" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</div>
       <div className="sl-gate__inner">

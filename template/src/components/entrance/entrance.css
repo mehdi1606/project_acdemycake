@@ -11,12 +11,12 @@
 /* The riad, drawn in gold lines, breathing slowly behind everything */
 .sl-gate__scene {
   position: fixed; inset: -4%; z-index: -2; opacity: .2; pointer-events: none;
-  background: url(/assets/img/entrance/riad.webp) center 40% / cover no-repeat;
+  background: var(--riad) center 40% / cover no-repeat;
   animation: slScene 28s ease-in-out infinite alternate;
   -webkit-mask-image: radial-gradient(75% 70% at 50% 45%, #000 35%, transparent 100%);
           mask-image: radial-gradient(75% 70% at 50% 45%, #000 35%, transparent 100%);
 }
-@media (max-width: 700px) { .sl-gate__scene { background-image: url(/assets/img/entrance/riad-m.webp); background-position: 50% 30%; opacity: .16; } }
+@media (max-width: 700px) { .sl-gate__scene { background-image: var(--riad-m); background-position: 50% 30%; opacity: .16; } }
 
 /* Gold dust */
 .sl-gate__dust { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
@@ -39,8 +39,8 @@
 .sl-gate__mono {
   display: block; width: 64px; height: 105px; margin: 0 auto 14px;
   background: linear-gradient(115deg, var(--gold-2) 0%, var(--gold) 30%, var(--gold-3) 45%, var(--gold) 60%, var(--gold-2) 100%) 0 0 / 300% 100%;
-  -webkit-mask: url(/assets/img/entrance/monogram.png) center / contain no-repeat;
-          mask: url(/assets/img/entrance/monogram.png) center / contain no-repeat;
+  -webkit-mask: var(--mono) center / contain no-repeat;
+          mask: var(--mono) center / contain no-repeat;
   animation: slRise .9s .1s cubic-bezier(.2, .7, .2, 1) both, slFoil 6s 1s ease-in-out infinite;
 }
 .sl-gate__welcome { margin: 0; font: italic 400 clamp(16px, 2.2vw, 20px)/1.3 'Playfair Display', serif; color: rgba(255, 241, 207, .82); animation: slRise .9s .25s cubic-bezier(.2, .7, .2, 1) both; }
