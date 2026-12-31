@@ -39,7 +39,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   var path = url.pathname;
-  if (path.indexOf('/api/') === 0 || path.indexOf('/files/') === 0 || path.indexOf('/ws') === 0 || path === '/sw.js') return;
+  if (path.indexOf('/api/') === 0 || path.indexOf('/files/') === 0 || path.indexOf('/commandes') === 0 || path.indexOf('/ws') === 0 || path === '/sw.js') return;
 
   // Pages: always from the network; the lions' page when there is no connection at all.
   if (req.mode === 'navigate') {
