@@ -38,7 +38,8 @@
 		    if (!mode && (location.pathname !== '/' || /bot|crawl|spider|slurp|facebookexternalhit|lighthouse/i.test(navigator.userAgent))) {
 		      mode = d.getAttribute('data-exp-rec');
 		    }
-		    if (!mode) { d.className += ' exp-choose'; return; }
+		    // No question any more (owner, 2026-12-31): the device decides, phone = mobile, computer = desktop.
+		    if (!mode) mode = d.getAttribute('data-exp-rec');
 		    d.className += ' exp-' + mode + (embedded ? ' exp-embedded' : '');
 		    if (mode === 'desktop' && touch && shortSide < 1024) {
 		      document.querySelector('meta[name=viewport]').setAttribute('content', 'width=1280');
