@@ -122,7 +122,7 @@ export interface AdminVote {
  * the server wants a proof of work first (the service solves it and sends the vote again).
  */
 export interface VoteResult {
-  status: 'VOTED' | 'ALREADY_VOTED' | 'STATUS' | 'CHALLENGE';
+  status: 'VOTED' | 'PENDING' | 'ALREADY_VOTED' | 'STATUS' | 'CHALLENGE';
   votedEntryIds: string[];
   votesUsed: number;
   votesLimit: number;

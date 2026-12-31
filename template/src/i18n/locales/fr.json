@@ -4923,7 +4923,13 @@
       "already3": "Vous avez déjà voté pour ce gâteau : un vote par gâteau.",
       "lead3": "Sans compte et sans confirmation par email. Chaque personne a 3 votes, un par gâteau ; votre vote compte dès son envoi.",
       "checking": "Vérification de votre vote…",
-      "privacy2": "Votre nom et votre email servent uniquement à vérifier les votes et ne sont jamais affichés. Nous ne vous envoyons aucun email."
+      "privacy2": "Votre nom et votre email servent uniquement à vérifier les votes et ne sont jamais affichés. Nous ne vous envoyons aucun email.",
+      "lead4": "Sans compte. Chaque personne a 3 votes, un par gâteau. Nous vous envoyons un lien par email : votre vote compte dès que vous cliquez dessus.",
+      "privacy3": "Votre nom et votre email servent uniquement à vérifier les votes et ne sont jamais affichés. Nous vous envoyons seulement le lien de confirmation.",
+      "pendingTitle": "Vérifiez vos emails",
+      "pendingText": "Nous avons envoyé un lien à {{email}}. Votre vote pour « {{title}} » compte dès que vous cliquez dessus.",
+      "pendingSpam": "Rien après quelques minutes ? Regardez dans vos spams, ou votez à nouveau pour recevoir un nouveau lien.",
+      "pendingNotice": "Vérifiez vos emails : votre vote pour « {{title}} » compte dès que vous cliquez sur le lien envoyé."
     },
     "confirm": {
       "title": "Confirmez votre vote",

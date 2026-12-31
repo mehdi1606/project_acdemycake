@@ -44,7 +44,9 @@ export const useVoteStanding = (isAuthenticated: boolean, me: MyStatus | null) =
 export const applyVoteResult = (r: VoteResult, t: TFunction, title: string) => {
   setStanding(r);
   const left = Math.max(0, r.votesLimit - r.votesUsed);
-  if (r.status === 'ALREADY_VOTED') {
+  if (r.status === 'PENDING') {
+    setVoteNotice({ kind: 'info', text: t('challenge.guest.pendingNotice', { title, defaultValue: 'Check your email: your vote for “{{title}}” counts once you click the link we sent you.' }) });
+  } else if (r.status === 'ALREADY_VOTED') {
     setVoteNotice({ kind: 'info', text: t('challenge.allowance.already', { title, defaultValue: 'Your vote for “{{title}}” was already counted.' }) });
   } else if (left === 0) {
     setVoteNotice({ kind: 'ok', text: t('challenge.allowance.lastUsed', { title, limit: r.votesLimit, defaultValue: 'Your vote for “{{title}}” counts! You have now used all {{limit}} of your votes. Thank you for taking part.' }) });
@@ -180,7 +182,15 @@ const GuestVoteModal: React.FC<{ card: EntryCard; onClose: () => void; onVoted?:
     <div className="ch-gv-back" onClick={(e) => { e.stopPropagation(); onClose(); }}>
       <div className="ch-gv" role="dialog" aria-modal="true" aria-labelledby="ch-gv-title" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="ch-gv__x" onClick={onClose} aria-label={t('common.close', 'Close')}>✕</button>
-        {done ? (
+        {done && done.status === 'PENDING' ? (
+          <div className="ch-gv__done">
+            <div className="ch-gv__icon" aria-hidden="true">✉</div>
+            <h3 id="ch-gv-title">{t('challenge.guest.pendingTitle', 'Check your email')}</h3>
+            <p>{t('challenge.guest.pendingText', { email: done.email || email.trim(), title: card.title, defaultValue: 'We sent a link to {{email}}. Your vote for “{{title}}” counts as soon as you click it.' })}</p>
+            <p className="ch-gv__left">{t('challenge.guest.pendingSpam', 'Nothing after a few minutes? Look in your spam folder, or vote again to get a new link.')}</p>
+            <button type="button" className="ch-btn ch-btn--gold" onClick={onClose}>{t('challenge.guest.ok', 'OK')}</button>
+          </div>
+        ) : done ? (
           <div className="ch-gv__done">
             <div className="ch-gv__icon" aria-hidden="true">★</div>
             <h3 id="ch-gv-title">{t('challenge.guest.thanksTitle', 'Thank you, your vote counts!')}</h3>
@@ -196,7 +206,7 @@ const GuestVoteModal: React.FC<{ card: EntryCard; onClose: () => void; onVoted?:
           <form onSubmit={submit} noValidate>
             <p className="ch-gv__kicker">{t('challenge.guest.kicker', 'Vote without an account')}</p>
             <h3 id="ch-gv-title">{t('challenge.guest.title', { title: card.title, defaultValue: 'Vote for “{{title}}”' })}</h3>
-            <p className="ch-gv__lead">{t('challenge.guest.lead3', 'No account and no email confirmation needed. Everyone has 3 votes, one per cake; your vote counts as soon as you send it.')}</p>
+            <p className="ch-gv__lead">{t('challenge.guest.lead4', 'No account needed. Everyone has 3 votes, one per cake. We email you a link: your vote counts once you click it.')}</p>
             <div className="ch-gv__row">
               <label>
                 <span>{t('challenge.guest.firstName', 'First name')}</span>
@@ -217,7 +227,7 @@ const GuestVoteModal: React.FC<{ card: EntryCard; onClose: () => void; onVoted?:
               {checking ? t('challenge.guest.checking', 'Checking your vote…') : busy ? t('challenge.guest.sending', 'Sending…') : t('challenge.guest.submit', 'Send my vote')}
             </button>
             <p className="ch-gv__small">
-              {t('challenge.guest.privacy2', 'Your name and email are only used to check the votes and are never shown in public. We send you no email.')}
+              {t('challenge.guest.privacy3', 'Your name and email are only used to check the votes and are never shown in public. We only send you the confirmation link.')}
             </p>
             <p className="ch-gv__small">
               {t('challenge.guest.haveAccount', 'Already a member?')}{' '}

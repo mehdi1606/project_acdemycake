@@ -113,17 +113,18 @@ class ChallengeGuestVoteTest {
     }
 
     @Test
-    void aGuestVoteCountsAtOnceWithoutAnyEmailSentAndKeepsOnlyAHashOfTheIp() {
+    void aGuestVoteWaitsForTheEmailLinkAndKeepsOnlyAHashOfTheIp() {
         when(votes.countByChallengeIdAndDeviceHash(challenge.getId(), "dev-1")).thenReturn(0L, 1L);
         var r = vote("Salma.Bennani@gmail.com");
-        assertEquals("VOTED", r.status());
+        assertEquals("PENDING", r.status());
         assertEquals(1, r.votesUsed());
         assertEquals(3, r.votesLimit());
         ArgumentCaptor<ChallengeVote> saved = ArgumentCaptor.forClass(ChallengeVote.class);
         verify(votes).saveAndFlush(saved.capture());
         ChallengeVote v = saved.getValue();
-        assertFalse(v.getPending());
-        assertNotNull(v.getConfirmedAt());
+        assertTrue(v.getPending());
+        assertNull(v.getConfirmedAt());
+        assertEquals(64, v.getConfirmTokenHash().length());
         assertNull(v.getVoter());
         assertEquals(1, v.getPoints());
         assertEquals("GUEST", v.getVoterRole());
@@ -135,7 +136,45 @@ class ChallengeGuestVoteTest {
         assertEquals(guard.ipHash(IP), v.getIpHash());
         assertNotEquals(IP, v.getIpHash());
         assertEquals("dev-1", v.getDeviceHash());
-        verifyNoInteractions(mail);
+        ArgumentCaptor<String> link = ArgumentCaptor.forClass(String.class);
+        verify(mail).sendChallengeVoteConfirmation(eq("Salma.Bennani@gmail.com"), eq("Salma"), any(), link.capture());
+        String token = link.getValue().substring(link.getValue().indexOf("token=") + 6);
+        assertEquals(ChallengeService.sha256(token), v.getConfirmTokenHash()); // only the hash is stored
+    }
+
+    @Test
+    void theEmailLinkMakesTheVoteCountAndAnInventedAddressNeverDoes() {
+        vote("salma@gmail.com");
+        ArgumentCaptor<ChallengeVote> saved = ArgumentCaptor.forClass(ChallengeVote.class);
+        verify(votes).saveAndFlush(saved.capture());
+        ChallengeVote v = saved.getValue();
+        ArgumentCaptor<String> link = ArgumentCaptor.forClass(String.class);
+        verify(mail).sendChallengeVoteConfirmation(any(), any(), any(), link.capture());
+        String token = link.getValue().substring(link.getValue().indexOf("token=") + 6);
+        assertTrue(v.getPending()); // nobody clicked yet: not counted
+        when(votes.findByConfirmTokenHash(ChallengeService.sha256(token))).thenReturn(Optional.of(v));
+        assertEquals("CONFIRMED", service.confirmGuestVote(token).status());
+        assertFalse(v.getPending());
+        assertNotNull(v.getConfirmedAt());
+        assertEquals("ALREADY_CONFIRMED", service.confirmGuestVote(token).status());
+        assertThrows(BadRequestException.class, () -> service.confirmGuestVote("guessed-token"));
+    }
+
+    @Test
+    void votingAgainBeforeClickingResendsTheLinkWithoutASecondVote() {
+        ChallengeVote waiting = new ChallengeVote();
+        waiting.setPending(true);
+        waiting.setVoided(false);
+        waiting.setGuestEmail("salma@gmail.com");
+        waiting.setGuestFirstName("Salma");
+        waiting.setConfirmSentAt(java.time.LocalDateTime.now().minusMinutes(10));
+        when(votes.findByEntryIdAndGuestEmailNorm(entryId, "salma@gmail.com")).thenReturn(Optional.of(waiting));
+        assertEquals("PENDING", vote("salma@gmail.com").status());
+        verify(mail).sendChallengeVoteConfirmation(eq("salma@gmail.com"), eq("Salma"), any(), any());
+        verify(votes, never()).saveAndFlush(any());
+        // asked again at once: no second email
+        assertEquals("PENDING", vote("salma@gmail.com").status());
+        verify(mail, times(1)).sendChallengeVoteConfirmation(any(), any(), any(), any());
     }
 
     @Test
@@ -223,8 +262,8 @@ class ChallengeGuestVoteTest {
         // a family on one Wi-Fi: a few people already voted from this connection, nothing suspicious
         when(votes.countPeopleFromIpSince(eq(guard.ipHash(IP)), any())).thenReturn(4L);
         when(votes.countByEntryIdAndIpHash(entryId, guard.ipHash(IP))).thenReturn(2L);
-        assertEquals("VOTED", vote("salma@gmail.com").status());
-        assertEquals("VOTED", service.guestVote(SLUG, entryId, "Omar", "Bennani", "omar@gmail.com", null, IP, "test",
+        assertEquals("PENDING", vote("salma@gmail.com").status());
+        assertEquals("PENDING", service.guestVote(SLUG, entryId, "Omar", "Bennani", "omar@gmail.com", null, IP, "test",
                 "dev-2", false, null, null).status());
         verify(votes, times(2)).saveAndFlush(any());
     }
@@ -239,7 +278,7 @@ class ChallengeGuestVoteTest {
 
         var solved = service.guestVote(SLUG, entryId, "Salma", "Bennani", "salma@gmail.com", null, IP, "test", "dev-1", false,
                 r.challengeToken(), solve(r.challengeToken(), r.challengeDifficulty()));
-        assertEquals("VOTED", solved.status());
+        assertEquals("PENDING", solved.status());
         verify(votes).saveAndFlush(any());
     }
 
@@ -269,7 +308,7 @@ class ChallengeGuestVoteTest {
 
     @Test
     void aBotFillingTheHiddenFieldIsIgnoredSilently() {
-        assertEquals("VOTED", service.guestVote(SLUG, entryId, "A", "B", "x", "http://spam", "1.1.1.1", null, "d", false, null, null).status());
+        assertEquals("PENDING", service.guestVote(SLUG, entryId, "A", "B", "x", "http://spam", "1.1.1.1", null, "d", false, null, null).status());
         verifyNoInteractions(mail);
         verify(votes, never()).saveAndFlush(any());
     }
@@ -375,7 +414,7 @@ class ChallengeGuestVoteTest {
         org.mockito.Mockito.verify(votes, org.mockito.Mockito.times(1)).countVotes(challenge.getId());
 
         when(votes.countByChallengeIdAndDeviceHash(challenge.getId(), "dev-1")).thenReturn(0L, 1L);
-        assertEquals("VOTED", vote("Salma.Bennani@gmail.com").status());
+        assertEquals("PENDING", vote("Salma.Bennani@gmail.com").status());
         service.view(SLUG);
         org.mockito.Mockito.verify(votes, org.mockito.Mockito.times(2)).countVotes(challenge.getId());
     }

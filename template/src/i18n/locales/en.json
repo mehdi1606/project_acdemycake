@@ -4919,7 +4919,13 @@
       "already3": "You have already voted for this cake: one vote per cake.",
       "lead3": "No account and no email confirmation needed. Everyone has 3 votes, one per cake; your vote counts as soon as you send it.",
       "checking": "Checking your vote…",
-      "privacy2": "Your name and email are only used to check the votes and are never shown in public. We send you no email."
+      "privacy2": "Your name and email are only used to check the votes and are never shown in public. We send you no email.",
+      "lead4": "No account needed. Everyone has 3 votes, one per cake. We email you a link: your vote counts once you click it.",
+      "privacy3": "Your name and email are only used to check the votes and are never shown in public. We only send you the confirmation link.",
+      "pendingTitle": "Check your email",
+      "pendingText": "We sent a link to {{email}}. Your vote for “{{title}}” counts as soon as you click it.",
+      "pendingSpam": "Nothing after a few minutes? Look in your spam folder, or vote again to get a new link.",
+      "pendingNotice": "Check your email: your vote for “{{title}}” counts once you click the link we sent you."
     },
     "confirm": {
       "title": "Confirm your vote",
