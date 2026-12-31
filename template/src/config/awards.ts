@@ -20,6 +20,22 @@ export const AWARDS: Record<string, AwardDefinition> = {
     textKey: 'awards.ny2027.text',
     textDefault: 'Winner of the New Year Cake Challenge 2027 at SARALÖWE Academy.',
   },
+  'challenge-new-year-cake-2027-second': {
+    key: 'challenge-new-year-cake-2027-second',
+    image: '/assets/img/badge/challenge-2027-second.webp',
+    titleKey: 'awards.ny2027second.title',
+    titleDefault: 'Second place · New Year Cake Challenge 2027',
+    textKey: 'awards.ny2027second.text',
+    textDefault: 'Second place in the New Year Cake Challenge 2027 at SARALÖWE Academy.',
+  },
+  'challenge-new-year-cake-2027-third': {
+    key: 'challenge-new-year-cake-2027-third',
+    image: '/assets/img/badge/challenge-2027-third.webp',
+    titleKey: 'awards.ny2027third.title',
+    titleDefault: 'Third place · New Year Cake Challenge 2027',
+    textKey: 'awards.ny2027third.text',
+    textDefault: 'Third place in the New Year Cake Challenge 2027 at SARALÖWE Academy.',
+  },
 };
 
 /** Known awards only, in the order they were won. */

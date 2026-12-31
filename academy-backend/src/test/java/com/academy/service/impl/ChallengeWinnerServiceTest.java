@@ -121,6 +121,26 @@ class ChallengeWinnerServiceTest {
     }
 
     @Test
+    void secondAndThirdGetSilverAndBronzeTiesSharingAPlace() {
+        User a = user("Amal", UserRole.STUDENT), b = user("Badia", UserRole.STUDENT), c = user("Chama", UserRole.STUDENT),
+             d = user("Dounia", UserRole.STUDENT), e = user("Hiba", UserRole.STUDENT), f = user("Fatima", UserRole.STUDENT);
+        ChallengeEntry ea = cake("A", a), eb = cake("B", b), ec = cake("C", c), ed = cake("D", d), ee = cake("E", e), ef = cake("F", f);
+        when(entries.findByChallengeIdAndStatus(challenge.getId(), ChallengeEntry.APPROVED)).thenReturn(List.of(ea, eb, ec, ed, ee, ef));
+        // A first; B and C tie for second; D third; E fourth gets nothing; F has too few voters.
+        scores(new Object[]{ea.getId(), 300L, 50L}, new Object[]{eb.getId(), 200L, 40L}, new Object[]{ec.getId(), 200L, 30L},
+               new Object[]{ed.getId(), 150L, 20L}, new Object[]{ee.getId(), 100L, 10L}, new Object[]{ef.getId(), 999L, 2L});
+        service.crown(challenge);
+        assertEquals("challenge-new-year-cake-2027-winner", a.getAwards());
+        assertEquals("challenge-new-year-cake-2027-second", b.getAwards());
+        assertEquals("challenge-new-year-cake-2027-second", c.getAwards());
+        assertEquals("challenge-new-year-cake-2027-third", d.getAwards());
+        assertNull(e.getAwards());
+        assertNull(f.getAwards());
+        verify(subscriptions, times(1)).grantPrize(any(), anyInt(), any()); // the premium year is for the winner only
+        verify(posts, times(1)).save(any());
+    }
+
+    @Test
     void anAwardIsNeverAddedTwice() {
         assertEquals("x", ChallengeWinnerService.addAward("x", "x"));
         assertEquals("x", ChallengeWinnerService.addAward(null, "x"));

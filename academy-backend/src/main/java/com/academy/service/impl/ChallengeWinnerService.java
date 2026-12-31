@@ -27,6 +27,8 @@ import java.util.*;
  * the winner badge on their account, a free premium year, a pinned community post with
  * their cake, and a personal notification. Winner = the most points among cakes that reach
  * min_voters voters (removed and unconfirmed votes never count); an exact tie crowns all.
+ * Second and third places get the silver and bronze badge and a notification (no premium year, no post).
+ * Places follow the points: cakes on the same points share the place, and the next points are the next place.
  * Runs once per challenge (winners_awarded_at), from {@link ChallengeNoticeJob}.
  */
 @Slf4j
@@ -49,9 +51,20 @@ public class ChallengeWinnerService {
         return "challenge-" + c.getSlug() + "-winner";
     }
 
+    /** The award for a place: 1 = winner (gold), 2 = second (silver), 3 = third (bronze). */
+    public static String awardKey(Challenge c, int place) {
+        return "challenge-" + c.getSlug() + (place == 1 ? "-winner" : place == 2 ? "-second" : "-third");
+    }
+
     /** The winning cakes (several only on an exact tie); empty when no cake qualifies. */
     @Transactional(readOnly = true)
     public List<ChallengeEntry> winners(Challenge c) {
+        return podium(c).getOrDefault(1, List.of());
+    }
+
+    /** Places 1 to 3 among the cakes that qualify; cakes on the same points share a place. */
+    @Transactional(readOnly = true)
+    public Map<Integer, List<ChallengeEntry>> podium(Challenge c) {
         Map<UUID, long[]> score = new HashMap<>();
         for (Object[] row : votes.tally(c.getId())) {
             score.put((UUID) row[0], new long[]{((Number) row[1]).longValue(), ((Number) row[2]).longValue()});
@@ -62,8 +75,13 @@ public class ChallengeWinnerService {
                 .filter(e -> score.getOrDefault(e.getId(), new long[]{0, 0})[1] >= minVoters)
                 .filter(e -> score.getOrDefault(e.getId(), new long[]{0, 0})[0] > 0)
                 .toList();
-        long top = eligible.stream().mapToLong(e -> score.get(e.getId())[0]).max().orElse(0);
-        return eligible.stream().filter(e -> score.get(e.getId())[0] == top).toList();
+        List<Long> levels = eligible.stream().map(e -> score.get(e.getId())[0]).distinct().sorted(Comparator.reverseOrder()).limit(3).toList();
+        Map<Integer, List<ChallengeEntry>> out = new TreeMap<>();
+        for (int i = 0; i < levels.size(); i++) {
+            long pts = levels.get(i);
+            out.put(i + 1, eligible.stream().filter(e -> score.get(e.getId())[0] == pts).toList());
+        }
+        return out;
     }
 
     @Transactional
@@ -71,7 +89,8 @@ public class ChallengeWinnerService {
         if (c.getWinnersAwardedAt() != null) return;
         c.setWinnersAwardedAt(Instant.now());
         challenges.save(c);
-        List<ChallengeEntry> won = winners(c);
+        Map<Integer, List<ChallengeEntry>> podium = podium(c);
+        List<ChallengeEntry> won = podium.getOrDefault(1, List.of());
         if (won.isEmpty()) {
             log.warn("Challenge {}: no cake qualifies, no winner crowned", c.getSlug());
             return;
@@ -89,6 +108,20 @@ public class ChallengeWinnerService {
                     NotificationType.SYSTEM, "/challenge/cake/" + e.getId());
             if (author != null) posts.save(post(author, u, e));
             log.info("Challenge {}: winner {} ({})", c.getSlug(), u.getEmail(), e.getTitle());
+        }
+        for (int place = 2; place <= 3; place++) {
+            String placeKey = awardKey(c, place);
+            String which = place == 2 ? "second" : "third";
+            for (ChallengeEntry e : podium.getOrDefault(place, List.of())) {
+                User u = e.getUser();
+                u.setAwards(addAward(u.getAwards(), placeKey));
+                users.save(u);
+                notifications.createNotification(u, "You placed " + which + " in the New Year Cake Challenge 2027!",
+                        "Congratulations! Your cake \u201c" + e.getTitle() + "\u201d took " + which + " place. Your " + (place == 2 ? "silver" : "bronze")
+                                + " badge is on your profile.",
+                        NotificationType.SYSTEM, "/challenge/cake/" + e.getId());
+                log.info("Challenge {}: {} place {} ({})", c.getSlug(), which, u.getEmail(), e.getTitle());
+            }
         }
     }
 
