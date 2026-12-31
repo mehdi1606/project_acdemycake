@@ -2427,7 +2427,7 @@
       "breadcrumb": "Formules d’abonnement",
       "script": "Révélez tout votre potentiel",
       "title": "Choisissez votre formule",
-      "desc": "Chaque formule vous donne un accès illimité aux cours, à votre tableau de bord élève, aux certificats et à la communauté. La formule annuelle débloque en plus toutes les masterclasses."
+      "desc": "Deux formules, le même accès complet : tous les cours, votre tableau de bord, les certificats, la communauté et toutes les Masterclasses. Choisissez 6 mois ou 1 an."
     },
     "masterclass": {
       "title": "À propos des masterclasses",
@@ -2498,7 +2498,11 @@
       "title": "Échec de l’abonnement",
       "content": "Impossible de traiter l’abonnement. Réessayez."
     },
-    "limitedOffer": "Offre limitée"
+    "limitedOffer": "Offre limitée",
+    "semiannual": "6 mois",
+    "semiannualSubtitle": "Six mois pour apprendre à votre rythme",
+    "billedSemiannual": "Payé une fois · 6 mois · ≈ {{n}} MAD/mois",
+    "per6Months": "/ 6 mois"
   },
   "masterclass": {
     "title": "Masterclasses",
@@ -3508,7 +3512,8 @@
     "contactSupportLink": "Contacter l’assistance",
     "mcDesc": "Paiement vérifié : vous êtes inscrit à <0>{{title}}</0>. Une confirmation vous a été envoyée par e-mail.",
     "subActive": "Votre abonnement <0>{{plan}}</0> est désormais actif.",
-    "msgFailedPayPal": "Votre paiement PayPal n’a pas abouti. Si un montant a été prélevé, il vous est remboursé automatiquement sur PayPal."
+    "msgFailedPayPal": "Votre paiement PayPal n’a pas abouti. Si un montant a été prélevé, il vous est remboursé automatiquement sur PayPal.",
+    "planSemiannual": "6 mois"
   },
   "studentPages": {
     "profileCard": {
@@ -4395,7 +4400,8 @@
     "planType": {
       "annual": "Annuel",
       "monthly": "Mensuel",
-      "yearly": "Annuel"
+      "yearly": "Annuel",
+      "semiannual": "6 mois"
     },
     "quizStatus": {
       "ACTIVE": "Actif",

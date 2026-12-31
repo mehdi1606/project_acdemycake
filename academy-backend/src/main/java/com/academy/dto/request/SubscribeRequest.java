@@ -12,8 +12,8 @@ public class SubscribeRequest {
      */
     @NotBlank(message = "planId is required")
     @Pattern(
-        regexp = "^(monthly|yearly)$",
-        message = "planId must be one of: monthly, yearly"
+        regexp = "^(monthly|semiannual|yearly)$",
+        message = "planId must be one of: monthly, semiannual, yearly"
     )
     private String planId;
 

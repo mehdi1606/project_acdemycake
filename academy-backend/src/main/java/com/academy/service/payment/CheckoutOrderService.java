@@ -58,8 +58,11 @@ public class CheckoutOrderService {
         String planPrefix;
         BigDecimal price;
         if ("monthly".equalsIgnoreCase(planId)) {
-            planPrefix = "SUB-MON";
-            price      = settingsService.getMonthlyPrice();
+            // No longer on sale: memberships are 6 months or 1 year.
+            throw new BadRequestException("The monthly plan is no longer available. Choose 6 months or 1 year.");
+        } else if ("semiannual".equalsIgnoreCase(planId)) {
+            planPrefix = "SUB-SEM";
+            price      = settingsService.getSemiannualPrice();
         } else {
             planPrefix = "SUB-YEA";
             // Offer price only inside its window (server clock); normal price otherwise.

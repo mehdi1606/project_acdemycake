@@ -142,7 +142,8 @@ public class PendingPaymentReminderJob {
                     return new Resolved(null, "customer started a newer payment");
                 }
                 boolean monthly = orderId != null && orderId.startsWith("SUB-MON");
-                String plan = "Premium membership (" + (monthly ? "monthly" : "yearly") + ")";
+                boolean semiannual = orderId != null && orderId.startsWith("SUB-SEM");
+                String plan = "Premium membership (" + (monthly ? "monthly" : semiannual ? "6 months" : "yearly") + ")";
                 return new Resolved(info("subscription", plan, t, "/pages/pricing-plan"), null);
             }
             case "COURSE_PURCHASE" -> {

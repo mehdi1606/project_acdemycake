@@ -33,7 +33,7 @@ interface SubscriptionRow {
 const SUB_STATUS_DEFAULTS: Record<string, string> = {
   ACTIVE: 'Active', PAST_DUE: 'Past due', CANCELLED: 'Cancelled', EXPIRED: 'Expired',
 };
-const PLAN_DEFAULTS: Record<string, string> = { monthly: 'Monthly', yearly: 'Yearly', annual: 'Yearly' };
+const PLAN_DEFAULTS: Record<string, string> = { monthly: 'Monthly', semiannual: '6 months', yearly: 'Yearly', annual: 'Yearly' };
 
 const AdminSubscriptions: React.FC = () => {
   const { t } = useTranslation();

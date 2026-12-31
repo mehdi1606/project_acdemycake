@@ -252,6 +252,7 @@ public class InvoiceIssuer {
             }
             case "SUBSCRIPTION" -> {
                 boolean monthly = r.orderId() != null && r.orderId().startsWith("SUB-MON");
+                if (r.orderId() != null && r.orderId().startsWith("SUB-SEM")) return "Abonnement Premium semestriel (6 mois)";
                 return monthly ? "Abonnement Premium mensuel (1 mois)" : "Abonnement Premium annuel (12 mois)";
             }
             case "EBOOK_PURCHASE" -> {

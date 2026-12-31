@@ -60,6 +60,8 @@ public class CouponController {
                 kind = "SUBSCRIPTION";
                 if ("monthly".equalsIgnoreCase(planId)) {
                     price = settingsService.getMonthlyPrice();
+                } else if ("semiannual".equalsIgnoreCase(planId)) {
+                    price = settingsService.getSemiannualPrice();
                 } else {
                     // The price actually charged: the offer price while an offer runs (the code
                     // comes off it), otherwise the live (admin-editable) yearly price.

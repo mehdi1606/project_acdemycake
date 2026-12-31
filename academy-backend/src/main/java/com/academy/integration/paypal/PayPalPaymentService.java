@@ -74,7 +74,8 @@ public class PayPalPaymentService {
     public Initiated initiateSubscription(String planId, String couponCode, User user) {
         requireEnabled();
         PaymentTransaction txn = checkoutOrderService.prepareSubscription(planId, couponCode, user, CheckoutOrderService.METHOD_PAYPAL);
-        String label = "monthly".equalsIgnoreCase(planId) ? "Monthly membership" : "Annual membership";
+        String label = "monthly".equalsIgnoreCase(planId) ? "Monthly membership"
+                : "semiannual".equalsIgnoreCase(planId) ? "6-month membership" : "Annual membership";
         return createPayPalOrder(txn, label);
     }
 

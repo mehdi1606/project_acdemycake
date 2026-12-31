@@ -74,6 +74,7 @@ const StudentSubscription: React.FC = () => {
   const planName = (p?: string) => {
     const k = (p || 'yearly').toLowerCase();
     if (k.startsWith('month')) return t('enums.planType.monthly', 'Monthly');
+    if (k.startsWith('semi')) return t('enums.planType.semiannual', '6 months');
     if (k.startsWith('year') || k.startsWith('annual')) return t('enums.planType.yearly', 'Yearly');
     return (p || '').toUpperCase();
   };

@@ -2423,7 +2423,7 @@
       "breadcrumb": "Subscription Plans",
       "script": "Unlock Your Full Potential",
       "title": "Choose Your Plan",
-      "desc": "Every plan gives you unlimited access to courses, your student dashboard, certificates and the community. The Annual plan also unlocks all Masterclasses."
+      "desc": "Two plans, the same full access: every course, your student dashboard, certificates, community and all Masterclasses. Choose 6 months or 1 year."
     },
     "masterclass": {
       "title": "About Masterclasses",
@@ -2494,7 +2494,11 @@
       "title": "Subscription Failed",
       "content": "Failed to process subscription. Please try again."
     },
-    "limitedOffer": "Limited offer"
+    "limitedOffer": "Limited offer",
+    "semiannual": "6 months",
+    "semiannualSubtitle": "Six months to learn at your pace",
+    "billedSemiannual": "Paid once · 6 months · ≈ {{n}} MAD/month",
+    "per6Months": "/ 6 months"
   },
   "masterclass": {
     "title": "Masterclasses",
@@ -3504,7 +3508,8 @@
     "contactSupportLink": "Contact support",
     "mcDesc": "Payment verified — you are registered for <0>{{title}}</0>. A confirmation has been sent to your email.",
     "subActive": "Your <0>{{plan}}</0> subscription is now active.",
-    "msgFailedPayPal": "Your PayPal payment was not completed. If any amount was taken, it is refunded to your PayPal automatically."
+    "msgFailedPayPal": "Your PayPal payment was not completed. If any amount was taken, it is refunded to your PayPal automatically.",
+    "planSemiannual": "6 months"
   },
   "studentPages": {
     "profileCard": {
@@ -4391,7 +4396,8 @@
     "planType": {
       "annual": "Yearly",
       "monthly": "Monthly",
-      "yearly": "Yearly"
+      "yearly": "Yearly",
+      "semiannual": "6 months"
     },
     "quizStatus": {
       "ACTIVE": "Active",

@@ -35,6 +35,12 @@ interface Plan {
   was?: number;
 }
 
+/** Display name of a plan id (6 months / Annual; Monthly kept for old subscriptions). */
+const planTitle = (t: (k: string, d: string) => string, id: string) =>
+  id === 'yearly' ? t('pricing.annual', 'Annual')
+  : id === 'semiannual' ? t('pricing.semiannual', '6 months')
+  : t('pricing.monthly', 'Monthly');
+
 // ── Floating particle ─────────────────────────────────────────────────────────
 const Dot: React.FC<{ style?: React.CSSProperties }> = ({ style }) => (
   <div className="sl-cl-hero__particle" style={style} />
@@ -121,10 +127,12 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isSubscribed, currentPlanId, 
             color: isAnnual ? '#fff' : '#2C1810',
             margin: 0, lineHeight: 1,
           }}>
-            {isAnnual ? t('pricing.annual', 'Annual') : t('pricing.monthly', 'Monthly')}
+            {planTitle(t, plan.id)}
           </h3>
           <div style={{ fontSize: 12, color: isAnnual ? 'rgba(255,255,255,0.45)' : '#9A8080', marginTop: 3 }}>
-            {isAnnual ? t('pricing.annualSubtitle', 'Best for dedicated learners') : t('pricing.monthlySubtitle', 'Flexible month-to-month')}
+            {isAnnual ? t('pricing.annualSubtitle', 'Best for dedicated learners')
+              : plan.id === 'semiannual' ? t('pricing.semiannualSubtitle', 'Six months to learn at your pace')
+              : t('pricing.monthlySubtitle', 'Flexible month-to-month')}
           </div>
         </div>
       </div>
@@ -183,7 +191,9 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isSubscribed, currentPlanId, 
               </span>
             </>
           ) : (
-            <span style={{ fontSize: 12, color: '#9A8080' }}>{t('pricing.billedMonthly', 'Billed monthly')}</span>
+            <span style={{ fontSize: 12, color: '#9A8080' }}>{plan.id === 'semiannual'
+              ? t('pricing.billedSemiannual', 'Paid once · 6 months · ≈ {{n}} MAD/month', { n: Math.round(plan.price / 6).toLocaleString() })
+              : t('pricing.billedMonthly', 'Billed monthly')}</span>
           )}
         </div>
         {isAnnual && plan.couponEligible && (
@@ -249,7 +259,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isSubscribed, currentPlanId, 
               opacity: !!subscribing ? 0.65 : 1,
             }}
           >
-            {t('pricing.switchTo', 'Switch to {{plan}}', { plan: isAnnual ? t('pricing.annual', 'Annual') : t('pricing.monthly', 'Monthly') })}
+            {t('pricing.switchTo', 'Switch to {{plan}}', { plan: planTitle(t, plan.id) })}
           </button>
         ) : (
           <button
@@ -303,7 +313,7 @@ interface ConfirmModalProps {
 
 const ConfirmModal: React.FC<ConfirmModalProps> = ({ plan, user, subscribing, onConfirm, onCancel }) => {
   const { t } = useTranslation();
-  const planLabel = plan.id === "monthly" ? t('pricing.monthly', 'Monthly') : t('pricing.annual', 'Annual');
+  const planLabel = planTitle(t, plan.id);
   const allFeatures = [...plan.features, ...plan.premiumExtras.filter(f => f !== t('pricing.feature.couponEligible', 'Coupon code eligible'))];
 
   const [couponInput, setCouponInput] = useState('');
@@ -444,6 +454,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ plan, user, subscribing, on
               <div style={{ fontSize: 12, color: '#B89060', marginTop: 2 }}>
                 {plan.id === 'monthly'
                   ? t('pricing.billedMonthly', 'Billed monthly')
+                  : plan.id === 'semiannual'
+                  ? t('pricing.billedSemiannual', 'Paid once · 6 months · ≈ {{n}} MAD/month', { n: Math.round(plan.price / 6).toLocaleString() })
                   : t('pricing.billedAnnually', 'Billed annually · ≈ {{n}} MAD/month', { n: Math.round(plan.price / 12).toLocaleString() })}
               </div>
             </div>
@@ -469,7 +481,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ plan, user, subscribing, on
           </div>
 
           {/* Coupon input — on both plans; during the Annual offer the code comes off the offer price */}
-          {(isAnnual || plan.id === 'monthly') && (
+          {(isAnnual || plan.id === 'monthly' || plan.id === 'semiannual') && (
             <div style={{ marginBottom: 22 }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: '#9B7B50', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 10 }}>
                 <i className="isax isax-discount-shape me-1" />
@@ -690,6 +702,8 @@ const PricePlanning: React.FC = () => {
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   // Live annual price from the backend (admin-editable). Null until loaded.
   const [annualPrice, setAnnualPrice] = useState<number | null>(null);
+  // Live 6-month price from the backend. Null until loaded.
+  const [semiPrice, setSemiPrice] = useState<number | null>(null);
 
   const { isAuthenticated, user } = useAppSelector((s) => s.auth);
   // Limited-time offer (Black Friday / Christmas) — overrides the yearly price while it runs.
@@ -698,7 +712,27 @@ const PricePlanning: React.FC = () => {
   const [regularPrice, setRegularPrice] = useState<number | null>(null);
 
   // ── Plans (inside component so t() works) ──────────────────────────────────
+  const BASE_FEATURES = [
+    t('pricing.feature.allCourses', 'Access to all courses'),
+    t('pricing.feature.studentDashboard', 'Student dashboard'),
+    t('pricing.feature.certificates', 'Course completion certificates'),
+    t('pricing.feature.communityAccess', 'Community forum access'),
+    t('pricing.feature.messaging', 'Messaging with instructors'),
+    t('pricing.feature.progressTracking', 'Progress tracking'),
+  ];
   const PLANS: Plan[] = [
+    {
+      id: "semiannual",
+      period: "semiannual",
+      periodLabel: t('pricing.per6Months', '/ 6 months'),
+      price: semiPrice ?? 0,
+      savings: null,
+      badge: null,
+      recommended: false,
+      couponEligible: true,
+      features: BASE_FEATURES,
+      premiumExtras: [],
+    },
     {
       id: "yearly",
       period: "yearly",
@@ -762,6 +796,8 @@ const PricePlanning: React.FC = () => {
         const yearly = plans.find((p) => p.planId === 'yearly');
         if (yearly?.price != null) setAnnualPrice(yearly.price);
         if (yearly?.regularPrice != null) setRegularPrice(Number(yearly.regularPrice));
+        const semi = plans.find((p) => p.planId === 'semiannual');
+        if (semi?.price != null) setSemiPrice(Number(semi.price));
 
         if (isAuthenticated) {
           const sub = await subscriptionService.getMySubscription();
@@ -883,8 +919,8 @@ const PricePlanning: React.FC = () => {
               <span className="sl-promobar__clock" role="timer">⏱ <PromoClock left={promoLeft} /></span>
             </div>
           )}
-          <div className="sl-pricing__grid" style={{ maxWidth: 480, margin: '0 auto', gridTemplateColumns: '1fr' }}>
-            {PLANS.map((plan) => (
+          <div className="sl-pricing__grid sl-pricing__grid--two" style={{ maxWidth: 960, margin: '0 auto' }}>
+            {PLANS.filter((plan) => plan.price > 0).map((plan) => (
               <PlanCard
                 key={plan.id}
                 plan={plan}

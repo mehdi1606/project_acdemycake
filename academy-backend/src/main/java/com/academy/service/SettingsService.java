@@ -26,6 +26,9 @@ public class SettingsService {
 
     public static final String KEY_MONTHLY_PRICE = "subscription.monthly_price";
     public static final String KEY_YEARLY_PRICE  = "subscription.yearly_price";
+    /** The 6-month plan (no offer, no scheduled change). */
+    public static final String KEY_SEMIANNUAL_PRICE = "subscription.semiannual_price";
+    public static final BigDecimal DEFAULT_SEMIANNUAL_PRICE = new BigDecimal("1299");
     /**
      * A scheduled change of the normal Annual price: from KEY_YEARLY_PRICE_NEXT_AT (ISO date with
      * offset, server clock) the Annual plan costs KEY_YEARLY_PRICE_NEXT. Saving a price in the
@@ -61,6 +64,10 @@ public class SettingsService {
     @Value("${app.subscription.currency}")      private String     currency;
 
     // ── Reads ─────────────────────────────────────────────────────────────────
+
+    public BigDecimal getSemiannualPrice() {
+        return getDecimal(KEY_SEMIANNUAL_PRICE, DEFAULT_SEMIANNUAL_PRICE);
+    }
 
     public BigDecimal getMonthlyPrice() {
         return getDecimal(KEY_MONTHLY_PRICE, defaultMonthlyPrice);

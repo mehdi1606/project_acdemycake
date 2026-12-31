@@ -68,14 +68,15 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 "Messaging with instructors",
                 "Progress tracking"
         );
+        // Two memberships on sale: 6 months and 1 year (the monthly plan is no longer offered).
         return Arrays.asList(
                 SubscriptionPlanResponse.builder()
-                        .planId("monthly")
-                        .name("Monthly")
-                        .description("Full access billed month to month")
-                        .price(settingsService.getMonthlyPrice())
+                        .planId("semiannual")
+                        .name("6 months")
+                        .description("Full access for 6 months")
+                        .price(settingsService.getSemiannualPrice())
                         .currency(currency)
-                        .billingPeriod("monthly")
+                        .billingPeriod("semiannual")
                         .features(baseFeatures)
                         .isPopular(false)
                         .build(),
@@ -115,6 +116,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     private PlanMeta resolvePlan(String planId) {
         return switch (planId.toLowerCase()) {
             case "monthly" -> new PlanMeta("SUB-MON", settingsService.getMonthlyPrice(), "Monthly Subscription — SARALÖWE Academy");
+            case "semiannual" -> new PlanMeta("SUB-SEM", settingsService.getSemiannualPrice(), "6-Month Subscription — SARALÖWE Academy");
             default        -> new PlanMeta("SUB-YEA", settingsService.getEffectiveYearlyPrice(),  "Annual Subscription — SARALÖWE Academy");
         };
     }
@@ -287,8 +289,9 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
         // Plan type from the orderId prefix encoded during checkout
         boolean monthly = orderId.startsWith("SUB-MON");
-        Subscription subscription = grantSubscriptionTime(user, monthly ? "MONTHLY" : "YEARLY",
-                monthly ? 1 : 0, monthly ? 0 : 1,
+        boolean semiannual = orderId.startsWith("SUB-SEM");
+        Subscription subscription = grantSubscriptionTime(user, monthly ? "MONTHLY" : semiannual ? "SEMIANNUAL" : "YEARLY",
+                monthly ? 1 : semiannual ? 6 : 0, monthly || semiannual ? 0 : 1,
                 transaction.getAmount(), transaction.getCurrency(), payzoneTransactionId);
 
         // The coupon is consumed only now that the payment has succeeded.

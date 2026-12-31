@@ -109,6 +109,7 @@ const PaymentCallbackPage: React.FC = () => {
   const planLabel: Record<string, string> = {
     yearly:    t('paymentCallback.planAnnual', 'Annual'),
     trimester: t('paymentCallback.planTrimester', 'Trimester'),
+    semiannual: t('paymentCallback.planSemiannual', '6 months'),
     monthly:   t('paymentCallback.planMonthly', 'Monthly'), // kept for backward-compat with old subscriptions
   };
 
