@@ -23,7 +23,7 @@ import { useTranslation } from 'react-i18next'
 
 import BannerSection from './section/banner'
 import PromoTakeover, { PromoTape, SnowLayer } from '../../../components/promo/PromoTakeover'
-import HappyNewYear, { useNewYearGreeting } from '../../../components/promo/HappyNewYear'
+import { useNewYearGreeting } from '../../../components/promo/HappyNewYear'
 import { useActivePromo } from '../../../components/promo/usePromo'
 import { ChallengeHomeSection } from '../../../components/challenge/ChallengeBanners'
 import { promoDiscountPercent, promoLook } from '../../../config/promo'
@@ -124,10 +124,7 @@ const HomeOne: React.FC = () => {
                     <PromoTape theme={promo.theme} off={promoDiscountPercent(promo)} />
                 </>
             ) : (
-                <>
-                    {greeting && <HappyNewYear />}
-                    <BannerSection />
-                </>
+                <BannerSection />
             )}
 
             {/* 2 — Marquee discipline strip */}

@@ -23,7 +23,8 @@ import { useCountUp } from '../../hooks/useCountUp';
 import { Renderer, Edition } from './living/renderer';
 import { CameraPath, CamKey } from './living/camera';
 import './living/living-hero.css';
-import { isChristmasSeason } from '../../../../../config/season';
+import { useChristmasSeason } from '../../../../../config/season';
+import { useNewYearGreeting } from '../../../../../components/promo/HappyNewYear';
 
 const BASE = `${process.env.PUBLIC_URL || ''}/assets/hero/living/`;
 const SEEN_KEY = 'sl_living_intro_seen';
@@ -48,11 +49,10 @@ function seedAmount(t: number, first: number): number {
   return 0.7 * (1 - power2In(seg(t, first + 0.25, 0.6)));
 }
 
-/** Festive season: the Christmas edition from late November to the first week of January. */
-function pickEdition(): Edition {
+/** `?edition=winter|classic` forces the look; otherwise the season decides (see the component). */
+function forcedEdition(): Edition | null {
   const q = new URLSearchParams(window.location.search).get('edition');
-  if (q === 'winter' || q === 'classic') return q;
-  return isChristmasSeason() ? 'winter' : 'classic';
+  return q === 'winter' || q === 'classic' ? q : null;
 }
 
 function pickMode(): 'full' | 'short' | 'off' {
@@ -84,7 +84,10 @@ const HeroLivingPattern: React.FC = () => {
   const [phase, setPhase] = useState<Phase>('loading');
   const [poster, setPoster] = useState(false);
   const [ready, setReady] = useState(false);
-  const [edition] = useState<Edition>(() => pickEdition());
+  // Christmas edition (snow, lights) until midnight on 31 December; the New Year week is classic.
+  const xmas = useChristmasSeason();
+  const newYear = useNewYearGreeting();
+  const edition: Edition = forcedEdition() ?? (xmas && !newYear ? 'winter' : 'classic');
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [query, setQuery] = useState('');
 
@@ -244,6 +247,31 @@ const HeroLivingPattern: React.FC = () => {
     >
       <canvas ref={canvasRef} className={`lp-hero__canvas${ready ? ' is-ready' : ''}`} aria-hidden="true" />
 
+      {newYear ? (
+      <div className="lp-hero__content lp-ny" aria-hidden={!shown}>
+        <span className="lp-hero__badge lp-r" style={{ '--i': 0 } as React.CSSProperties}>SARALÖWE Academy</span>
+        <span className="lp-ny__script lp-r" lang="en" style={{ '--i': 2 } as React.CSSProperties}>Happy New Year</span>
+        <h1 id="lp-hero-title" className="lp-ny__year" aria-label="2027">
+          {'2027'.split('').map((d, i) => (
+            <span key={i} className="lp-ny__digit" style={{ '--d': i } as React.CSSProperties}>{d}</span>
+          ))}
+        </h1>
+        <span className="lp-ny__rule" aria-hidden="true" />
+        <p className="lp-ny__wish lp-r" style={{ '--i': 9 } as React.CSSProperties}>
+          {t('ny27.wish', 'Thank you for baking with us. May this year be sweeter still.')}
+        </p>
+        <p className="lp-ny__ar lp-r" lang="ar" dir="rtl" style={{ '--i': 10 } as React.CSSProperties}>سنة سعيدة</p>
+
+        <div className="lp-hero__actions lp-r" style={{ '--i': 11 } as React.CSSProperties}>
+          <Link to={all_routes.courseList} className="lp-btn lp-btn--solid" tabIndex={shown ? 0 : -1}>
+            {t('banner.exploreCourses', 'Explore Courses')} <i className="isax isax-arrow-right-1" aria-hidden="true" />
+          </Link>
+          <Link to={all_routes.register} className="lp-btn lp-btn--line" tabIndex={shown ? 0 : -1}>
+            {t('banner.createFreeAccount', 'Create free account')}
+          </Link>
+        </div>
+      </div>
+      ) : (
       <div className="lp-hero__content" aria-hidden={!shown}>
         <span className="lp-hero__badge lp-r" style={{ '--i': 0 } as React.CSSProperties}>
           {t('banner.couturePastry', 'Couture Pastry · Academy Est. 2010')}
@@ -298,6 +326,7 @@ const HeroLivingPattern: React.FC = () => {
           ) : <span className="lp-hero__loading">{t('banner.loading', '— Loading —')}</span>}
         </div>
       </div>
+      )}
 
       {phase === 'running' && (
         <button type="button" className="lp-hero__skip" onClick={() => skipRef.current()}>

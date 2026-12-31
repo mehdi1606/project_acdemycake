@@ -172,3 +172,48 @@
   .lp-r, .lp-hero.is-shown .lp-r { transition: none; transform: none; }
   .lp-hero__scroll span { animation: none; }
 }
+
+/* ── Happy New Year 2027 (1–7 January): burgundy ink on the blush toile ───── */
+.lp-ny__script {
+  display: block; margin-top: 18px;
+  font-family: 'Pinyon Script', var(--sl-font-script, cursive);
+  font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; color: var(--lp-crimson);
+}
+.lp-ny__year {
+  position: relative; margin: 2px 0 0; display: flex; justify-content: center; gap: .02em;
+  font-family: var(--sl-font-display, 'Playfair Display', serif); font-weight: 400;
+  font-size: clamp(6.2rem, 17vw, 12.5rem); line-height: .92; letter-spacing: 0;
+  direction: ltr;
+}
+/* each figure rises out of the paper, one after the other */
+.lp-ny__digit {
+  display: inline-block; opacity: 0; transform: translateY(34%); filter: blur(10px);
+  /* burgundy ink with a slow champagne sheen passing through */
+  background: linear-gradient(100deg, var(--lp-burgundy) 0%, var(--lp-burgundy) 42%, #c9a05a 50%, var(--lp-burgundy) 58%, var(--lp-burgundy) 100%);
+  background-size: 400% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lp-hero.is-shown .lp-ny__digit {
+  animation: lp-ny-rise 1.5s cubic-bezier(.16, 1, .3, 1) forwards, lp-ny-sheen 7s ease-in-out 3.2s infinite;
+  animation-delay: calc(350ms + var(--d) * 160ms), calc(3.2s + var(--d) * 120ms);
+}
+.lp-ny__rule {
+  display: block; width: 0; height: 1px; margin: 22px auto 22px;
+  background: linear-gradient(90deg, transparent, var(--lp-gold), transparent);
+}
+.lp-hero.is-shown .lp-ny__rule { animation: lp-ny-draw 1.4s cubic-bezier(.22, 1, .36, 1) 1.3s forwards; }
+.lp-ny__wish {
+  max-width: 36ch; margin: 0 auto;
+  font-family: var(--sl-font-display, 'Playfair Display', serif); font-style: italic;
+  font-size: clamp(1.02rem, 1.5vw, 1.22rem); line-height: 1.6; color: var(--lp-burgundy);
+}
+.lp-ny__ar { margin: 10px 0 26px; font-size: 1.25rem; color: var(--lp-crimson); text-align: center; }
+.lp-ny .lp-hero__badge { color: var(--lp-burgundy); }
+
+@keyframes lp-ny-rise { to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes lp-ny-sheen { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0 0; } }
+@keyframes lp-ny-draw { to { width: min(220px, 50vw); } }
+@media (prefers-reduced-motion: reduce) {
+  .lp-ny__digit, .lp-hero.is-shown .lp-ny__digit { animation: none; opacity: 1; transform: none; filter: none; }
+  .lp-ny__rule, .lp-hero.is-shown .lp-ny__rule { animation: none; width: min(220px, 50vw); }
+}
