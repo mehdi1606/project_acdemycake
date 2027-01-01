@@ -5541,11 +5541,22 @@
     "leakSearch": "Nom ou e-mail du membre",
     "leakReason": "Ce qui a été trouvé et où (indiqué au membre dans l’e-mail)"
   },
+  "berryGame": {
+    "play": "Jouer en attendant",
+    "rule": "Attrapez les fraises dans la marmite. Trois fraises perdues et la partie s’arrête.",
+    "over": "Quelle récolte !",
+    "result": "Bocaux scellés : {{jars}}. Votre meilleur score : {{best}}.",
+    "again": "Rejouer",
+    "exit": "Quitter le jeu",
+    "jars": "Bocaux scellés",
+    "lives": "{{n}} vies restantes",
+    "back": "Nous sommes de retour ! Entrer"
+  },
   "maintenance": {
     "adminBar": "Maintenance activée : seuls les admins peuvent utiliser le site. Désactivez-la ici.",
     "kicker": "SARALÖWE Academy",
-    "title": "Quelque chose de délicieux est au four",
-    "text": "Nous améliorons la plateforme pour vous. Elle sera prête très bientôt : cette page s’ouvrira d’elle-même dès notre retour.",
+    "title": "La saison des fraises arrive",
+    "text": "Laissez-nous vous préparer quelque chose. La plateforme revient très bientôt avec un nouveau décor : cette page s’ouvrira d’elle-même.",
     "hint": "Vos cours, votre progression et vos achats sont en sécurité."
   },
   "boutique": {
@@ -5911,7 +5922,7 @@
     "title": "Pilotage de la plateforme",
     "sub": "Des interrupteurs qui modifient tout le site d’un coup. Ils prennent effet en quelques secondes.",
     "maintenance": "Maintenance",
-    "maintenanceText": "Le site est fermé : les membres et les visiteurs voient un écran « quelque chose est au four ». Vous et les autres admins pouvez toujours vous connecter et tout utiliser.",
+    "maintenanceText": "Le site est fermé : les membres et les visiteurs voient un écran « la saison des fraises arrive ». Vous et les autres admins pouvez toujours vous connecter et tout utiliser.",
     "maintenanceOn": "Activée : le site est fermé aux membres.",
     "maintenanceOff": "Désactivée : le site est ouvert.",
     "hold": "Boutique en pause",

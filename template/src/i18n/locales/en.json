@@ -5528,11 +5528,22 @@
     "leakSearch": "Member's name or email",
     "leakReason": "What was found and where (shown to the member in the email)"
   },
+  "berryGame": {
+    "play": "Play while you wait",
+    "rule": "Catch the strawberries in the pan. Lose three and the round is over.",
+    "over": "What a harvest!",
+    "result": "Jars sealed: {{jars}}. Your best score: {{best}}.",
+    "again": "Play again",
+    "exit": "Leave the game",
+    "jars": "Jars sealed",
+    "lives": "{{n}} lives left",
+    "back": "We are back! Enter the platform"
+  },
   "maintenance": {
     "adminBar": "Maintenance is on: only admins can use the site. Switch it off here.",
     "kicker": "SARALÖWE Academy",
-    "title": "Something delicious is baking",
-    "text": "We are improving the platform for you. It will be ready very soon: this page opens by itself as soon as we are back.",
+    "title": "Strawberry season is coming",
+    "text": "Let us prepare something for you. The platform will be back very soon with a new look: this page opens by itself.",
     "hint": "Your courses, progress and purchases are safe."
   },
   "boutique": {
@@ -5894,7 +5905,7 @@
     "title": "Platform control",
     "sub": "Switches that change the whole site at once. They take effect within a few seconds.",
     "maintenance": "Maintenance",
-    "maintenanceText": "The site is closed: members and visitors see a \"something is baking\" screen. You and the other admins can still sign in and use everything.",
+    "maintenanceText": "The site is closed: members and visitors see a \"strawberry season is coming\" screen. You and the other admins can still sign in and use everything.",
     "maintenanceOn": "On: the site is closed to members.",
     "maintenanceOff": "Off: the site is open.",
     "hold": "Boutique on hold",

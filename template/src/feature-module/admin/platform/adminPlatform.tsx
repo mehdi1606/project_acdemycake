@@ -1,6 +1,6 @@
 /**
  * Admin: platform switches.
- *  - Maintenance: only admins can use the site; everyone else sees the "something is baking" screen.
+ *  - Maintenance: only admins can use the site; everyone else sees the "strawberry season is coming" screen.
  *  - Boutique on hold: the boutique shows the brand boxes and "coming soon" until it is opened.
  *  - Lives open to free accounts: free accounts book a seat and watch, like members.
  *  - My Business launched: until then members see a trailer and can pre-register; launching notifies them.
@@ -70,7 +70,7 @@ const AdminPlatform: React.FC = () => {
             <span className="ap-card__icon"><i className="isax isax-cake" /></span>
             <div className="ap-card__body">
               <h2>{t('adminPlatform.maintenance', 'Maintenance')}</h2>
-              <p>{t('adminPlatform.maintenanceText', 'The site is closed: members and visitors see a "something is baking" screen. You and the other admins can still sign in and use everything.')}</p>
+              <p>{t('adminPlatform.maintenanceText', 'The site is closed: members and visitors see a "strawberry season is coming" screen. You and the other admins can still sign in and use everything.')}</p>
               <p className="ap-card__state">
                 {s == null ? t('common.loading', 'Loading…') : s.maintenance
                   ? <><i className="isax isax-warning-2" /> {t('adminPlatform.maintenanceOn', 'On: the site is closed to members.')}</>
