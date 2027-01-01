@@ -15,8 +15,6 @@ import './entrance.css';
 const KEY = 'sl-space';
 export const STORE_URL = '/commandes/';
 const IMG = '/assets/img/entrance/';
-// Set here, not in the CSS file: the build tool would try to bundle them from src.
-const GATE_ART = { '--riad': `url(${IMG}riad.webp)`, '--mono': `url(${IMG}monogram.png)` } as React.CSSProperties;
 type Space = 'student' | 'client';
 
 const robot = () => typeof navigator !== 'undefined'
@@ -58,32 +56,27 @@ const EntranceGate: React.FC = () => {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     window.setTimeout(() => { if (s === 'client') window.location.href = STORE_URL; else setOpen(false); }, reduce ? 0 : 1000);
   };
-  const Half = ({ s, art, kicker, name, text, first }: { s: Space; art: string; kicker: string; name: string; text: string; first?: boolean }) => (
-    <button type="button" className={`sl-half sl-half--${s}${going === s ? ' is-open' : going ? ' is-left' : ''}`} onClick={() => pick(s)} autoFocus={first}>
-      <span className="sl-half__toile" aria-hidden />
-      <span className="sl-half__art" style={{ ['--art' as string]: `url(${art})` }} aria-hidden />
-      <span className="sl-half__copy">
-        <span className="sl-half__kicker">{kicker}</span>
-        <b className="sl-half__name">{name}</b>
-        <span className="sl-half__text">{text}</span>
-        <span className="sl-half__enter">{t('entrance.enter', 'Enter')} <i aria-hidden>{rtl ? '←' : '→'}</i></span>
-      </span>
+  const Door = ({ s, art, name, lines, cta, first }: { s: Space; art: string; name: string; lines: string[]; cta: string; first?: boolean }) => (
+    <button type="button" className={`sl-door sl-door--${s}${going === s ? " is-open" : going ? " is-left" : ""}`} onClick={() => pick(s)} autoFocus={first}>
+      <img className="sl-door__oval" src={IMG + art} alt="" aria-hidden draggable={false} />
+      <b className="sl-door__name">{name}</b>
+      <span className="sl-door__text">{lines.map((l) => <span key={l}>{l}</span>)}</span>
+      <span className="sl-door__cta">{cta}</span>
     </button>
   );
 
   // Rendered on <body> so no part of the home page (countdown, bottom bar) can sit above it.
   return createPortal(
-    <div className={`sl-gate${going ? ' is-going' : ''}`} style={GATE_ART} role="dialog" aria-modal="true" aria-labelledby="sl-gate-title" dir={rtl ? 'rtl' : 'ltr'}>
-      <Half s="student" first art="/assets/img/entrance/lion.webp" kicker={t('entrance.student', 'I am a student')} name={t('entrance.studentDoor', 'The Academy')} text={t('entrance.studentText', 'Courses, masterclasses, ebooks and certificates')} />
-      <Half s="client" art="/assets/img/entrance/gateau.webp" kicker={t('entrance.client', 'I am a client')} name={t('entrance.clientDoor', 'The Atelier')} text={t('entrance.clientText', 'Your made-to-order cake')} />
-      <div className="sl-gate__medal">
-        <span className="sl-gate__mono" aria-hidden />
-        <p className="sl-gate__welcome">{t('entrance.welcome', 'Welcome to the House of')}</p>
-        <p className="sl-gate__brand">SARALÖWE</p>
-        <h1 id="sl-gate-title">{t('entrance.title', 'Which door will you enter?')}</h1>
+    <div className={`sl-gate${going ? " is-going" : ""}`} role="dialog" aria-modal="true" aria-labelledby="sl-gate-title" dir={rtl ? "rtl" : "ltr"}>
+      <div className="sl-gate__card">
+        <img className="sl-gate__logo" src={IMG + "logo-crimson.webp"} alt="SARALÖWE · Couture pastry" draggable={false} />
+        <p className="sl-gate__welcome">{t("entrance.welcomeMaison", "Welcome to the Maison")}</p>
+        <h1 id="sl-gate-title" className="sl-gate__sr">{t("entrance.title", "Which door will you enter?")}</h1>
+        <div className="sl-gate__doors">
+          <Door s="client" first art="oval-cake.webp" name={t("entrance.boutiqueDoor", "The Boutique")} lines={[t("entrance.boutiqueText1", "Made-to-order cakes, macarons and signature creations."), t("entrance.boutiqueText2", "Custom orders, events and buffet bookings.")]} cta={t("entrance.boutiqueCta", "Discover & order")} />
+          <Door s="student" art="oval-apron.webp" name={t("entrance.academyDoor", "The Academy")} lines={[t("entrance.academyText1", "Online and in-person courses, masterclasses, lives, e-books and certificates."), t("entrance.academyText2", "Community, forum, contests and challenges.")]} cta={t("entrance.academyCta", "Enter the Academy")} />
+        </div>
       </div>
-      <div className="sl-gate__dust" aria-hidden>{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
-      <p className="sl-gate__note">{t('entrance.note', 'We remember your choice on this device.')}</p>
     </div>,
     document.body,
   );

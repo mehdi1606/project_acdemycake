@@ -1,136 +1,81 @@
-/* SARALÖWE · The entrance: the screen split in two halves, blush pink for the Académie and burgundy for
-   the Atelier, the Maison's medallion sitting on the seam. The chosen half opens to fill the screen. */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:wght@400;500&family=Pinyon+Script&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap');
+
+/* SARALÖWE · The entrance: an ivory card with a double crimson frame on blush pink, the Maison's logo,
+   and two oval drawings, La Boutique (cake orders) and L'Académie. */
 .sl-gate {
-  --blush: #f8dfe6; --blush-2: #f1c9d5; --rose: #c9506f; --wine: #6b1a33; --wine-2: #3d0b1c;
-  --gold: #e6c98d; --gold-2: #c49a52; --gold-3: #fff0cf; --ivory: #fffaf6;
+  --pink: #fddce5; --ivory: #fdf8f5; --crimson: #b20230; --crimson-d: #8e0226; --ink: #3a0a16;
+  --serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
   position: fixed; inset: -48px; /* larger than the screen: the page zoom can leave a strip at the edges */
-  z-index: 2147483000; display: flex; overflow: hidden; isolation: isolate;
-  background: var(--wine-2); animation: slGateIn .6s ease both;
+  z-index: 2147483000; display: flex; overflow: auto; padding: calc(48px + 2.6vmin);
+  background: var(--pink); color: var(--ink); font-family: var(--serif);
+  animation: slGateIn .6s ease both;
 }
-.sl-gate--go { background: var(--wine-2); }
+.sl-gate--go { background: var(--pink); }
+.sl-gate[dir="rtl"] { --serif: 'Amiri', 'Cormorant Garamond', serif; }
 
-/* ── The two halves ─────────────────────────────────────────── */
-.sl-half {
-  position: relative; flex: 1 1 0; min-width: 0; padding: 48px 0; border: 0; overflow: hidden;
-  display: flex; align-items: flex-end; justify-content: center; cursor: pointer; font: inherit; outline: none;
-  transition: flex-grow .9s cubic-bezier(.7, 0, .2, 1);
-  animation: slGateIn 1s ease both;
+.sl-gate, .sl-gate *, .sl-gate *::before { box-sizing: border-box; }
+
+/* The card and its double frame */
+.sl-gate__card {
+  position: relative; margin: auto; width: 100%; max-width: 1480px; min-height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: clamp(20px, 3.6vh, 48px) clamp(20px, 4vw, 72px) clamp(24px, 4.6vh, 56px);
+  background: var(--ivory); border: 2px solid var(--crimson);
+  box-shadow: 0 24px 60px -30px rgba(142, 2, 38, .35);
 }
-.sl-half:first-child { padding-inline-start: 48px; }
-.sl-half:nth-child(2) { padding-inline-end: 48px; animation-delay: .12s; }
-.sl-half--student { background: radial-gradient(90% 80% at 50% 35%, #fff1f4 0%, var(--blush) 45%, var(--blush-2) 100%); color: var(--wine); }
-.sl-half--client { background: radial-gradient(90% 80% at 50% 35%, #7e2241 0%, var(--wine) 45%, var(--wine-2) 100%); color: var(--ivory); }
+.sl-gate__card::before { content: ""; position: absolute; inset: 6px; border: 1px solid var(--crimson); pointer-events: none; }
 
-/* The riad toile: burgundy lines on the pink side, gold lines on the burgundy side */
-.sl-half__toile {
-  position: absolute; inset: 0; opacity: .13; pointer-events: none;
-  -webkit-mask: var(--riad) center 30% / cover no-repeat; mask: var(--riad) center 30% / cover no-repeat;
-  animation: slScene 30s ease-in-out infinite alternate;
+.sl-gate__logo { display: block; width: min(22vw, 32vh, 330px); min-width: 190px; height: auto; user-select: none; animation: slRise .8s .1s ease both; }
+.sl-gate__welcome { margin: 4px 0 0; font: 400 min(3.1vw, 5vh, 44px)/1.2 'Pinyon Script', cursive; color: var(--crimson); animation: slRise .8s .2s ease both; }
+.sl-gate[dir="rtl"] .sl-gate__welcome { font: italic 400 clamp(26px, 2.6vw, 38px)/1.4 'Amiri', serif; }
+.sl-gate__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The two doors */
+.sl-gate__doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 96px); width: 100%; max-width: 1240px; margin-top: clamp(12px, 3vh, 40px); }
+.sl-door {
+  display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; text-align: center; cursor: pointer; outline: none;
+  animation: slRise .9s .3s ease both; transition: opacity .4s;
 }
-.sl-half--student .sl-half__toile { background: var(--wine); }
-.sl-half--client .sl-half__toile { background: var(--gold); opacity: .16; }
-
-/* The illustration of each world, large and free (no frame) */
-.sl-half__art {
-  position: absolute; left: 50%; top: 12%; width: min(78%, 520px); height: 50%; transform: translateX(-50%);
-  -webkit-mask: var(--art) center / contain no-repeat, radial-gradient(closest-side, #000 72%, transparent 100%); -webkit-mask-composite: source-in;
-  mask: var(--art) center / contain no-repeat intersect, radial-gradient(closest-side, #000 72%, transparent 100%);
-  transition: transform .9s cubic-bezier(.2, .7, .2, 1);
+.sl-door--student { animation-delay: .42s; }
+.sl-door__oval { display: block; width: min(16.5vw, 24vh, 280px); min-width: 130px; height: auto; user-select: none; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.sl-door__name { margin-top: clamp(8px, 1.6vh, 18px); font: italic 600 min(4.4vw, 6.4vh, 66px)/1.05 var(--serif); color: var(--crimson); }
+.sl-gate[dir="rtl"] .sl-door__name { font-style: normal; font-weight: 700; }
+.sl-door__text { display: flex; flex-direction: column; flex: 1; gap: 4px; margin-top: clamp(8px, 1.4vh, 14px); font: 400 min(1.45vw, 2.5vh, 21px)/1.38 'EB Garamond', var(--serif); color: #2a0810; }
+.sl-gate[dir="rtl"] .sl-door__text { font-family: var(--serif); }
+.sl-door__cta {
+  display: inline-block; margin-top: clamp(12px, 2.8vh, 32px); min-width: min(100%, 440px); padding: min(1.4vh, 12px) 32px; border-radius: 14px;
+  background: var(--crimson); color: var(--ivory); font: 500 min(1.9vw, 3.2vh, 28px)/1.3 'EB Garamond', var(--serif); letter-spacing: .02em;
+  box-shadow: 0 6px 16px -8px rgba(142, 2, 38, .6); transition: background .3s, transform .3s;
 }
-.sl-half--student .sl-half__art { background: linear-gradient(160deg, var(--rose), var(--wine) 70%); }
-.sl-half--client .sl-half__art { background: linear-gradient(160deg, var(--gold-3), var(--gold) 40%, var(--gold-2)); filter: drop-shadow(0 0 14px rgba(230, 201, 141, .25)); }
-
-.sl-half__copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 360px; padding: 0 24px 9vh; text-align: center; }
-.sl-half__kicker { font-size: 11px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--rose); }
-.sl-half--client .sl-half__kicker { color: var(--gold); }
-:where([dir="rtl"]) .sl-half__kicker { letter-spacing: 0; font-size: 13px; }
-.sl-half__name { font: italic 500 clamp(30px, 4.2vw, 50px)/1.1 'Playfair Display', serif; }
-.sl-half__text { font-size: 14px; line-height: 1.55; opacity: .78; }
-.sl-half__enter {
-  position: relative; display: inline-flex; align-items: center; gap: 10px; margin-top: 12px; padding-bottom: 6px;
-  font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
-}
-.sl-half__enter::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(.35); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
-.sl-half__enter i { font-style: normal; transition: transform .4s; }
-.sl-half--client .sl-half__enter { color: var(--gold); }
-
 @media (hover: hover) {
-  .sl-gate:not(.is-going) .sl-half:hover { flex-grow: 1.22; }
-  .sl-half:hover .sl-half__art { transform: translateX(-50%) scale(1.05); }
-  .sl-half:hover .sl-half__enter::after { transform: scaleX(1); }
-  .sl-half:hover .sl-half__enter i { transform: translateX(5px); }
-  :where([dir="rtl"]) .sl-half:hover .sl-half__enter i { transform: translateX(-5px); }
+  .sl-door:hover .sl-door__oval { transform: scale(1.04) rotate(-1deg); }
+  .sl-door:hover .sl-door__cta { background: var(--crimson-d); transform: translateY(-2px); }
 }
-.sl-half:focus-visible .sl-half__enter::after { transform: scaleX(1); height: 2px; }
+.sl-door:focus-visible .sl-door__cta { outline: 2px solid var(--crimson); outline-offset: 4px; }
 
-/* ── The medallion on the seam ──────────────────────────────── */
-.sl-gate__medal {
-  position: absolute; left: 50%; top: 46%; z-index: 3; width: 290px; aspect-ratio: 1; transform: translate(-50%, -50%);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, #fff 0%, var(--ivory) 55%, #fbeef0 100%); color: var(--wine); text-align: center;
-  box-shadow: 0 0 0 6px var(--ivory), 0 0 0 7px var(--gold-2), 0 0 0 13px rgba(255, 250, 246, .55), 0 0 0 14px rgba(196, 154, 82, .5), 0 30px 70px -20px rgba(40, 6, 18, .55);
-  pointer-events: none; animation: slMedal 1.1s .3s cubic-bezier(.2, .7, .2, 1) both; transition: opacity .4s;
-}
-.sl-gate__mono {
-  display: block; width: 44px; height: 72px; margin-bottom: 8px;
-  background: linear-gradient(115deg, #9a6b2c 0%, var(--gold-2) 30%, #e2bd76 45%, var(--gold-2) 60%, #9a6b2c 100%) 0 0 / 300% 100%;
-  -webkit-mask: var(--mono) center / contain no-repeat; mask: var(--mono) center / contain no-repeat;
-  animation: slFoil 6s 1s ease-in-out infinite;
-}
-.sl-gate__welcome { margin: 0; font: italic 400 14px/1.3 'Playfair Display', serif; color: var(--rose); }
-.sl-gate__brand { margin: 2px 0 8px; padding-inline-start: .14em; font: 500 32px/1.05 'Playfair Display', serif; letter-spacing: .14em; color: var(--wine); }
-.sl-gate__medal h1 { margin: 0; padding-top: 8px; border-top: 1px solid rgba(196, 154, 82, .6); font: 400 13px/1.4 'Playfair Display', serif; color: var(--wine); }
+/* Going through: the chosen door's drawing grows, the rest fades */
+.sl-gate.is-going .sl-door.is-left { opacity: .25; }
+.sl-gate.is-going .sl-door.is-open .sl-door__oval { transform: scale(1.12); }
+.sl-gate.is-going { animation: slOut .45s .6s ease both; }
 
-/* Gold dust, rising over both halves */
-.sl-gate__dust { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.sl-gate__dust i { position: absolute; bottom: 40px; width: 3px; height: 3px; border-radius: 50%; background: var(--gold-3); box-shadow: 0 0 8px 2px rgba(230, 201, 141, .55); opacity: 0; animation: slDust 12s linear infinite; }
-.sl-gate__dust i:nth-child(1) { left: 8%; } .sl-gate__dust i:nth-child(2) { left: 17%; animation-delay: 3s; animation-duration: 14s; }
-.sl-gate__dust i:nth-child(3) { left: 26%; animation-delay: 6s; } .sl-gate__dust i:nth-child(4) { left: 35%; animation-delay: 1.5s; animation-duration: 15s; }
-.sl-gate__dust i:nth-child(5) { left: 44%; animation-delay: 8s; } .sl-gate__dust i:nth-child(6) { left: 53%; animation-delay: 4.5s; animation-duration: 13s; }
-.sl-gate__dust i:nth-child(7) { left: 62%; animation-delay: 9.5s; } .sl-gate__dust i:nth-child(8) { left: 71%; animation-delay: 2.5s; animation-duration: 16s; }
-.sl-gate__dust i:nth-child(9) { left: 80%; animation-delay: 7s; } .sl-gate__dust i:nth-child(10) { left: 88%; animation-delay: .8s; animation-duration: 13s; }
-.sl-gate__dust i:nth-child(11) { left: 94%; animation-delay: 5.5s; } .sl-gate__dust i:nth-child(12) { left: 3%; animation-delay: 11s; }
-
-.sl-gate__note { position: absolute; left: 50%; bottom: 66px; z-index: 3; margin: 0; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgba(255, 250, 246, .85); font-size: 11px; color: var(--wine); white-space: nowrap; pointer-events: none; }
-
-/* ── Going through: the chosen half opens over the whole screen ── */
-.sl-gate.is-going .sl-half.is-open { flex-grow: 30; }
-.sl-gate.is-going .sl-half.is-left { flex-grow: .0001; }
-.sl-gate.is-going .sl-gate__medal, .sl-gate.is-going .sl-gate__note { opacity: 0; }
-.sl-gate.is-going .sl-half.is-open .sl-half__art { transform: translateX(-50%) scale(1.12); }
-.sl-gate.is-going { animation: slOut .4s .75s ease both; }
-
-/* ── Phones: the halves stack, the medallion sits on the seam ── */
+/* Phones: the two doors stack */
 @media (max-width: 760px) {
-  .sl-gate { flex-direction: column; }
-  .sl-half { padding: 0 48px; }
-  .sl-half:first-child { padding: 48px 48px 0; align-items: flex-start; justify-content: flex-start; }
-  .sl-half:nth-child(2) { padding: 0 48px 48px; align-items: flex-end; justify-content: flex-end; }
-  .sl-half__art { height: 44%; width: 42%; }
-  .sl-half--student .sl-half__art { top: 24%; left: 70%; }
-  .sl-half--client .sl-half__art { top: auto; bottom: 22%; left: 30%; }
-  .sl-half__copy { gap: 3px; max-width: 58%; padding: 0 18px; }
-  .sl-half--student .sl-half__copy { margin-top: 15vh; align-items: flex-start; text-align: start; }
-  .sl-half--client .sl-half__copy { margin-bottom: 12vh; align-items: flex-end; text-align: end; }
-  .sl-half__name { font-size: 31px; }
-  .sl-half__text { font-size: 12.5px; }
-  .sl-half__enter { margin-top: 6px; }
-  .sl-gate__medal { top: 50%; width: 178px; padding: 16px; }
-  .sl-gate__mono { width: 28px; height: 46px; margin-bottom: 3px; }
-  .sl-gate__welcome { font-size: 10.5px; }
-  .sl-gate__brand { font-size: 20px; margin-bottom: 4px; }
-  .sl-gate__medal h1 { font-size: 10px; padding-top: 4px; }
-  .sl-gate__note { bottom: 60px; font-size: 10px; }
+  .sl-gate { padding: calc(48px + 10px); }
+  .sl-gate__card { padding: 26px 18px 30px; justify-content: flex-start; }
+  .sl-gate__logo { width: 180px; min-width: 0; }
+  .sl-gate__welcome { font-size: 30px; margin-top: 6px; }
+  .sl-gate__doors { grid-template-columns: 1fr; gap: 24px; margin-top: 12px; }
+  .sl-door__oval { width: 104px; min-width: 0; }
+  .sl-door__name { margin-top: 6px; font-size: 36px; }
+  .sl-door__text { margin-top: 6px; gap: 2px; font-size: 15px; }
+  .sl-door__cta { margin-top: 12px; min-width: 240px; padding: 9px 24px; font-size: 19px; }
 }
 
 @keyframes slGateIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slOut { to { opacity: 0; } }
-@keyframes slMedal { from { opacity: 0; transform: translate(-50%, -50%) scale(.8); } to { opacity: 1; transform: translate(-50%, -50%); } }
-@keyframes slFoil { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
-@keyframes slScene { from { transform: scale(1); } to { transform: scale(1.08) translate3d(-1%, -1%, 0); } }
-@keyframes slDust { 0% { opacity: 0; transform: translateY(0); } 10% { opacity: .9; } 85% { opacity: .5; } 100% { opacity: 0; transform: translateY(-105vh) translateX(20px); } }
+@keyframes slRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .sl-gate, .sl-gate *, .sl-gate *::before, .sl-gate *::after { animation: none !important; transition: none !important; }
-  .sl-gate__dust { display: none; }
 }

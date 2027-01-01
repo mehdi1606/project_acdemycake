@@ -6950,6 +6950,15 @@
     "welcome": "Welcome to the House of",
     "studentDoor": "The Academy",
     "clientDoor": "The Atelier",
-    "enter": "Enter"
+    "enter": "Enter",
+    "welcomeMaison": "Welcome to the Maison",
+    "boutiqueDoor": "The Boutique",
+    "boutiqueText1": "Made-to-order cakes, macarons and signature creations.",
+    "boutiqueText2": "Custom orders, events and buffet bookings.",
+    "boutiqueCta": "Discover & order",
+    "academyDoor": "The Academy",
+    "academyText1": "Online and in-person courses, masterclasses, lives, e-books and certificates.",
+    "academyText2": "Community, forum, contests and challenges.",
+    "academyCta": "Enter the Academy"
   }
 }

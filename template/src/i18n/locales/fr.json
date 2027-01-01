@@ -6976,6 +6976,15 @@
     "welcome": "Bienvenue à la Maison",
     "studentDoor": "L’Académie",
     "clientDoor": "L’Atelier",
-    "enter": "Entrer"
+    "enter": "Entrer",
+    "welcomeMaison": "Bienvenue à la Maison",
+    "boutiqueDoor": "La Boutique",
+    "boutiqueText1": "Gâteaux sur mesure, macarons et créations signature.",
+    "boutiqueText2": "Commandes personnalisées, événements et réservation de buffets.",
+    "boutiqueCta": "Découvrir & commander",
+    "academyDoor": "L’Académie",
+    "academyText1": "Cours en ligne et en présentiel, masterclasses, lives, e-books et certificats.",
+    "academyText2": "Communauté, forum, concours et challenges.",
+    "academyCta": "Accéder à l’Académie"
   }
 }
