@@ -45,7 +45,7 @@
 }
 .sl-mnt__btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
 .sl-mnt__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.sl-mnt .sl-mnt__back { position: fixed; left: 50%; bottom: 26px; z-index: 4; margin: 0; transform: translateX(-50%); white-space: nowrap; }
+.sl-mnt .sl-mnt__back { position: fixed; left: 50%; top: 146px; z-index: 4; margin: 0; transform: translateX(-50%); white-space: nowrap; }
 .sl-mnt.is-playing { overflow: hidden; }
 .sl-mnt.is-playing .sl-mnt__stage { visibility: hidden; }
 .sl-mnt.is-playing .sl-mnt__drip { z-index: 4; } /* the fruit drops out from behind the jam */

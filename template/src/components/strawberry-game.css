@@ -32,6 +32,7 @@
   .sl-bg__lives { gap: 3px; } .sl-bg__lives img { width: 25px; }
   .sl-bg__score b { font-size: 46px; } .sl-bg__tube { width: 92px; }
   .sl-bg__jars { margin-inline-end: 50px; gap: 5px; } .sl-bg__jars img { width: 26px; } .sl-bg__jars b { font-size: 26px; }
+  .sl-mnt .sl-mnt__back { top: 136px; }
   .sl-bg__close { right: 12px; } .sl-bg__hint { font-size: 24px; }
 }
 @keyframes slBgHint { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
