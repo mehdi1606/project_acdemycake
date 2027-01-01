@@ -5530,14 +5530,14 @@
   },
   "berryGame": {
     "play": "Play while you wait",
-    "rule": "Catch the strawberries in the coupe. Lose three ruby ones and the round is over.",
-    "over": "What a harvest!",
-    "result": "Coupes filled: {{jars}}. Your best score: {{best}}.",
+    "rule": "Catch only the strawberry shown at the top. A wrong one, or a missed one, costs a life.",
+    "over": "So close!",
+    "result": "Your best score: {{best}}. Every 10 points give a life back.",
     "again": "Play again",
     "exit": "Leave the game",
-    "jars": "Coupes filled",
     "lives": "{{n}} lives left",
-    "back": "We are back! Enter the platform"
+    "back": "We are back! Enter the platform",
+    "record": "A new record!"
   },
   "maintenance": {
     "adminBar": "Maintenance is on: only admins can use the site. Switch it off here.",

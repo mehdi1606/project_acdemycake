@@ -42,7 +42,7 @@
 
 .sl-mnt.is-playing { overflow: hidden; }
 .sl-mnt.is-playing .sl-mnt__stage { visibility: hidden; }
-.sl-mnt .sl-mnt__back { position: fixed; left: 50%; top: 196px; z-index: 4; margin: 0; transform: translateX(-50%); white-space: nowrap; }
+.sl-mnt .sl-mnt__back { position: fixed; left: 50%; top: 212px; z-index: 4; margin: 0; transform: translateX(-50%); white-space: nowrap; }
 
 @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   .sl-mnt { --u: min(1.9vw, 1.05vh); }
@@ -51,7 +51,7 @@
   .sl-mnt[dir="rtl"] .sl-mnt__title { font-size: clamp(36px, min(13vw, 7vh), 92px); }
   .sl-mnt__text { margin-top: 22px; max-width: 17.5em; font-size: clamp(18px, 3vw, 26px); }
   .sl-mnt__btn { margin-top: 32px; }
-  .sl-mnt .sl-mnt__back { top: 158px; }
+  .sl-mnt .sl-mnt__back { top: 176px; }
   .sl-mnt__hint { margin-top: 24px; max-width: 16em; font-size: clamp(16px, 2.4vw, 21px); }
 }
 
