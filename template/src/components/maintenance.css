@@ -32,6 +32,12 @@
 .sl-mnt[dir="rtl"] .sl-mnt__title { font-style: normal; font-weight: 700; font-size: calc(var(--u) * 9.4); line-height: 1.35; letter-spacing: 0; }
 .sl-mnt[dir="rtl"] .sl-mnt__hint { font-style: normal; }
 
+/* the highest score of all players */
+.sl-mnt__record { margin: calc(var(--u) * 2) 0 0; font: italic 500 max(18px, calc(var(--u) * 2.1))/1.2 var(--serif); color: var(--ink); animation: slMntRise 1.1s 1.25s cubic-bezier(.16, 1, .3, 1) both; }
+.sl-mnt__record b { margin-inline-start: .25em; font-size: 1.45em; font-weight: 500; font-variant-numeric: lining-nums; }
+.sl-mnt[dir="rtl"] .sl-mnt__record { font-style: normal; }
+.sl-mnt__record + .sl-mnt__hint { margin-top: calc(var(--u) * 1); }
+
 /* a glazed button: coulis under a clear shine */
 .sl-mnt__btn {
   position: relative; overflow: hidden; margin-top: calc(var(--u) * 3.4); padding: max(13px, calc(var(--u) * 1.6)) max(34px, calc(var(--u) * 4.4)); border: 0; border-radius: 99px; cursor: pointer;
@@ -59,6 +65,8 @@
   .sl-mnt__text { margin-top: 22px; max-width: 17.5em; font-size: clamp(18px, 3vw, 26px); }
   .sl-mnt__btn { margin-top: 32px; }
   .sl-mnt .sl-mnt__back { top: 176px; }
+  .sl-mnt__record { margin-top: 22px; font-size: clamp(18px, 2.6vw, 23px); }
+  .sl-mnt__record + .sl-mnt__hint { margin-top: 10px; }
   .sl-mnt__hint { margin-top: 24px; max-width: 16em; font-size: clamp(16px, 2.4vw, 21px); }
 }
 

@@ -53,6 +53,7 @@ public class BoutiqueService {
 
     private final NamedParameterJdbcTemplate jdbc;
     private final SettingsService settings;
+    private final BerryGameService berryGame;
     private final FileStorageService files;
     private final UserService userService;
     private final UserRepository userRepository;
@@ -69,7 +70,7 @@ public class BoutiqueService {
 
     public Map<String, Object> status() {
         return Map.of("maintenance", settings.isMaintenance(), "boutiqueOnHold", settings.isBoutiqueOnHold(),
-                "livesOpenToFree", settings.isLivesOpenToFree(), "businessLaunched", settings.isBusinessLaunched());
+                "livesOpenToFree", settings.isLivesOpenToFree(), "businessLaunched", settings.isBusinessLaunched(), "berryBest", berryGame.best());
     }
 
     public Map<String, Object> publicBrands(UserPrincipal me) {

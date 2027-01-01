@@ -5,10 +5,12 @@
  * the right one go, costs a life (one per row at most); three and it is over. The rows get fast quickly up to
  * about ten points, an average round, then only slowly: a very good player can pass a hundred.
  * Every ten points give a lost life back.
- * Runs entirely in the browser (the server is closed): the best score stays on this device.
+ * The player's own best stays on this device; the highest score of all players is kept by the server
+ * (the one thing it still answers while closed). Without a connection the game works all the same.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import boutiqueService from '../services/api/boutique.service';
 import './strawberry-game.css';
 
 const IMG = `${process.env.PUBLIC_URL}/assets/img/fraise/`;
@@ -28,7 +30,7 @@ const readBest = () => { try { return Number(localStorage.getItem(BEST)) || 0; }
 const load = (f: string) => { const i = new Image(); i.src = `${IMG}${f}.webp`; return i; };
 const pick = (not?: Kind): Kind => { const l = KINDS.filter((k) => k !== not); return l[Math.floor(Math.random() * l.length)]; };
 
-const StrawberryGame: React.FC<{ onExit: () => void }> = ({ onExit }) => {
+const StrawberryGame: React.FC<{ onExit: () => void; record: number; onRecord: (n: number) => void }> = ({ onExit, record, onRecord }) => {
   const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), cup = useRef<HTMLImageElement>(null);
   const [round, setRound] = useState(0);
@@ -38,7 +40,8 @@ const StrawberryGame: React.FC<{ onExit: () => void }> = ({ onExit }) => {
   const [over, setOver] = useState(false);
   const [best, setBest] = useState(readBest);
   const [hint, setHint] = useState(true);
-  const again = useCallback(() => { setScore(0); setLives(LIVES); setOver(false); setRound((r) => r + 1); }, []);
+  const [top, setTop] = useState(false); // this round set the highest score of all players
+  const again = useCallback(() => { setScore(0); setLives(LIVES); setOver(false); setTop(false); setRound((r) => r + 1); }, []);
 
   useEffect(() => {
     const el = box.current, cv = canvas.current, g = cv?.getContext('2d'), pot = cup.current;
@@ -53,6 +56,12 @@ const StrawberryGame: React.FC<{ onExit: () => void }> = ({ onExit }) => {
     };
     fit(); window.addEventListener('resize', fit);
 
+    let ticket: Promise<string | null> | null = boutiqueService.gameStart().then((s) => { onRecord(s.best); return s.ticket; }).catch(() => null);
+    const send = () => { // once per round, also when the player leaves in the middle of it
+      const mine = ticket; ticket = null; if (!mine || pts < 1) return;
+      const total = pts;
+      mine.then((id) => (id ? boutiqueService.gameFinish(id, total) : null)).then((r) => { if (r) { onRecord(r.best); setTop(r.top); } }).catch(() => undefined);
+    };
     const first = round === 0;
     let x = W / 2, aim = x, key = 0, pts = 0, left = LIVES, time = 0, bump = 0, shake = 0, raf = 0, last = performance.now(), done = false;
     let row: Item[] = [], want: Kind = pick(), n = 1, wait = first ? 3.6 : 1.3, spent = false, speed = 0, sway = 0, phase = 0;
@@ -62,7 +71,7 @@ const StrawberryGame: React.FC<{ onExit: () => void }> = ({ onExit }) => {
       for (let i = 0; i < many; i++) drops.push({ x: px, y: py, vx: (Math.random() - 0.5) * 260, vy: -120 - Math.random() * 240, r: 2 + Math.random() * 5, t: 0, c });
     };
     const end = () => {
-      done = true; setOver(true); setHint(false);
+      done = true; setOver(true); setHint(false); send();
       setBest((b) => { const m = Math.max(b, pts); try { localStorage.setItem(BEST, String(m)); } catch { /* private mode */ } return m; });
     };
     const lose = () => {
@@ -134,11 +143,11 @@ const StrawberryGame: React.FC<{ onExit: () => void }> = ({ onExit }) => {
     raf = requestAnimationFrame(frame);
     const h = window.setTimeout(() => setHint(false), 4200);
     return () => {
-      cancelAnimationFrame(raf); window.clearTimeout(h); window.removeEventListener('resize', fit);
+      send(); cancelAnimationFrame(raf); window.clearTimeout(h); window.removeEventListener('resize', fit);
       el.removeEventListener('pointermove', move); el.removeEventListener('pointerdown', move);
       window.removeEventListener('keydown', down); window.removeEventListener('keyup', up);
     };
-  }, [round, onExit]);
+  }, [round, onExit, onRecord]);
 
   return (
     <div className={`sl-bg${over ? ' is-over' : ''}`} ref={box}>
@@ -150,6 +159,7 @@ const StrawberryGame: React.FC<{ onExit: () => void }> = ({ onExit }) => {
           <span className="sl-bg__lives" role="img" aria-label={t('berryGame.lives', '{{n}} lives left', { n: lives })}>
             {Array.from({ length: LIVES }, (_, i) => <i key={i} className={i < lives ? '' : 'is-lost'} />)}
           </span>
+          {record > 0 && <span className="sl-bg__record">{t('berryGame.record', 'Highest score')} {Math.max(record, score)}</span>}
         </div>
         <div className="sl-bg__order" key={`${round}-${order.n}`}>
           <img src={`${IMG}${order.k}.webp`} alt="" data-kind={order.k} />
@@ -159,9 +169,13 @@ const StrawberryGame: React.FC<{ onExit: () => void }> = ({ onExit }) => {
       {hint && !over && <p className="sl-bg__hint">{t('berryGame.rule', 'Catch only the strawberry shown above. A wrong one, or a missed one, costs a life.')}</p>}
       {over && (
         <div className="sl-bg__over" role="alertdialog" aria-labelledby="sl-bg-over">
-          <h2 id="sl-bg-over">{score > 0 && score >= best ? t('berryGame.record', 'Your best score!') : t('berryGame.over', 'So close!')}</h2>
+          <h2 id="sl-bg-over">{top ? t('berryGame.top', 'The new highest score!') : t('berryGame.over', 'So close!')}</h2>
           <p className="sl-bg__final">{score}</p>
-          <p>{t('berryGame.result', 'Your best score: {{best}}. Every 10 points give a life back.', { best })}</p>
+          <dl className="sl-bg__bests">
+            <div><dt>{t('berryGame.mine', 'Your best')}</dt><dd>{best}</dd></div>
+            {record > 0 && <div><dt>{t('berryGame.record', 'Highest score')}</dt><dd>{Math.max(record, top ? score : 0)}</dd></div>}
+          </dl>
+          <p>{t('berryGame.result', 'Every 10 points give a life back.')}</p>
           <button type="button" className="sl-mnt__btn" onClick={again} autoFocus>{t('berryGame.again', 'Play again')}</button>
           <button type="button" className="sl-bg__link" onClick={onExit}>{t('berryGame.exit', 'Leave the game')}</button>
         </div>

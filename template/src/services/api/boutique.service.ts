@@ -65,7 +65,7 @@ export interface ShopOrder {
   updatedAt?: string;
 }
 
-export interface PlatformStatus { maintenance: boolean; boutiqueOnHold: boolean; livesOpenToFree: boolean; businessLaunched: boolean }
+export interface PlatformStatus { maintenance: boolean; boutiqueOnHold: boolean; livesOpenToFree: boolean; businessLaunched: boolean; /** Highest score of all players of the maintenance game. */ berryBest?: number }
 
 export interface BrandOverview extends ShopBrand {
   counts: Record<string, number>;
@@ -140,6 +140,13 @@ export const boutiqueService = {
   async status(): Promise<PlatformStatus> {
     const r = await api.get<PlatformStatus>('/public/platform');
     return r.data;
+  },
+  /** The maintenance game: a round takes a ticket, its score is sent with it. */
+  async gameStart() {
+    return (await api.post<{ ticket: string; best: number }>('/public/platform/game/start')).data;
+  },
+  async gameFinish(ticket: string, score: number) {
+    return (await api.post<{ best: number; top: boolean }>('/public/platform/game/finish', { ticket, score })).data;
   },
   async brands() {
     const r = await api.get<{ onHold: boolean; preview: boolean; brands: ShopBrand[] }>('/public/boutique/brands');

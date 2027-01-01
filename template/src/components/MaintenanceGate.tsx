@@ -32,10 +32,11 @@ const MaintenanceGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const { user } = useAppSelector((s) => s.auth);
   const [on, setOn] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [record, setRecord] = useState(0);
   const leave = useCallback(() => setPlaying(false), []);
 
   const check = useCallback(() => {
-    boutiqueService.status().then((s) => setOn(!!s?.maintenance)).catch(() => undefined);
+    boutiqueService.status().then((s) => { setOn(!!s?.maintenance); setRecord(s?.berryBest ?? 0); }).catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -102,9 +103,10 @@ const MaintenanceGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
           {t('maintenance.text', 'Let us prepare something for you. The platform will be back very soon with a new look: this page opens by itself.')}
         </p>
         <button type="button" className="sl-mnt__btn" onClick={() => setPlaying(true)}>{t('berryGame.play', 'Play while you wait')}</button>
+        {record > 0 && <p className="sl-mnt__record">{t('berryGame.record', 'Highest score')} <b>{record}</b></p>}
         <p className="sl-mnt__hint">{t('maintenance.hint', 'Your courses, progress and purchases are safe.')}</p>
       </div>
-      {playing && <StrawberryGame onExit={leave} />}
+      {playing && <StrawberryGame onExit={leave} record={record} onRecord={setRecord} />}
       {playing && !on && (
         <button type="button" className="sl-mnt__btn sl-mnt__back" onClick={leave}>{t('berryGame.back', 'We are back! Enter the platform')}</button>
       )}

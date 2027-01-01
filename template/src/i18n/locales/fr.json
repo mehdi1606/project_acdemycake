@@ -5545,12 +5545,14 @@
     "play": "Jouer en attendant",
     "rule": "Attrapez uniquement la fraise affichée en haut. Une mauvaise fraise, ou la bonne oubliée, et vous perdez une vie.",
     "over": "Presque !",
-    "result": "Votre meilleur score : {{best}}. Tous les 10 points, une vie est rendue.",
+    "result": "Tous les 10 points, une vie est rendue.",
     "again": "Rejouer",
     "exit": "Quitter le jeu",
     "lives": "{{n}} vies restantes",
     "back": "Nous sommes de retour ! Entrer",
-    "record": "Nouveau record !"
+    "record": "Meilleur score de tous",
+    "mine": "Votre meilleur score",
+    "top": "Vous êtes en tête !"
   },
   "maintenance": {
     "adminBar": "Maintenance activée : seuls les admins peuvent utiliser le site. Désactivez-la ici.",
