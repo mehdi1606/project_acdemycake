@@ -2060,7 +2060,17 @@
       "eliteWithdraw": "Retirer la validation Elite",
       "eliteApproved": "Elite validée",
       "eliteWithdrawn": "Validation Elite retirée",
-      "eliteFailed": "Impossible de modifier la validation Elite"
+      "eliteFailed": "Impossible de modifier la validation Elite",
+      "resetFailed": "Impossible de réinitialiser le mot de passe",
+      "resetConfirm": "Un nouveau mot de passe sera créé et affiché ici une seule fois. Aucun e-mail n’est envoyé. L’utilisateur est déconnecté de tous ses appareils et l’ancien mot de passe ne fonctionne plus.",
+      "resetDone": "Envoyez-le vous-même à l’utilisateur (WhatsApp ou téléphone). Il ne sera plus affiché après la fermeture de cette fenêtre.",
+      "resetGo": "Créer le mot de passe",
+      "resetting": "Création...",
+      "copy": "Copier",
+      "copyMessage": "Copier le message",
+      "copied": "Copié",
+      "done": "Terminé",
+      "resetShare": "Bonjour {{name}}, voici votre nouveau mot de passe SARALÖWE.\nE-mail : {{email}}\nMot de passe : {{password}}\nConnectez-vous sur www.saralowe.ma puis changez-le dans les paramètres de votre profil."
     },
     "courses": {
       "title": "Gestion des cours",

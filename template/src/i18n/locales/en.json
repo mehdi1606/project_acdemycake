@@ -2056,7 +2056,17 @@
       "eliteWithdraw": "Withdraw Elite approval",
       "eliteApproved": "Elite approved",
       "eliteWithdrawn": "Elite approval withdrawn",
-      "eliteFailed": "Could not change the Elite approval"
+      "eliteFailed": "Could not change the Elite approval",
+      "resetFailed": "Could not reset the password",
+      "resetConfirm": "A new password will be created and shown here once. No email is sent. The user is signed out on all devices and the old password stops working.",
+      "resetDone": "Send it to the user yourself (WhatsApp or phone). It will not be shown again once you close this window.",
+      "resetGo": "Create new password",
+      "resetting": "Creating...",
+      "copy": "Copy",
+      "copyMessage": "Copy message",
+      "copied": "Copied",
+      "done": "Done",
+      "resetShare": "Hello {{name}}, here is your new SARALÖWE password.\nEmail: {{email}}\nPassword: {{password}}\nSign in at www.saralowe.ma then change it in your profile settings."
     },
     "courses": {
       "title": "Course Management",

@@ -100,6 +100,10 @@ const AdminUsers: React.FC = () => {
 
   // Create user state
   const [createModal, setCreateModal] = useState(false);
+  // Staff password reset: confirm first, then show the new password once.
+  const [resetUser, setResetUser] = useState<User | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetPassword, setResetPassword] = useState<string | null>(null);
   const [createForm, setCreateForm] = useState({ fullName: '', email: '', role: 'STUDENT' as 'STUDENT' | 'INSTRUCTOR' | 'ADMIN' });
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -173,6 +177,33 @@ const AdminUsers: React.FC = () => {
       message.success('User unbanned successfully');
     } catch {
       message.error('Failed to unban user');
+    }
+  };
+
+  const closeReset = () => { setResetUser(null); setResetPassword(null); };
+
+  const confirmReset = async () => {
+    if (!resetUser) return;
+    setResetBusy(true);
+    try {
+      setResetPassword(await adminService.resetUserPassword(resetUser.id));
+    } catch (e: any) {
+      message.error(e?.response?.data?.message || t('admin.users.resetFailed', 'Could not reset the password'));
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
+  const resetShareText = () => t('admin.users.resetShare',
+    'Hello {{name}}, here is your new SARALÖWE password.\nEmail: {{email}}\nPassword: {{password}}\nSign in at www.saralowe.ma then change it in your profile settings.',
+    { name: resetUser?.fullName || '', email: resetUser?.email || '', password: resetPassword || '' });
+
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      message.success(t('admin.users.copied', 'Copied'));
+    } catch {
+      message.info(text);
     }
   };
 
@@ -451,6 +482,15 @@ const AdminUsers: React.FC = () => {
                               <i className="isax isax-shield-cross" />
                             </button>
                           )}
+                          <button
+                            className="lx-btn lx-btn-outline lx-btn-sm"
+                            style={{ color: 'var(--lx-text-mid)', borderColor: 'rgba(197, 145, 44, 0.20)' }}
+                            onClick={() => { setResetPassword(null); setResetUser(user); }}
+                            title={t('admin.users.resetPassword', 'New password')}
+                            disabled={user.role === 'ADMIN'}
+                          >
+                            <i className="isax isax-key" />
+                          </button>
                           <Popconfirm
                             title="Delete User"
                             description="Are you sure? This action cannot be undone."
@@ -750,6 +790,73 @@ const AdminUsers: React.FC = () => {
         </GlassModal>
         );
       })()}
+
+      {/* ── Staff password reset ── */}
+      {resetUser && (
+        <GlassModal onClose={resetBusy ? () => {} : closeReset} maxWidth={440}>
+          <div style={{
+            padding: '20px 24px', borderBottom: '1px solid rgba(101, 28, 50,0.08)',
+            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          }}>
+            <h5 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--lx-text)' }}>
+              {t('admin.users.resetPassword', 'New password')}
+            </h5>
+            <button type="button" onClick={closeReset} disabled={resetBusy}
+              style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: 'var(--lx-text-muted)', lineHeight: 1 }}>
+              <i className="isax isax-close-circle" />
+            </button>
+          </div>
+          <div style={{ padding: 24 }}>
+            <p style={{ margin: '0 0 4px', fontWeight: 700, fontSize: 14, color: 'var(--lx-text)' }}>{resetUser.fullName}</p>
+            <p style={{ margin: '0 0 16px', fontSize: 13, color: 'var(--lx-text-muted)', wordBreak: 'break-all' }}>{resetUser.email}</p>
+            {!resetPassword ? (
+              <p style={{ fontSize: 13.5, color: 'var(--lx-text-mid)', lineHeight: 1.6, margin: 0 }}>
+                {t('admin.users.resetConfirm', 'A new password will be created and shown here once. No email is sent. The user is signed out on all devices and the old password stops working.')}
+              </p>
+            ) : (
+              <>
+                <div style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+                  padding: '14px 16px', background: 'rgba(197, 145, 44,0.06)',
+                  border: '1px solid rgba(197, 145, 44,0.20)', borderRadius: 10, marginBottom: 12,
+                }}>
+                  <code dir="ltr" style={{ fontSize: 20, letterSpacing: 1, color: 'var(--lx-text)', background: 'none' }}>{resetPassword}</code>
+                  <button type="button" className="lx-btn lx-btn-outline lx-btn-sm" onClick={() => copyText(resetPassword)}>
+                    <i className="isax isax-copy" /> {t('admin.users.copy', 'Copy')}
+                  </button>
+                </div>
+                <p style={{ fontSize: 13, color: 'var(--lx-text-mid)', lineHeight: 1.6, margin: 0 }}>
+                  {t('admin.users.resetDone', 'Send it to the user yourself (WhatsApp or phone). It will not be shown again once you close this window.')}
+                </p>
+              </>
+            )}
+          </div>
+          <div style={{
+            padding: '16px 24px', borderTop: '1px solid rgba(101, 28, 50,0.08)',
+            display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap',
+          }}>
+            {!resetPassword ? (
+              <>
+                <button type="button" className="lx-btn lx-btn-outline" onClick={closeReset} disabled={resetBusy}>
+                  {t('common.cancel', 'Cancel')}
+                </button>
+                <button type="button" className="lx-btn lx-btn-gold" onClick={confirmReset} disabled={resetBusy}>
+                  <i className="isax isax-key" /> {resetBusy ? t('admin.users.resetting', 'Creating...') : t('admin.users.resetGo', 'Create new password')}
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="lx-btn lx-btn-outline" onClick={() => copyText(resetShareText())}>
+                  <i className="isax isax-message-text" /> {t('admin.users.copyMessage', 'Copy message')}
+                </button>
+                <button type="button" className="lx-btn lx-btn-gold" onClick={closeReset}>
+                  {t('admin.users.done', 'Done')}
+                </button>
+              </>
+            )}
+          </div>
+        </GlassModal>
+      )}
 
       {/* ── Ban User Modal ── */}
       <Modal

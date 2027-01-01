@@ -152,6 +152,12 @@ class AdminService {
     await api.post(`/admin/users/${userId}/unban`);
   }
 
+  /** Staff reset: new password for the user, returned once (never emailed). */
+  async resetUserPassword(userId: string | number): Promise<string> {
+    const response = await api.post<{ password: string }>(`/admin/users/${userId}/reset-password`);
+    return response.data.password;
+  }
+
   // Create user (admin) — generates password and sends credentials email
   async createUser(data: { fullName: string; email: string; role: 'STUDENT' | 'INSTRUCTOR' | 'ADMIN' }): Promise<AdminUser> {
     // The axios interceptor already unwraps ApiResponse, so response.data is the user.

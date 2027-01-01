@@ -44,6 +44,12 @@ public interface UserService {
 
     void unbanUser(UUID userId);
 
+    /**
+     * Staff reset: gives the user a new random password, ends all their sessions and
+     * returns the password once so staff can pass it on (e.g. when the user's mailbox is full).
+     */
+    String adminResetPassword(UUID userId);
+
     /** Elite badge: the chef approves (true) or withdraws (false) a student's Elite approval. */
     UserResponse setEliteApproval(UUID userId, boolean approved);
 

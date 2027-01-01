@@ -111,6 +111,13 @@ public class AdminController {
         return ResponseEntity.ok(ApiResponse.success("User unbanned"));
     }
 
+    @PostMapping("/users/{id}/reset-password")
+    @Operation(summary = "Give a user a new password (shown once) and sign them out everywhere")
+    public ResponseEntity<ApiResponse<Map<String, String>>> resetUserPassword(@PathVariable UUID id) {
+        String password = userService.adminResetPassword(id);
+        return ResponseEntity.ok(ApiResponse.success("Password reset", Map.of("password", password)));
+    }
+
     @PostMapping("/users/{id}/elite")
     @Operation(summary = "Approve (approved=true) or withdraw (false) a student's Elite badge")
     public ResponseEntity<ApiResponse<UserResponse>> setEliteApproval(

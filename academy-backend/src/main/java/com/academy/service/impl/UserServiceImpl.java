@@ -241,6 +241,41 @@ public class UserServiceImpl implements UserService {
         });
     }
 
+    /** Letters and digits only, no look-alikes (0/O, 1/l/I), easy to read out or type on a phone. */
+    private static final String RESET_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+
+    @Override
+    @Transactional
+    public String adminResetPassword(UUID userId) {
+        User user = findById(userId);
+        if (Boolean.TRUE.equals(user.getIsDeleted())) {
+            throw new BadRequestException("This account was deleted");
+        }
+        if (user.getRole() == UserRole.ADMIN) {
+            throw new BadRequestException("Admin passwords cannot be reset from here");
+        }
+        StringBuilder sb = new StringBuilder(10);
+        for (int i = 0; i < 10; i++) {
+            sb.append(RESET_CHARS.charAt(SECURE_RANDOM.nextInt(RESET_CHARS.length())));
+        }
+        String raw = sb.toString();
+        user.setPasswordHash(passwordEncoder.encode(raw));
+        user.setMustChangePassword(true);
+        user.setPasswordResetToken(null);
+        user.setPasswordResetTokenExpiresAt(null);
+        // Staff checked who they are, so a mailbox that cannot receive mail must not lock them out.
+        user.setIsEmailVerified(true);
+        userRepository.save(user);
+        refreshTokenRepository.revokeAllByUser(user);
+
+        String by = "unknown";
+        Object principal = SecurityContextHolder.getContext().getAuthentication() != null
+                ? SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
+        if (principal instanceof UserPrincipal up) by = up.getEmail();
+        log.info("Password reset by staff {} for user {} (id={})", by, user.getEmail(), userId);
+        return raw;
+    }
+
     @Override
     @Transactional
     public void banUser(UUID userId, String reason) {
