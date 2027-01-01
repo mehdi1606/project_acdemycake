@@ -5543,19 +5543,19 @@
   },
   "berryGame": {
     "play": "Jouer en attendant",
-    "rule": "Attrapez les fraises dans la marmite. Trois fraises perdues et la partie s’arrête.",
+    "rule": "Attrapez les fraises dans la coupe. Trois fraises rubis perdues et la partie s’arrête.",
     "over": "Quelle récolte !",
-    "result": "Bocaux scellés : {{jars}}. Votre meilleur score : {{best}}.",
+    "result": "Coupes remplies : {{jars}}. Votre meilleur score : {{best}}.",
     "again": "Rejouer",
     "exit": "Quitter le jeu",
-    "jars": "Bocaux scellés",
+    "jars": "Coupes remplies",
     "lives": "{{n}} vies restantes",
     "back": "Nous sommes de retour ! Entrer"
   },
   "maintenance": {
     "adminBar": "Maintenance activée : seuls les admins peuvent utiliser le site. Désactivez-la ici.",
     "kicker": "SARALÖWE Academy",
-    "title": "La saison des fraises arrive",
+    "title": "La saison des fraises arrive",
     "text": "Laissez-nous vous préparer quelque chose. La plateforme revient très bientôt avec un nouveau décor : cette page s’ouvrira d’elle-même.",
     "hint": "Vos cours, votre progression et vos achats sont en sécurité."
   },

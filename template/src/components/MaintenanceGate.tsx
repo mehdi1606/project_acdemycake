@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../core/redux/hooks';
 import boutiqueService from '../services/api/boutique.service';
 import { all_routes } from '../feature-module/router/all_routes';
+import CoulisSilk from './CoulisSilk';
 import StrawberryGame from './StrawberryGame';
 import './maintenance.css';
 
@@ -14,7 +15,6 @@ import './maintenance.css';
  * The screen checks every 30 seconds and lets visitors back in as soon as it is switched off;
  * someone in the middle of the strawberry game gets a button instead, so the round is not cut.
  */
-const IMG = `${process.env.PUBLIC_URL}/assets/img/fraise/`;
 const LOGO = `${process.env.PUBLIC_URL}/assets/img/entrance/logo-crimson.webp`;
 const FONTS = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=EB+Garamond:ital,wght@0,400;1,400;1,500&display=swap';
 const OPEN_PATHS = ['/login', '/forgot-password', '/reset-password'];
@@ -59,36 +59,23 @@ const MaintenanceGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
   if (OPEN_PATHS.some((p) => pathname.startsWith(p))) return <>{children}</>;
 
   const rtl = i18n.language?.startsWith('ar');
-  const url = (f: string) => `url("${IMG}${f}.webp")`;
+  const title = t('maintenance.title', 'Strawberry season is coming');
   return (
-    <div className={`sl-mnt${playing ? ' is-playing' : ''}`} role="main" dir={rtl ? 'rtl' : 'ltr'}
-      style={{ '--toile': url('toile'), '--speck': url('speck'), '--drip': url('drip'), '--jam': url('tubej'), '--turn': url('berry-turn') } as React.CSSProperties}>
+    <div className={`sl-mnt${playing ? ' is-playing' : ''}`} role="main" dir={rtl ? 'rtl' : 'ltr'}>
       <link rel="stylesheet" href={FONTS} />
-      <span className="sl-mnt__drip" aria-hidden="true" />
+      <CoulisSilk clear={playing} />
       <div className="sl-mnt__stage">
-        <div className="sl-mnt__label">
-          <img className="sl-mnt__logo" src={LOGO} alt="SARALÖWE" draggable={false} />
-          <h1 className="sl-mnt__title">{t('maintenance.title', 'Strawberry season is coming')}</h1>
-          <p className="sl-mnt__text">
-            {t('maintenance.text', 'Let us prepare something for you. The platform will be back very soon with a new look: this page opens by itself.')}
-          </p>
-          <button type="button" className="sl-mnt__btn" onClick={() => setPlaying(true)}>{t('berryGame.play', 'Play while you wait')}</button>
-          <p className="sl-mnt__hint">{t('maintenance.hint', 'Your courses, progress and purchases are safe.')}</p>
-        </div>
-        <div className="sl-mnt__life" aria-hidden="true">
-          <img className="sl-mnt__berry" src={`${IMG}berry.webp`} alt="" draggable={false} />
-          <img className="sl-mnt__jar" src={`${IMG}jar.webp`} alt="" draggable={false} />
-          <span className="sl-mnt__pan">
-            <span className="sl-mnt__steam"><i /><i /><i /></span>
-            <span className="sl-mnt__hop"><i /></span>
-            <picture>
-              <source media="(prefers-reduced-motion: reduce)" srcSet={`${IMG}pan-still.webp`} />
-              <img src={`${IMG}pan-stir.webp`} alt="" draggable={false} />
-            </picture>
-          </span>
-          <img className="sl-mnt__lemon" src={`${IMG}lemon.webp`} alt="" draggable={false} />
-          <img className="sl-mnt__vanilla" src={`${IMG}vanilla.webp`} alt="" draggable={false} />
-        </div>
+        <img className="sl-mnt__logo" src={LOGO} alt="SARALÖWE" draggable={false} />
+        <h1 className="sl-mnt__title" key={title} aria-label={title}>
+          {title.split(' ').map((w, i) => (
+            <React.Fragment key={i}>{i > 0 && ' '}<span className="sl-mnt__word" aria-hidden="true"><span style={{ '--i': i } as React.CSSProperties}>{w}</span></span></React.Fragment>
+          ))}
+        </h1>
+        <p className="sl-mnt__text">
+          {t('maintenance.text', 'Let us prepare something for you. The platform will be back very soon with a new look: this page opens by itself.')}
+        </p>
+        <button type="button" className="sl-mnt__btn" onClick={() => setPlaying(true)}>{t('berryGame.play', 'Play while you wait')}</button>
+        <p className="sl-mnt__hint">{t('maintenance.hint', 'Your courses, progress and purchases are safe.')}</p>
       </div>
       {playing && <StrawberryGame onExit={leave} />}
       {playing && !on && (

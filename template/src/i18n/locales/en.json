@@ -5530,12 +5530,12 @@
   },
   "berryGame": {
     "play": "Play while you wait",
-    "rule": "Catch the strawberries in the pan. Lose three and the round is over.",
+    "rule": "Catch the strawberries in the coupe. Lose three ruby ones and the round is over.",
     "over": "What a harvest!",
-    "result": "Jars sealed: {{jars}}. Your best score: {{best}}.",
+    "result": "Coupes filled: {{jars}}. Your best score: {{best}}.",
     "again": "Play again",
     "exit": "Leave the game",
-    "jars": "Jars sealed",
+    "jars": "Coupes filled",
     "lives": "{{n}} lives left",
     "back": "We are back! Enter the platform"
   },
