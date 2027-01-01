@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../core/redux/hooks';
@@ -14,9 +14,16 @@ import './maintenance.css';
  * The sign-in page stays reachable so an admin can log in; admins see a thin reminder bar.
  * The screen checks every 30 seconds and lets visitors back in as soon as it is switched off;
  * someone in the middle of the strawberry game gets a button instead, so the round is not cut.
+ * It speaks the phone's language (French, Arabic or English) unless the visitor picks another at the top.
  */
 const LOGO = `${process.env.PUBLIC_URL}/assets/img/entrance/logo-crimson.webp`;
 const FONTS = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=EB+Garamond:ital,wght@0,400;1,400;1,500&display=swap';
+const LANGS: [string, string][] = [['fr', 'Français'], ['ar', 'العربية'], ['en', 'English']];
+const PICKED = 'sl-mnt-lang', SAVED = 'i18nextLng';
+const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
+/** The first language of the phone that we speak; French otherwise. */
+const phoneLang = () => (navigator.languages?.length ? navigator.languages : [navigator.language || ''])
+  .map((l) => l.slice(0, 2).toLowerCase()).find((l) => LANGS.some(([c]) => c === l)) ?? 'fr';
 const OPEN_PATHS = ['/login', '/forgot-password', '/reset-password'];
 
 const MaintenanceGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -45,6 +52,19 @@ const MaintenanceGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
   }, [on, check]);
 
   const isAdmin = user?.role === 'ADMIN';
+  const shown = (on || playing) && !isAdmin && !OPEN_PATHS.some((p) => pathname.startsWith(p));
+
+  // The phone's language applies to this screen only: the site gets its own back when it reopens.
+  const picked = useRef(false);
+  useEffect(() => {
+    if (!shown) return undefined;
+    const before = i18n.language, saved = store.get(SAVED), want = store.get(PICKED) ?? phoneLang();
+    if (before.startsWith(want)) return undefined;
+    i18n.changeLanguage(want).then(() => { if (saved && !picked.current) store.set(SAVED, saved); });
+    return () => { if (!picked.current) i18n.changeLanguage(before); };
+  }, [shown, i18n]);
+  const choose = (code: string) => { picked.current = true; store.set(PICKED, code); i18n.changeLanguage(code); };
+
   if (!on && !playing) return <>{children}</>;
   if (isAdmin) {
     return (
@@ -56,7 +76,7 @@ const MaintenanceGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </>
     );
   }
-  if (OPEN_PATHS.some((p) => pathname.startsWith(p))) return <>{children}</>;
+  if (!shown) return <>{children}</>;
 
   const rtl = i18n.language?.startsWith('ar');
   const title = t('maintenance.title', 'Strawberry season is coming');
@@ -64,6 +84,13 @@ const MaintenanceGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
     <div className={`sl-mnt${playing ? ' is-playing' : ''}`} role="main" dir={rtl ? 'rtl' : 'ltr'}>
       <link rel="stylesheet" href={FONTS} />
       <CoulisSilk clear={playing} />
+      {!playing && (
+        <div className="sl-mnt__langs" role="group" aria-label="Langue / اللغة / Language" dir="ltr">
+          {LANGS.map(([code, name]) => (
+            <button key={code} type="button" lang={code} aria-pressed={!!i18n.language?.startsWith(code)} onClick={() => choose(code)}>{name}</button>
+          ))}
+        </div>
+      )}
       <div className="sl-mnt__stage">
         <img className="sl-mnt__logo" src={LOGO} alt="SARALÖWE" draggable={false} />
         <h1 className="sl-mnt__title" key={title} aria-label={title}>

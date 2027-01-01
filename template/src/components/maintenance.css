@@ -13,8 +13,15 @@
 .sl-mnt[dir="rtl"] { --serif: 'Amiri', 'EB Garamond', serif; }
 .sl-mnt__silk { position: fixed; inset: 0; width: 100%; height: 100%; animation: slMntFade 1.4s ease both; }
 
-.sl-mnt__stage { position: relative; margin: auto; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; }
+.sl-mnt__stage { position: relative; margin: auto; padding: 78px 24px 40px; display: flex; flex-direction: column; align-items: center; }
 .sl-mnt .sl-mnt__stage > * { text-align: center !important; } /* the site-wide Arabic rule aligns text right */
+/* languages, on a strip of vanilla paper at the top */
+.sl-mnt__langs { position: absolute; top: 64px; left: 50%; z-index: 2; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: rgba(255, 246, 238, .94); box-shadow: 0 0 0 1px #F2CDB4, 0 10px 22px rgba(70, 4, 20, .3); animation: slMntFade 1.2s .3s ease both; }
+.sl-mnt .sl-mnt__langs button { min-width: 88px; height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: none; color: var(--ink); font: 500 18px/1 'EB Garamond', Georgia, serif !important; cursor: pointer; transition: background .25s, color .25s; }
+.sl-mnt .sl-mnt__langs button[lang="ar"] { font: 700 18px/1 'Amiri', serif !important; }
+.sl-mnt .sl-mnt__langs button:hover { background: rgba(201, 138, 98, .18); }
+.sl-mnt .sl-mnt__langs button[aria-pressed="true"] { background: linear-gradient(#A80F31, #6E061F); color: var(--cream); }
+.sl-mnt__langs button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sl-mnt__logo { display: block; width: max(132px, calc(var(--u) * 17)); height: auto; animation: slMntFade 1.2s .2s ease both; user-select: none; }
 .sl-mnt__title { margin: calc(var(--u) * 3.4) 0 0; max-width: calc(var(--u) * 86); font: italic 500 calc(var(--u) * 12)/.98 var(--serif); letter-spacing: -.022em; color: var(--ink); text-wrap: balance; }
 /* each word is poured up from below its own line */

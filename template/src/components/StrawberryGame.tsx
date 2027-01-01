@@ -44,6 +44,7 @@ const StrawberryGame: React.FC<{ onExit: () => void }> = ({ onExit }) => {
     const el = box.current, cv = canvas.current, g = cv?.getContext('2d'), pot = cup.current;
     if (!el || !cv || !g || !pot) return undefined;
     const art = { ruby: load('ruby-turn'), rose: load('rose-turn'), gold: load('gold-turn') };
+    KINDS.forEach(load); // the order at the top must never appear late
     let W = 0, H = 0, size = 0, cupW = 0;
     const fit = () => {
       const d = Math.min(2, window.devicePixelRatio || 1);
